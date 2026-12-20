@@ -54,8 +54,9 @@ test('sections appear in the agreed order (Requirement 1.4)', async ({ page }) =
   expect(ids).toEqual(['work', 'skills', 'about', 'earlier', 'contact']);
 
   const work = page.locator('#work');
-  await expect(work.locator('.project-card').first()).toHaveClass(/project-card--focus/);
-  await expect(work.locator('.project-card')).toHaveCount(3);
+  // One focus block for the DB UX Design System with two chapters.
+  await expect(work.locator('.focus-block .project-card--chapter')).toHaveCount(2);
+  await expect(work.locator('.project-card')).toHaveCount(2);
   await expect(page.locator('#earlier .project-card')).toHaveCount(3);
 });
 

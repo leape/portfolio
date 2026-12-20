@@ -71,14 +71,20 @@ Jeder Schritt endet in lauffähigem Code. Unteraufgaben mit `*` sind optionale T
     - _Requirements: 13.4e_
 
 - [ ] 5. Case-Study-Template und Fokusprojekt
-  - [ ] 5.1 Komponenten `CaseTitle`, `FactSheet`, `ProblemBlock`, `ChangeList` (Badge „vollständig eigene Arbeit“, Absatz zum KI-Einsatz), `ImpactBlock`, `Contribution`, `SkillChips`, `Media`
+  - [x] 5.1 Komponenten `CaseTitle`, `FactSheet`, `ProblemBlock`, `ChangeList` (Badge „vollständig eigene Arbeit“, Absatz zum KI-Einsatz), `ImpactBlock`, `Contribution`, `SkillChips`, `Media`
     - _Requirements: 2.4, 2.7, 4.1, 4.2, 4.3, 4.5, 4.6_
-  - [ ] 5.2 Route `/[lang]/work/[slug]/` mit Navigation zum vorigen und nächsten Projekt
+  - [x] 5.2 Route `/[lang]/work/[slug]/` mit Navigation zum vorigen und nächsten Projekt
     - _Requirements: 4.1_
-  - [ ] 5.3 `db-ux-design-system.yaml` mit Struktur und Platzhaltertexten aus `docs/anteil-design-system.md`, Rolle „Design Lead Design System“, Zeitraum „2022–heute“
+  - [x] 5.3 `db-ux-design-system.yaml` mit Struktur und Platzhaltertexten aus `docs/anteil-design-system.md`, Rolle „Design Lead Design System“, Zeitraum „2022–heute“
     - _Requirements: 2.1, 2.3_
   - [ ] 5.4 `kiro.yaml` und `figma-plugins.yaml` mit Platzhaltern, `supports` gesetzt, Icon Exporter nur als Nebenpunkt
     - _Requirements: 2.1, 2.2, 2.4, 2.5, 2.7_
+
+  - [x] 5.5 Projekt-Overlay (Input Lea 20.12.2026): Case Studies öffnen auf der Startseite in einem Overlay über volle Höhe und Breite, mit X schließbar. Escape und der Zurück-Button schließen ebenfalls. Die Adresse wechselt auf die Case-Study-URL, die Inhalte kommen aus vorgerenderten `<template>`s. Querverlinkungen (`related`), „Alle Projekte“ und Lebenslauf am Ende jeder Case Study, ohne JavaScript normale Seiten. Tests in `tests/e2e/case.spec.ts`
+    - _Requirements: 4.1–4.6_
+
+  - [x] 5.6 Navigation-Rail (Input Lea 20.12.2026): schwebende Navigation mit Logo, Sprungmarken, LeAI-Button und Einstellungs-Icon für Sprache und Farbschema, auch über dem Overlay. Dafür öffnet das Overlay nicht modal, und der Rest der Seite ist `inert`. LeAI hat einen einzigen Dialog in der Rail, den der Prompt auf der Startseite per Event öffnet. Der Abschnitt Projekte beginnt direkt mit dem Fokusprojekt. Tests in `tests/e2e/rail.spec.ts`
+    - _Requirements: 1.1_
 
 - [ ] 6. Skills, CV, About, Kontakt
   - [ ] 6.1 `skills.yaml` mit Kompetenzfeldern, Tools nach Kategorie, Synonymen auf Deutsch und Englisch und Belegen; dazu `uncovered`

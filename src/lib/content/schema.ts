@@ -30,7 +30,9 @@ export const caseAnchors = [
   'change-3',
   'impact',
   'contribution',
-  'skills',
+  'learned',
+  'skills-used',
+  'related',
 ] as const;
 
 /** Reference to a section of a case study: "<project-slug>#<anchor>". */
@@ -58,6 +60,8 @@ const change = z.strictObject({
   constraint: i18n,
   /** Required for projects that use AI (Requirement 2.7, checked in checks.ts). */
   aiUse: i18n.optional(),
+  /** What Lea did herself in this change, as opposed to the team (Requirement 4.3). */
+  myPart: i18n.optional(),
   /** Entirely Lea's own work (Requirement 2.4). */
   ownWork: z.boolean().default(false),
 });
@@ -65,8 +69,15 @@ const change = z.strictObject({
 export const project = z
   .object({
     slug: id,
-    tier: z.enum(['focus', 'main', 'earlier']),
+    /** focus: the DB UX Design System (chapter 1); chapter: further chapters of it. */
+    tier: z.enum(['focus', 'chapter', 'main', 'earlier']),
     order: z.number().int().positive(),
+    /** For tier chapter: slug of the focus project it belongs to. */
+    chapterOf: id.optional(),
+    /** Chapter name for focus and chapter, e.g. "Das System". */
+    chapterTitle: i18n.optional(),
+    /** One line for the chapter card when it differs from the project's oneLiner. */
+    chapterLine: i18n.optional(),
     /** Benefit-oriented title (Requirement 4.1). */
     title: i18n,
     oneLiner: i18n,
@@ -95,10 +106,26 @@ export const project = z
       .max(3, 'A case study needs 1 to 3 changes'),
     impact: z.strictObject({ text: i18n, metric: id.optional() }),
     contribution: z.array(i18n).min(1, 'Name Lea’s role and own contribution'),
+    /** One or two sentences: what Lea learned or would do differently (Requirement 4.3). */
+    learned: i18n.optional(),
     skills: z.array(id).min(1),
     media: z.array(media).default([]),
+    /** Cross-links to other case studies, shown at the end (Input Lea 20.12.2026). */
+    related: z.array(id).max(3).default([]),
+    /** Only texts Lea has approved may be published. */
+    approved: z.boolean().default(false),
   })
   .superRefine((value, ctx) => {
+    if ((value.tier === 'focus' || value.tier === 'chapter') && !value.chapterTitle) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['chapterTitle'],
+        message: 'Focus project and chapters need a chapterTitle',
+      });
+    }
+    if (value.tier === 'chapter' && !value.chapterOf) {
+      ctx.addIssue({ code: 'custom', path: ['chapterOf'], message: 'A chapter needs chapterOf' });
+    }
     if (value.tier === 'main' && !value.supports) {
       ctx.addIssue({
         code: 'custom',

@@ -55,7 +55,27 @@ export type ChatLabels = {
   you: string;
 };
 
+/** Event the prompt on the home page sends to open the one chat dialog in the rail. */
+export const OPEN_EVENT = 'leai:open';
+export type OpenDetail = { id?: string | undefined; opener?: HTMLElement | null | undefined };
+
+const EMPTY_ANSWER: ChatAnswer = {
+  id: 'unknown',
+  question: '',
+  variants: [],
+  answer: '',
+  links: [],
+  followUps: [],
+};
+
 type Props = {
+  /**
+   * prompt: the field and suggestions on the home page; opens the dialog via OPEN_EVENT.
+   * launcher: the chat button in the navigation rail, owning the one chat dialog.
+   */
+  mode: 'prompt' | 'launcher';
+  /** Link target of the launcher without JavaScript: /[lang]/ask/. */
+  launcherLabel?: string | undefined;
   lang: Lang;
   /** Optimised URL of Lea's profile picture, shown as LeAI's avatar. */
   avatar: string;
@@ -63,10 +83,10 @@ type Props = {
   action: string;
   labels: ChatLabels;
   suggestions: ChatSuggestion[];
-  answers: ChatAnswer[];
-  unknown: ChatAnswer;
+  answers?: ChatAnswer[] | undefined;
+  unknown?: ChatAnswer | undefined;
   /** All site content, searched when no prepared answer fits. */
-  docs: SearchDoc[];
+  docs?: SearchDoc[] | undefined;
 };
 
 type Message =
@@ -92,14 +112,16 @@ function typingDelay(answer: string, level: 'full' | 'reduced' | 'off'): number 
  * shows a typing indicator before it answers.
  */
 export default function LeAIChat({
+  mode,
+  launcherLabel,
   lang,
   avatar,
   action,
   labels,
   suggestions,
-  answers,
-  unknown,
-  docs,
+  answers = [],
+  unknown = EMPTY_ANSWER,
+  docs = [],
 }: Props) {
   const [hydrated, setHydrated] = useState(false);
   const [open, setOpen] = useState(false);
@@ -204,12 +226,32 @@ export default function LeAIChat({
     return true;
   }
 
-  const openWith = (id?: string) => {
+  const openWith = (id?: string, from?: HTMLElement | null) => {
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (mode === 'prompt') {
+      window.dispatchEvent(
+        new CustomEvent<OpenDetail>(OPEN_EVENT, { detail: { id, opener: from ?? active } }),
+      );
+      return;
+    }
     // The dialog has no Radix trigger, so remember what opened it for focus return.
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    opener.current = from ?? active;
     if (id) askId(id);
     setOpen(true);
   };
+
+  // The launcher owns the dialog; prompts anywhere on the page open it through the event.
+  const openRef = useRef(openWith);
+  openRef.current = openWith;
+  useEffect(() => {
+    if (mode !== 'launcher') return;
+    const onOpen = (event: Event) => {
+      const detail = (event as CustomEvent<OpenDetail>).detail ?? {};
+      openRef.current(detail.id, detail.opener);
+    };
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, [mode]);
 
   /** Questions offered in the chat footer: while typing, matches; else follow-ups. */
   const typed = draft.trim().length >= 2;
@@ -258,6 +300,181 @@ export default function LeAIChat({
     );
   };
 
+  const dialog = (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent
+        className="chat"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          inputRef.current?.focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const href = pendingHref.current;
+          pendingHref.current = null;
+          if (href) window.location.assign(href);
+          else opener.current?.focus();
+        }}
+      >
+        <div className="chat__header">
+          <div>
+            <DialogTitle>{labels.name}</DialogTitle>
+            <DialogDescription>{labels.note}</DialogDescription>
+          </div>
+          <IconButton variant="ghost" label={labels.close} onClick={() => setOpen(false)}>
+            <Icon as={X} size="md" />
+          </IconButton>
+        </div>
+
+        <div className="chat__log" role="log" aria-live="polite" aria-label={labels.name}>
+          <ol className="chat__messages">
+            <li className="chat__row chat__row--leai">
+              {leaiAvatar}
+              <div className="chat__message chat__message--leai">
+                <span className="visually-hidden">{labels.name}: </span>
+                <p>{labels.greeting}</p>
+              </div>
+            </li>
+            {messages.map((message) => {
+              if (message.from === 'user') {
+                return (
+                  <li key={message.key} className="chat__row chat__row--user">
+                    <div className="chat__message chat__message--user">
+                      <span className="visually-hidden">{labels.you}: </span>
+                      <p>{message.text}</p>
+                    </div>
+                    <span className="chat__avatar chat__avatar--user" aria-hidden="true">
+                      <Icon as={User} size="sm" />
+                    </span>
+                  </li>
+                );
+              }
+              if (message.from === 'choices') {
+                return (
+                  <li key={message.key} className="chat__row chat__row--leai">
+                    {leaiAvatar}
+                    <div className="chat__message chat__message--leai">
+                      <span className="visually-hidden">{labels.name}: </span>
+                      <p>{labels.choices}</p>
+                      <ul className="chat__choices" role="list">
+                        {message.ids.map((id) => chip(id))}
+                      </ul>
+                    </div>
+                  </li>
+                );
+              }
+              return (
+                <li key={message.key} className="chat__row chat__row--leai">
+                  {leaiAvatar}
+                  <div className="chat__message chat__message--leai">
+                    <span className="visually-hidden">{labels.name}: </span>
+                    <p>{message.answer.answer}</p>
+                    {message.related && message.related.length > 0 && (
+                      <ul className="chat__choices" role="list">
+                        {message.related.map((id) => chip(id))}
+                      </ul>
+                    )}
+                    {message.answer.links.length > 0 && (
+                      <ul className="chat__links" role="list">
+                        {message.answer.links.map((link) => (
+                          <li key={link.href}>
+                            <Button asChild variant="link" size="sm">
+                              <a
+                                href={link.href}
+                                onClick={(event) => {
+                                  if (follow(link.href)) event.preventDefault();
+                                }}
+                              >
+                                {link.label} →
+                              </a>
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          {typing && (
+            <div className="chat__row chat__row--leai chat__typing">
+              {leaiAvatar}
+              <div className="chat__message chat__message--leai">
+                <span className="visually-hidden">{labels.typing}</span>
+                <span className="chat__dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </div>
+            </div>
+          )}
+          <div ref={endRef} />
+        </div>
+
+        <div className="chat__footer">
+          {!typing && offered.ids.length > 0 && (
+            <div className="chat__offer">
+              <p className="chat__offer-title" id={`${noteId}-offer`}>
+                {offered.heading}
+              </p>
+              <ul className="prompt__suggestions" role="list" aria-labelledby={`${noteId}-offer`}>
+                {offered.ids.map((id) => chip(id))}
+              </ul>
+            </div>
+          )}
+          <form className="prompt__form chat__form" onSubmit={submit} aria-label={labels.formLabel}>
+            <Input
+              ref={inputRef}
+              className="prompt__input"
+              type="text"
+              autoComplete="off"
+              enterKeyHint="send"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={labels.placeholder}
+              aria-label={labels.formLabel}
+            />
+            <Button
+              className="prompt__submit"
+              type="submit"
+              size="icon"
+              aria-label={labels.submit}
+              disabled={typing}
+            >
+              <Icon as={ArrowUp} size="md" />
+            </Button>
+          </form>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+
+  if (mode === 'launcher') {
+    return (
+      <>
+        {hydrated ? (
+          <button
+            type="button"
+            className="rail__item rail__chat"
+            aria-haspopup="dialog"
+            onClick={() => openWith()}
+          >
+            <img className="rail__avatar" src={avatar} alt="" width={28} height={28} />
+            <span className="rail__label">{launcherLabel ?? labels.name}</span>
+          </button>
+        ) : (
+          <a className="rail__item rail__chat" href={action}>
+            <img className="rail__avatar" src={avatar} alt="" width={28} height={28} />
+            <span className="rail__label">{launcherLabel ?? labels.name}</span>
+          </a>
+        )}
+        {dialog}
+      </>
+    );
+  }
+
   return (
     <div className="prompt">
       {hydrated ? (
@@ -268,6 +485,7 @@ export default function LeAIChat({
           aria-describedby={noteId}
           onClick={() => openWith()}
         >
+          <img className="prompt__avatar" src={avatar} alt="" width={40} height={40} />
           <span className="prompt__placeholder">{labels.placeholder}</span>
           <span className="prompt__send" aria-hidden="true">
             <Icon as={ArrowUp} size="md" />
@@ -275,6 +493,7 @@ export default function LeAIChat({
         </button>
       ) : (
         <form className="prompt__form" action={action} method="get" aria-label={labels.formLabel}>
+          <img className="prompt__avatar" src={avatar} alt="" width={40} height={40} />
           <Input
             className="prompt__input"
             type="text"
@@ -313,159 +532,6 @@ export default function LeAIChat({
           ))}
         </ul>
       </nav>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          className="chat"
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            inputRef.current?.focus();
-          }}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            const href = pendingHref.current;
-            pendingHref.current = null;
-            if (href) window.location.assign(href);
-            else opener.current?.focus();
-          }}
-        >
-          <div className="chat__header">
-            <div>
-              <DialogTitle>{labels.name}</DialogTitle>
-              <DialogDescription>{labels.note}</DialogDescription>
-            </div>
-            <IconButton variant="ghost" label={labels.close} onClick={() => setOpen(false)}>
-              <Icon as={X} size="md" />
-            </IconButton>
-          </div>
-
-          <div className="chat__log" role="log" aria-live="polite" aria-label={labels.name}>
-            <ol className="chat__messages">
-              <li className="chat__row chat__row--leai">
-                {leaiAvatar}
-                <div className="chat__message chat__message--leai">
-                  <span className="visually-hidden">{labels.name}: </span>
-                  <p>{labels.greeting}</p>
-                </div>
-              </li>
-              {messages.map((message) => {
-                if (message.from === 'user') {
-                  return (
-                    <li key={message.key} className="chat__row chat__row--user">
-                      <div className="chat__message chat__message--user">
-                        <span className="visually-hidden">{labels.you}: </span>
-                        <p>{message.text}</p>
-                      </div>
-                      <span className="chat__avatar chat__avatar--user" aria-hidden="true">
-                        <Icon as={User} size="sm" />
-                      </span>
-                    </li>
-                  );
-                }
-                if (message.from === 'choices') {
-                  return (
-                    <li key={message.key} className="chat__row chat__row--leai">
-                      {leaiAvatar}
-                      <div className="chat__message chat__message--leai">
-                        <span className="visually-hidden">{labels.name}: </span>
-                        <p>{labels.choices}</p>
-                        <ul className="chat__choices" role="list">
-                          {message.ids.map((id) => chip(id))}
-                        </ul>
-                      </div>
-                    </li>
-                  );
-                }
-                return (
-                  <li key={message.key} className="chat__row chat__row--leai">
-                    {leaiAvatar}
-                    <div className="chat__message chat__message--leai">
-                      <span className="visually-hidden">{labels.name}: </span>
-                      <p>{message.answer.answer}</p>
-                      {message.related && message.related.length > 0 && (
-                        <ul className="chat__choices" role="list">
-                          {message.related.map((id) => chip(id))}
-                        </ul>
-                      )}
-                      {message.answer.links.length > 0 && (
-                        <ul className="chat__links" role="list">
-                          {message.answer.links.map((link) => (
-                            <li key={link.href}>
-                              <Button asChild variant="link" size="sm">
-                                <a
-                                  href={link.href}
-                                  onClick={(event) => {
-                                    if (follow(link.href)) event.preventDefault();
-                                  }}
-                                >
-                                  {link.label} →
-                                </a>
-                              </Button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-            {typing && (
-              <div className="chat__row chat__row--leai chat__typing">
-                {leaiAvatar}
-                <div className="chat__message chat__message--leai">
-                  <span className="visually-hidden">{labels.typing}</span>
-                  <span className="chat__dots" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                </div>
-              </div>
-            )}
-            <div ref={endRef} />
-          </div>
-
-          <div className="chat__footer">
-            {!typing && offered.ids.length > 0 && (
-              <div className="chat__offer">
-                <p className="chat__offer-title" id={`${noteId}-offer`}>
-                  {offered.heading}
-                </p>
-                <ul className="prompt__suggestions" role="list" aria-labelledby={`${noteId}-offer`}>
-                  {offered.ids.map((id) => chip(id))}
-                </ul>
-              </div>
-            )}
-            <form
-              className="prompt__form chat__form"
-              onSubmit={submit}
-              aria-label={labels.formLabel}
-            >
-              <Input
-                ref={inputRef}
-                className="prompt__input"
-                type="text"
-                autoComplete="off"
-                enterKeyHint="send"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder={labels.placeholder}
-                aria-label={labels.formLabel}
-              />
-              <Button
-                className="prompt__submit"
-                type="submit"
-                size="icon"
-                aria-label={labels.submit}
-                disabled={typing}
-              >
-                <Icon as={ArrowUp} size="md" />
-              </Button>
-            </form>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

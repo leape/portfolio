@@ -1,17 +1,28 @@
-# Focus project (Requirement 2). Facts: docs/anteil-design-system.md, part A.
+# Focus project (Requirement 2). Sources: Lea's interview answers of 20.12.2026 and
+# docs/anteil-design-system.md. Drafts by Kiro; approved: true only after Lea's review.
 slug: db-ux-design-system
 tier: focus
 order: 1
+chapterTitle: { de: Das System, en: The system }
 title:
-  de: '[TODO] Ein Design System, in dem Figma und Code gleich funktionieren'
-  en: '[TODO] A design system that works the same in Figma and in code'
+  de: Ein Design System, in dem Figma und Code gleich funktionieren
+  en: A design system that works the same in Figma and in code
 oneLiner:
-  de: '[TODO] Einzeiler zum Nutzen'
-  en: '[TODO] One line on the benefit'
+  de: Ein übergreifendes Design System für die Produkte der Deutschen Bahn, in Figma und im Code gleich aufgebaut.
+  en: One design system for Deutsche Bahn’s products, built the same way in Figma and in code.
+chapterLine:
+  de: Foundation, Component Library und Doku, in Figma und im Code gleich aufgebaut.
+  en: Foundation, component library and docs, built the same way in Figma and in code.
 decision:
-  chose: { de: '[TODO] Wir haben X gewählt', en: '[TODO] We chose X' }
-  because: { de: '[TODO] weil Y', en: '[TODO] because Y' }
-  result: { de: '[TODO] Ergebnis Z', en: '[TODO] Result Z' }
+  chose:
+    de: Wir haben die Figma-Library im selben Aufbau wie den Code angelegt und das System adaptiv gedacht,
+    en: We built the Figma library with the same structure as the code and designed the system to be adaptive,
+  because:
+    de: weil ein einziges System die unterschiedlichsten Anforderungen aus dem Konzern gleichermaßen erfüllen muss.
+    en: because a single system has to meet very different requirements across the group equally well.
+  result:
+    de: Heute arbeiten Produktteams in Design und Entwicklung mit denselben Komponenten, Properties und Tokens.
+    en: Today product teams in design and development work with the same components, properties and tokens.
   metric: ds-products
 facts:
   project: { de: DB UX Design System, en: DB UX Design System }
@@ -25,56 +36,75 @@ facts:
     - label: { de: Code auf GitHub, en: Code on GitHub }
       href: https://github.com/db-ux-design-system/core-web
 problem:
-  business: { de: '[TODO] Business-Problem', en: '[TODO] Business problem' }
-  user: { de: '[TODO] User-Problem', en: '[TODO] User problem' }
+  business:
+    de: Es gab kein übergreifendes Design System. Erste Ansätze existierten, passten aber nicht zu allen Anforderungen im Konzern.
+    en: There was no design system across the group. First approaches existed but did not fit all requirements.
+  user:
+    de: Produktteams haben dieselbe Arbeit doppelt gemacht, und Design und Code liefen auseinander. Das führte zu Inkonsistenzen in den Produkten.
+    en: Product teams did the same work twice, and design and code drifted apart. That led to inconsistencies across products.
 changes:
   - what:
-      {
-        de: '[TODO] Aufbau der Figma-Library 2024, gleich aufgebaut wie der Code',
-        en: '[TODO] Figma library built in 2024, structured like the code',
-      }
-    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
-    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+      de: 'Foundation: adaptives Konzept und Token-Struktur'
+      en: 'Foundation: adaptive concept and token structure'
+    decision:
+      de: Statt eigener Varianten pro Produkt passt sich das System über Tokens an Marke, Dichte und Gerät an. So deckt ein System Produkte für Reisende, Geschäftskund*innen und Mitarbeitende ab.
+      en: Instead of separate variants per product, the system adapts to brand, density and device through tokens. That way one system covers products for travellers, business customers and employees.
+    constraint:
+      de: Die Anforderungen im Konzern sind sehr unterschiedlich, von der Reise-App bis zum Fachsystem. Ein starres System hätte nur einen Teil davon erfüllt.
+      en: Requirements across the group differ widely, from the travel app to specialist tools. A rigid system would have met only part of them.
+    myPart:
+      de: '[TODO: abstimmen] Adaptives Konzept und Token-Struktur gemeinsam mit dem Team erarbeitet und in der Figma-Library umgesetzt'
+      en: '[TODO: approve] Developed the adaptive concept and token structure together with the team and implemented them in the Figma library'
   - what:
-      {
-        de: '[TODO] Adaptive-Konzept und Token-Grundstruktur',
-        en: '[TODO] Adaptive concept and token structure',
-      }
-    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
-    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+      de: 'Components: Figma-Library im selben Aufbau wie der Code'
+      en: 'Components: a Figma library structured like the code'
+    decision:
+      de: Komponenten, Properties und Tokens heißen in Figma und im Code gleich und sind gleich aufgebaut. Code Connect verbindet beide Seiten direkt.
+      en: Components, properties and tokens have the same names and structure in Figma and in code. Code Connect links both sides directly.
+    constraint:
+      de: Design und Code liefen auseinander. Jede Abweichung kostete die Teams doppelte Abstimmung und Nacharbeit.
+      en: Design and code had drifted apart. Every difference cost the teams extra alignment and rework.
+    myPart:
+      de: '[TODO: abstimmen] Library und Konventionen in Figma verantwortet; das Dev-Team hat die Komponenten im Code umgesetzt'
+      en: '[TODO: approve] Owned the library and its conventions in Figma; the dev team built the components in code'
   - what:
-      {
-        de: '[TODO] Doku-Plattform und Design-Review-Prozess',
-        en: '[TODO] Documentation platform and design review process',
-      }
-    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
-    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+      de: 'Documentation: eine Doku-Plattform für Design und Entwicklung'
+      en: 'Documentation: one documentation platform for design and development'
+    decision:
+      de: '[TODO: abstimmen] Komponentenseiten, Release Notes und Migration Guides liegen an einem Ort, geschrieben nach einem gemeinsamen Content-Styleguide.'
+      en: '[TODO: approve] Component pages, release notes and migration guides live in one place, written to a shared content style guide.'
+    constraint:
+      de: '[TODO: abstimmen] Ein System hilft nur, wenn Teams verstehen, wann und wie sie es einsetzen.'
+      en: '[TODO: approve] A system only helps if teams understand when and how to use it.'
+    myPart:
+      de: '[TODO: abstimmen] Konzept der Doku-Plattform mitentwickelt, an der Umsetzung mitgearbeitet, Content-Styleguide geschrieben'
+      en: '[TODO: approve] Co-developed the platform concept, worked on the build, wrote the content style guide'
 impact:
-  text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
-  metric: ds-products
+  text:
+    de: Ein Design System für den ganzen Konzern, das Produktteams in Design und Entwicklung gemeinsam nutzen.
+    en: One design system for the whole group, shared by product teams in design and development.
+  metric: ds-users
 contribution:
-  - {
-      de: 'Design Lead Design System seit 2022, im Team mit Design und Entwicklung',
-      en: 'Design Lead Design System since 2022, in a team with design and development',
-    }
-  - {
-      de: 'Beteiligt an den Grundentscheidungen: Adaptive-Konzept, Token-Struktur, Aufbau der Design Library, Komponenten, Design Review, Doku-Plattform',
-      en: 'Involved in the core decisions: adaptive concept, token structure, design library, components, design review, documentation platform',
-    }
-  - {
-      de: 'Mitarbeit im Produktmanagement: GitHub als Projektplanung, Automatisierungen mit Kiro',
-      en: 'Product management: GitHub as project planning, automations with Kiro',
-    }
+  - de: Design Lead Design System seit 2022, von der Konzeption bis zur Ausarbeitung beteiligt
+    en: Design Lead Design System since 2022, involved from concept to delivery
+  - de: Alle Grundentscheidungen gemeinsam mit dem Team mitgetragen und vorangetrieben, vom adaptiven Konzept über die Token-Struktur bis zu Komponenten und Doku-Plattform
+    en: Shaped and drove all core decisions together with the team, from the adaptive concept and the token structure to components and the documentation platform
+  - de: Verantwortung für alles rund um Figma, von der Library über die Konventionen bis zu den Plugins
+    en: Responsible for everything around Figma, from the library and its conventions to the plugins
+learned:
+  de: '[TODO] Was ich gelernt habe oder heute anders machen würde'
+  en: '[TODO] What I learned or would do differently today'
 skills:
   - figma-libraries
   - design-tokens
   - component-architecture
   - icon-design
   - documentation
-  - design-review
   - accessibility
   - design-to-code
   - frontend
   - design-lead
   - product-management
   - community
+related: [working-with-ai]
+approved: false

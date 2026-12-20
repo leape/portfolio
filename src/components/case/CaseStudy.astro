@@ -1,0 +1,253 @@
+---
+import MetricValue from '../MetricValue.astro';
+import { getContent } from '../../lib/content/load';
+import type { Project } from '../../lib/content/schema';
+import { projectHref } from '../../lib/links';
+import { localizedPath, t, type Locale } from '../../i18n/ui';
+
+/**
+ * Case-study body (Requirement 4): benefit title, key decision, fact sheet, problem,
+ * changes, result, role, skills and cross-links. Used by the standalone page and by the
+ * full-screen overlay on the home page, so both always show the same content.
+ * Section ids are the evidence anchors of the content model (schema.caseAnchors).
+ */
+type Props = { project: Project; locale: Locale };
+const { project: p, locale } = Astro.props;
+const { metrics, projects, skills } = getContent();
+const metric = (id: string | undefined) => (id ? metrics.find((m) => m.id === id) : undefined);
+const skillLabels = new Map([
+  ...skills.fields.flatMap((f) =>
+    f.skills.map((s) => [s.id, { label: s.label[locale], evidence: s.evidence }] as const),
+  ),
+  ...skills.tools.flatMap((g) =>
+    g.items.map((i) => [i.id, { label: i.label, evidence: i.evidence }] as const),
+  ),
+]);
+const related = p.related
+  .map((slug) => projects.find((other) => other.slug === slug))
+  .filter((other): other is Project => other !== undefined);
+const next = projects[(projects.findIndex((other) => other.slug === p.slug) + 1) % projects.length];
+const focusSlug = p.tier === 'chapter' ? p.chapterOf : p.tier === 'focus' ? p.slug : undefined;
+const chapters = focusSlug
+  ? projects.filter(
+      (x) => x.slug === focusSlug || (x.tier === 'chapter' && x.chapterOf === focusSlug),
+    )
+  : [];
+const chapterIndex = chapters.findIndex((x) => x.slug === p.slug);
+const cardLabel = (other: Project) => {
+  const i = chapters.findIndex((x) => x.slug === other.slug);
+  return i >= 0 && other.chapterTitle
+    ? `${t(locale, 'case.chapter')} ${i + 1} · ${other.chapterTitle[locale]}`
+    : other.facts.project[locale];
+};
+const decisionMetric = metric(p.decision.metric);
+const impactMetric = metric(p.impact.metric);
+---
+
+<article class="case" data-case-slug={p.slug}>
+  <header class="case__header">
+    <p class="hero__eyebrow case__eyebrow">{p.facts.project[locale]}</p>
+    {chapters.length > 1 && (
+      <nav class="case__chapters" aria-label={t(locale, 'case.chapters')}>
+        <ol class="case__chapter-list" role="list">
+          {chapters.map((chapter, index) => (
+            <li>
+              <a
+                class="case__chapter"
+                href={projectHref(locale, chapter.slug)}
+                aria-current={index === chapterIndex ? 'page' : undefined}
+              >
+                <span class="case__chapter-number">{index + 1}</span>
+                {chapter.chapterTitle?.[locale]}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <h1 class="case__title" id="case-title">
+      {p.title[locale]}
+    </h1>
+    <section class="case__decision" id="decision" aria-labelledby="decision-title">
+      <h2 class="case__label" id="decision-title">
+        {t(locale, 'case.decision')}
+      </h2>
+      <p class="case__decision-text">
+        {`${p.decision.chose[locale]} ${p.decision.because[locale]} `}
+        <strong>{p.decision.result[locale]}</strong>
+      </p>
+      {decisionMetric && <MetricValue metric={decisionMetric} locale={locale} size="lg" />}
+    </section>
+  </header>
+
+  <section class="case__section" id="facts" aria-labelledby="facts-title">
+    <h2 class="case__label" id="facts-title">
+      {t(locale, 'case.facts')}
+    </h2>
+    <dl class="case__facts">
+      <div>
+        <dt>{t(locale, 'case.project')}</dt>
+        <dd>{p.facts.project[locale]}</dd>
+      </div>
+      <div>
+        <dt>{t(locale, 'case.kind')}</dt>
+        <dd>{p.facts.kind[locale]}</dd>
+      </div>
+      <div>
+        <dt>{t(locale, 'case.role')}</dt>
+        <dd>{p.facts.role[locale]}</dd>
+      </div>
+      <div>
+        <dt>{t(locale, 'case.period')}</dt>
+        <dd>{p.facts.period[locale]}</dd>
+      </div>
+      <div>
+        <dt>{t(locale, 'case.team')}</dt>
+        <dd>{p.facts.team[locale]}</dd>
+      </div>
+      {p.facts.links.length > 0 && (
+        <div>
+          <dt>{t(locale, 'case.links')}</dt>
+          <dd>
+            <ul class="link-list" role="list">
+              {p.facts.links.map((link) => (
+                <li>
+                  <a href={link.href} rel="noopener">
+                    {link.label[locale]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
+    </dl>
+    {p.supports && (
+      <p class="case__supports">
+        <span class="case__label">{t(locale, 'case.supports')}</span>
+        {p.supports[locale]}
+      </p>
+    )}
+  </section>
+
+  <section class="case__section" id="problem" aria-labelledby="problem-title">
+    <h2 id="problem-title">{t(locale, 'case.problem')}</h2>
+    <div class="case__columns">
+      <div>
+        <h3 class="case__label">{t(locale, 'case.business')}</h3>
+        <p>{p.problem.business[locale]}</p>
+      </div>
+      <div>
+        <h3 class="case__label">{t(locale, 'case.user')}</h3>
+        <p>{p.problem.user[locale]}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="case__section" id="changes" aria-labelledby="changes-title">
+    <h2 id="changes-title">{t(locale, 'case.changes')}</h2>
+    <ol class="case__changes" role="list">
+      {p.changes.map((change, index) => (
+        <li class="case__change" id={`change-${index + 1}`}>
+          <p class="case__change-number" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </p>
+          <div>
+            <h3 class="case__change-title">{change.what[locale]}</h3>
+            {change.ownWork && <p class="case-badge">{t(locale, 'case.ownWork')}</p>}
+            <dl class="case__change-details">
+              <div>
+                <dt>{t(locale, 'case.changeDecision')}</dt>
+                <dd>{change.decision[locale]}</dd>
+              </div>
+              <div>
+                <dt>{t(locale, 'case.constraint')}</dt>
+                <dd>{change.constraint[locale]}</dd>
+              </div>
+              {change.myPart && (
+                <div>
+                  <dt>{t(locale, 'case.myPart')}</dt>
+                  <dd>{change.myPart[locale]}</dd>
+                </div>
+              )}
+              {change.aiUse && (
+                <div>
+                  <dt>{t(locale, 'case.ai')}</dt>
+                  <dd>{change.aiUse[locale]}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="case__section" id="impact" aria-labelledby="impact-title">
+    <h2 id="impact-title">{t(locale, 'case.impact')}</h2>
+    <div class="case__impact">
+      <p class="case__impact-text">{p.impact.text[locale]}</p>
+      {impactMetric && <MetricValue metric={impactMetric} locale={locale} size="lg" />}
+    </div>
+  </section>
+
+  <section class="case__section" id="contribution" aria-labelledby="contribution-title">
+    <h2 id="contribution-title">{t(locale, 'case.contribution')}</h2>
+    <ul class="case__contribution">
+      {p.contribution.map((item) => (
+        <li>{item[locale]}</li>
+      ))}
+    </ul>
+  </section>
+
+  {p.learned && (
+    <section class="case__section" id="learned" aria-labelledby="learned-title">
+      <h2 id="learned-title">{t(locale, 'case.learned')}</h2>
+      <p class="case__learned">{p.learned[locale]}</p>
+    </section>
+  )}
+
+  <section class="case__section" id="skills-used" aria-labelledby="skills-used-title">
+    <h2 id="skills-used-title">{t(locale, 'case.skills')}</h2>
+    <ul class="skill-summary__skills" role="list">
+      {p.skills.map((id) => {
+        const skill = skillLabels.get(id);
+        return skill ? (
+          <li>
+            <a class="skill-chip" href={`${localizedPath(locale, '/cv/')}#skills`}>
+              {skill.label}
+            </a>
+          </li>
+        ) : null;
+      })}
+    </ul>
+  </section>
+
+  <section class="case__section" id="related" aria-labelledby="related-title">
+    <h2 id="related-title">{t(locale, 'case.related')}</h2>
+    <ul class="case__related" role="list">
+      {related.map((other) => (
+        <li>
+          <a class="ds-card case__related-card" href={projectHref(locale, other.slug)}>
+            <span class="project-card__project">{cardLabel(other)}</span>
+            <span class="case__related-title">{other.title[locale]}</span>
+            <span class="project-card__line">{other.oneLiner[locale]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <ul class="link-list case__more" role="list">
+      {next && next.slug !== p.slug && !p.related.includes(next.slug) && (
+        <li>
+          <a href={projectHref(locale, next.slug)}>{next.facts.project[locale]} →</a>
+        </li>
+      )}
+      <li>
+        <a href={`${localizedPath(locale, '/')}#work`}>{t(locale, 'case.allWork')}</a>
+      </li>
+      <li>
+        <a href={localizedPath(locale, '/cv/')}>{t(locale, 'case.cv')}</a>
+      </li>
+    </ul>
+  </section>
+</article>

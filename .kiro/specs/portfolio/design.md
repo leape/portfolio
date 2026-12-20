@@ -311,7 +311,9 @@ Umgesetzt ist `style-src 'self' <hashes>` zusammen mit `style-src-attr 'unsafe-i
 |---|---|
 | Beide Sprachen in jedem `I18n`-Feld | 7.5 |
 | Genau 1 Leitentscheidung, 1–3 Änderungen, 1 Impact je Case Study; Kennzahl Pflicht bei Projekten mit KI-Einsatz (Skill `ai-workflows`) | 4.2, 4.3 |
-| Höchstens etwa 300 Wörter Fließtext je Case Study und Sprache (Warnung ab 280, Fehler ab 330) | 4.4 |
+| Höchstens etwa 400 Wörter Fließtext je Case Study und Sprache (Warnung ab 380, Fehler ab 430) | 4.4 |
+| „Mein Anteil“ je Änderung ohne `ownWork`, „Was ich gelernt habe“ je Case Study (Release: Fehler) | 4.3 |
+| Buzzwords und Superlative (Warnung in jedem Modus) | Leitlinien |
 | `supports` gesetzt bei `tier: main` | 2.2 |
 | `aiUse` gesetzt, wenn ein Projekt den Skill `ai-workflows` trägt | 2.7 |
 | Jeder Skill hat mindestens einen gültigen Beleg-Anker | 5.5 |

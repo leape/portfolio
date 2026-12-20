@@ -126,7 +126,7 @@ answers:
     links:
       - {
           label: { de: Zu den Plugins, en: Go to the plugins },
-          target: 'work:figma-plugins#changes',
+          target: 'work:working-with-ai#change-3',
         }
     followUps: [plugins, figma-library]
     approved: false
@@ -142,7 +142,7 @@ answers:
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
-          target: 'work:figma-plugins#decision',
+          target: 'work:working-with-ai#change-3',
         }
     followUps: [ai, tokens, technical]
     approved: false
@@ -196,7 +196,10 @@ answers:
       de: KI hilft, ich entscheide. Für unser Team habe ich eine Kiro-Power gebaut, die Design Reviews, Release Notes und Theme-Importe nach unseren Regeln unterstützt. Dazu kommen eine Wissensdatenbank für Agenten und Automatisierungen in der Sprint-Planung.
       en: AI helps, I decide. For our team I built a Kiro power that supports design reviews, release notes and theme imports by our rules. On top of that come a knowledge base for agents and automations in sprint planning.
     links:
-      - { label: { de: Zur Case Study, en: Go to the case study }, target: 'work:kiro#decision' }
+      - {
+          label: { de: Zur Case Study, en: Go to the case study },
+          target: 'work:working-with-ai#decision',
+        }
     followUps: [kdb, planning, plugins]
     approved: false
 
@@ -209,7 +212,10 @@ answers:
       de: Die KDB ist eine Wissensdatenbank zum DB UX Design System, die KI-Agenten in Produktteams nutzen können. Ich habe sie initiiert und als Erste befüllt, heute enthält sie 39 Komponenten mit Guidelines auf Deutsch und Englisch.
       en: The KDB is a knowledge database on the DB UX Design System that AI agents in product teams can use. I initiated it and filled it first; today it holds 39 components with guidelines in German and English.
     links:
-      - { label: { de: Zur Case Study, en: Go to the case study }, target: 'work:kiro#changes' }
+      - {
+          label: { de: Zur Case Study, en: Go to the case study },
+          target: 'work:working-with-ai#changes',
+        }
     followUps: [ai, docs]
     approved: false
 
@@ -271,7 +277,10 @@ answers:
       de: Ich habe GitHub als Projektplanung für unser Team aufgebaut, mit Sprintzielen, Release-Epics und Vorlagen. Wiederkehrende Schritte wie das Weitergeben von Sprints an Sub-Issues laufen inzwischen automatisiert mit Kiro.
       en: I set up GitHub as project planning for our team, with sprint goals, release epics and templates. Recurring steps such as passing sprints on to sub-issues now run automatically with Kiro.
     links:
-      - { label: { de: Zur Case Study, en: Go to the case study }, target: 'work:kiro#changes' }
+      - {
+          label: { de: Zur Case Study, en: Go to the case study },
+          target: 'work:working-with-ai#changes',
+        }
     followUps: [ai, collaboration]
     approved: false
 

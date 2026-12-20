@@ -19,7 +19,7 @@ fields:
         synonyms:
           de: [tokens, design tokens, theming, themes, style dictionary, adaptive]
           en: [tokens, design tokens, theming, themes, style dictionary, adaptive]
-        evidence: [db-ux-design-system#changes, figma-plugins#changes]
+        evidence: [db-ux-design-system#changes, working-with-ai#change-3]
       # Source: concept and build of many components, properties, variants (core issues)
       - id: component-architecture
         label: { de: Komponenten-Konzept, en: Component design }
@@ -33,7 +33,7 @@ fields:
         synonyms:
           de: [icons, icon design, iconografie, svg]
           en: [icons, icon design, iconography, svg]
-        evidence: [db-ux-design-system#changes, figma-plugins#changes]
+        evidence: [db-ux-design-system#changes, working-with-ai#change-3]
       # Source: documentation platform, release notes, migration guides, content style guide
       - id: documentation
         label: { de: Design-System-Doku, en: Design system documentation }
@@ -71,7 +71,7 @@ fields:
         synonyms:
           de: [figma-plugin, plugin, figma api]
           en: [figma plugin, plugin, figma api]
-        evidence: [figma-plugins#changes]
+        evidence: [working-with-ai#change-3]
       # Source: documentation platform (Astro, React, MDX, CSS) and plugins (TypeScript);
       # old portfolio: "Art Direction . Development" at Scholz & Volkmer
       - id: frontend
@@ -83,7 +83,7 @@ fields:
         synonyms:
           de: [typescript, javascript, react, astro, css, html, mdx, frontend]
           en: [typescript, javascript, react, astro, css, html, mdx, frontend]
-        evidence: [db-ux-design-system#changes, figma-plugins#changes]
+        evidence: [db-ux-design-system#changes, working-with-ai#change-3]
   - id: ai
     label: { de: KI-gestützte Workflows, en: AI-assisted workflows }
     skills:
@@ -93,14 +93,32 @@ fields:
         synonyms:
           de: [ki, künstliche intelligenz, agenten, kiro, prompting, automatisierung]
           en: [ai, artificial intelligence, agents, kiro, prompting, automation]
-        evidence: [kiro#changes]
+        evidence: [working-with-ai#changes]
       # Source: KDB in @db-ux/agent-cli, MCP server page on the documentation platform
       - id: knowledge-bases
         label: { de: Wissensbasen für Agenten, en: Knowledge bases for agents }
         synonyms:
-          de: [wissensdatenbank, kdb, mcp, strukturierte daten]
-          en: [knowledge base, kdb, mcp, structured data]
-        evidence: [kiro#changes]
+          de:
+            [
+              wissensdatenbank,
+              kdb,
+              mcp,
+              strukturierte daten,
+              knowledge codification,
+              wissensstrukturierung,
+              grounding,
+            ]
+          en:
+            [
+              knowledge base,
+              kdb,
+              mcp,
+              structured data,
+              knowledge codification,
+              knowledge structuring,
+              grounding,
+            ]
+        evidence: [working-with-ai#changes]
   - id: ux-ui
     label: { de: UX/UI-Design, en: UX/UI design }
     skills:
@@ -152,7 +170,7 @@ fields:
           de: [produktmanagement, sprint, sprintplanung, backlog, roadmap, release-planung, jira]
           en:
             [product management, sprint, sprint planning, backlog, roadmap, release planning, jira]
-        evidence: [db-ux-design-system#contribution, kiro#changes]
+        evidence: [db-ux-design-system#contribution, working-with-ai#changes]
       # Source: workshops, release communication, community feedback (core, core-team)
       - id: community
         label: { de: Community und Kommunikation, en: Community and communication }
@@ -167,22 +185,22 @@ tools:
       - { id: sketch, label: Sketch, evidence: [db-ux-design-system#facts] }
   - category: code
     items:
-      - { id: typescript, label: TypeScript, evidence: [figma-plugins#changes] }
+      - { id: typescript, label: TypeScript, evidence: [working-with-ai#change-3] }
       - { id: react, label: React, evidence: [db-ux-design-system#changes] }
       - { id: astro, label: Astro, evidence: [db-ux-design-system#changes] }
       - { id: css, label: CSS, evidence: [db-ux-design-system#changes] }
       - { id: git, label: Git und GitHub, evidence: [db-ux-design-system#facts] }
   - category: ai-agents
     items:
-      - { id: kiro, label: Kiro, evidence: [kiro#changes] }
-      - { id: amazon-q, label: Amazon Q, evidence: [figma-plugins#changes] }
-      - { id: mcp, label: MCP, evidence: [kiro#changes] }
+      - { id: kiro, label: Kiro, evidence: [working-with-ai#changes] }
+      - { id: amazon-q, label: Amazon Q, evidence: [working-with-ai#change-3] }
+      - { id: mcp, label: MCP, evidence: [working-with-ai#changes] }
   - category: collaboration
     items:
       - { id: code-connect, label: Figma Code Connect, evidence: [db-ux-design-system#changes] }
   - category: planning
     items:
-      - { id: github-projects, label: GitHub Projects, evidence: [kiro#changes] }
+      - { id: github-projects, label: GitHub Projects, evidence: [working-with-ai#changes] }
       # Source: Lea (20.12.2026), used for project planning
       - { id: jira, label: Jira, evidence: [] }
 # Gaps for the job match (Requirement 13.13). Empty on purpose: only Lea decides what

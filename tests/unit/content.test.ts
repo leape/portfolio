@@ -16,6 +16,7 @@ function project(overrides: Partial<schema.Project> = {}): schema.Project {
     slug: 'focus',
     tier: 'focus',
     order: 1,
+    chapterTitle: t('The system'),
     title: t('Title'),
     oneLiner: t('One line'),
     decision: {
@@ -26,10 +27,12 @@ function project(overrides: Partial<schema.Project> = {}): schema.Project {
     },
     facts: { project: t('P'), kind: t('K'), role: t('R'), period: t('2024'), team: t('T') },
     problem: { business: t('B'), user: t('U') },
-    changes: [{ what: t('W'), decision: t('D'), constraint: t('C') }],
+    changes: [{ what: t('W'), decision: t('D'), constraint: t('C'), myPart: t('M') }],
     impact: { text: t('I'), metric: 'm1' },
     contribution: [t('Own part')],
+    learned: t('Learned'),
     skills: ['s1'],
+    approved: true,
     ...overrides,
   });
 }
@@ -107,8 +110,7 @@ describe('real content in src/content', () => {
     const { bundle: content } = readContent();
     expect(content?.projects.map((p) => p.slug)).toEqual([
       'db-ux-design-system',
-      'kiro',
-      'figma-plugins',
+      'working-with-ai',
       'aldi-sued-digital',
       'stihl',
       'riese-mueller',
@@ -222,14 +224,14 @@ describe('checks', () => {
 
   it('limits prose to about 300 words (Requirement 4.4)', () => {
     const long = (n: number) => t(Array.from({ length: n }, () => 'word').join(' '));
-    const warn = bundle({ projects: [project({ impact: { text: long(285), metric: 'm1' } })] });
+    const warn = bundle({ projects: [project({ impact: { text: long(385), metric: 'm1' } })] });
     expect(warnings(checkContent(warn, 'draft')).join()).toMatch(/aim for at most/);
-    const tooLong = bundle({ projects: [project({ impact: { text: long(340), metric: 'm1' } })] });
-    expect(errors(checkContent(tooLong, 'draft')).join()).toMatch(/maximum is 330/);
+    const tooLong = bundle({ projects: [project({ impact: { text: long(440), metric: 'm1' } })] });
+    expect(errors(checkContent(tooLong, 'draft')).join()).toMatch(/maximum is 430/);
   });
 
   it('counts prose words per language', () => {
-    expect(proseWords(project(), 'de')).toBe(17);
+    expect(proseWords(project(), 'de')).toBe(19);
   });
 
   it('rejects internal links and email addresses (Requirement 11.1)', () => {
@@ -319,6 +321,64 @@ describe('checks', () => {
     expect(errors(checkContent(noFallback, 'draft'))).toContain(
       'An answer "unknown" for unknown questions is required',
     );
+  });
+
+  it('checks cross-links and approval of case studies', () => {
+    const b = bundle({ projects: [project({ related: ['focus', 'ghost'], approved: false })] });
+    const messages = errors(checkContent(b, 'release'));
+    expect(messages).toContain('A project cannot link to itself');
+    expect(messages).toContain('Unknown project "ghost"');
+    expect(messages).toContain('Case study texts are not approved by Lea yet');
+  });
+
+  it('chapters need a title and must belong to the focus project', () => {
+    expect(() => project({ chapterTitle: undefined })).toThrow(/chapterTitle/);
+    expect(() => project({ slug: 'ch', tier: 'chapter', chapterTitle: t('AI') })).toThrow(
+      /chapterOf/,
+    );
+    const b = bundle({
+      projects: [
+        project(),
+        project({
+          slug: 'ch',
+          order: 2,
+          tier: 'chapter',
+          chapterOf: 'other',
+          chapterTitle: t('AI'),
+        }),
+      ],
+    });
+    expect(errors(checkContent(b, 'draft'))).toContain(
+      'A chapter must belong to the focus project',
+    );
+  });
+
+  it('asks for my part per change and what Lea learned (Requirement 4.3)', () => {
+    const b = bundle({
+      projects: [
+        project({
+          learned: undefined,
+          changes: [{ what: t('W'), decision: t('D'), constraint: t('C'), ownWork: false }],
+        }),
+      ],
+    });
+    const messages = errors(checkContent(b, 'release'));
+    expect(messages).toContain('Add one or two sentences on what Lea learned (Requirement 4.3)');
+    expect(messages).toContain(
+      'Say what Lea did herself, as opposed to the team (Requirement 4.3)',
+    );
+  });
+
+  it('warns about buzzwords and superlatives', () => {
+    const b = bundle({
+      projects: [
+        project({ oneLiner: { de: 'Ein innovatives System', en: 'A world-class system' } }),
+      ],
+    });
+    const found = warnings(checkContent(b, 'release')).join('\n');
+    expect(found).toMatch(/innovatives/);
+    expect(found).toMatch(/world-class/);
+    expect(errors(checkContent(b, 'release'))).toEqual([]);
   });
 
   it('treats [TODO] as a warning in draft and an error in release', () => {

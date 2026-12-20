@@ -42,8 +42,10 @@ for (const locale of locales) {
 
 test('language switch leads to the same route in the other language', async ({ page }) => {
   await page.goto('/de/cv/');
+  await page.getByRole('button', { name: /Sprache und Farbschema/ }).click();
   await page.getByRole('link', { name: /^EN\s*, English$/ }).click();
   await expect(page).toHaveURL(/\/en\/cv\/$/);
+  await page.getByRole('button', { name: /Language and colour scheme/ }).click();
   await page.getByRole('link', { name: /^DE\s*, Deutsch$/ }).click();
   await expect(page).toHaveURL(/\/de\/cv\/$/);
 });
@@ -70,11 +72,13 @@ test('theme choice is applied, kept across pages and needs no cookie', async ({
   context,
 }) => {
   await page.goto('/en/');
+  await page.getByRole('button', { name: /Language and colour scheme/ }).click();
   await page.getByRole('radio', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await page.goto('/en/cv/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: /Language and colour scheme/ }).click();
   await expect(page.getByRole('radio', { name: 'Dark' })).toHaveAttribute('aria-checked', 'true');
 
   await page.getByRole('radio', { name: 'System' }).click();

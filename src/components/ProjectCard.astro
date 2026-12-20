@@ -12,11 +12,13 @@ import { t, type Locale } from '../i18n/ui';
 type Props = {
   project: Project;
   locale: Locale;
-  variant?: 'focus' | 'main' | 'earlier';
+  variant?: 'focus' | 'chapter' | 'main' | 'earlier';
+  /** Chapter number for chapter cards of the focus project. */
+  chapter?: number;
   headingLevel?: 'h3' | 'h4';
 };
 
-const { project, locale, variant = 'main', headingLevel = 'h3' } = Astro.props;
+const { project, locale, variant = 'main', headingLevel = 'h3', chapter } = Astro.props;
 const Heading = headingLevel;
 const metricId = project.decision.metric ?? project.impact.metric;
 const metric = metricId ? getContent().metrics.find((m) => m.id === metricId) : undefined;
@@ -26,22 +28,31 @@ const href = projectHref(locale, project.slug);
 <article class:list={['ds-card', 'project-card', `project-card--${variant}`]}>
   <div class="project-card__body">
     {variant === 'focus' && <p class="project-card__eyebrow">{t(locale, 'home.focus')}</p>}
-    <p class="project-card__project">{project.facts.project[locale]}</p>
+    <p class="project-card__project">
+      {variant === 'chapter' && project.chapterTitle
+        ? `${t(locale, 'case.chapter')} ${chapter ?? ''} · ${project.chapterTitle[locale]}`
+        : project.facts.project[locale]}
+    </p>
     <Heading class="project-card__title">
       <a class="project-card__link" href={href}>
         {project.title[locale]}
       </a>
     </Heading>
-    <p class="project-card__line">{project.oneLiner[locale]}</p>
+    <p class="project-card__line">
+      {
+        (variant === 'chapter' && project.chapterLine ? project.chapterLine : project.oneLiner)[
+          locale
+        ]
+      }
+    </p>
     {variant === 'focus' && (
       <p class="project-card__decision">
-        {project.decision.chose[locale]} {project.decision.because[locale]}{' '}
-        {project.decision.result[locale]}
+        {`${project.decision.chose[locale]} ${project.decision.because[locale]} ${project.decision.result[locale]}`}
       </p>
     )}
   </div>
   {metric && (
-    <MetricValue metric={metric} locale={locale} size={variant === 'focus' ? 'lg' : 'md'} />
+    <MetricValue metric={metric} locale={locale} size={variant === 'earlier' ? 'md' : 'lg'} />
   )}
   <p class="project-card__more" aria-hidden="true">
     {t(locale, 'project.open')} →

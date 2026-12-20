@@ -54,6 +54,14 @@ Sammlung von Leas Inputs für den Aufbau. Neue Inputs kommen in die passende Rub
 - **Design Engineer in Design Systems:** Das ist die einzige Zielrolle im Portfolio. Sie muss keine Lead-Rolle sein.
 - **AI UX Designer:** Diese Rolle wird bewusst nicht genannt, damit der Fokus auf einer Stärke bleibt. Die KI-Kompetenz zeigen die Persona, die Kiro-Workflows und Tides. Bei Bewerbungen auf AI-UX-Stellen hebt das Anschreiben diesen Punkt hervor.
 
+## 7b. Übernommen aus generischem Portfolio-Input (20.12.2026)
+
+- „Was ich gelernt habe“ als kurzer Abschluss jeder Case Study
+- „Mein Anteil“ je Änderung, getrennt von der Arbeit des Teams
+- Begriffe Knowledge Codification und Grounding für Kapitel 2 und als Skill-Synonyme
+- Sprachregel: keine Buzzwords und Superlative, nur belegbare Behauptungen (Prüfung im Build als Warnung)
+- Nicht übernommen: Positionierung „Schnittstelle UX und KI“; die Zielrolle bleibt Design Engineer in Design Systems
+
 ## 8. Gewichtung der Projekte
 
 - **Fokusprojekt:** Das DB UX Design System ist das Fokusprojekt. Alle anderen Projekte stützen es.

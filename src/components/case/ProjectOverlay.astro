@@ -1,0 +1,184 @@
+---
+import { Icon } from '@leape/design-system/ui/icon';
+import { IconButton } from '@leape/design-system/ui/icon-button';
+import { X } from '@leape/design-system/icons';
+import CaseStudy from './CaseStudy.astro';
+import { getContent } from '../../lib/content/load';
+import { t, type Locale } from '../../i18n/ui';
+
+/**
+ * Full-screen project overlay on the home page (Input Lea 20.12.2026).
+ *
+ * Every case study is rendered at build time into an inert <template>, so opening needs
+ * no request and inserts no HTML strings. Links to case studies open the overlay instead
+ * of navigating; the address changes to the case-study URL, so it can be shared and the
+ * browser's back button closes it. Without JavaScript the links lead to the normal pages.
+ */
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const { projects } = getContent();
+---
+
+<dialog class="case-overlay" data-case-overlay aria-labelledby="case-title" data-lang={locale}>
+  <div class="case-overlay__bar">
+    <div class="site-container case-overlay__bar-inner">
+      <p class="case-overlay__name" data-case-name></p>
+      <IconButton variant="ghost" label={t(locale, 'case.close')} data-case-close>
+        <Icon as={X} size="md" />
+      </IconButton>
+    </div>
+  </div>
+  <div class="site-container case-overlay__body" data-case-body></div>
+</dialog>
+
+{projects.map((project) => (
+  <template
+    data-case={project.slug}
+    data-name={
+      project.chapterTitle
+        ? `${project.facts.project[locale]} · ${project.chapterTitle[locale]}`
+        : project.facts.project[locale]
+    }
+  >
+    <CaseStudy project={project} locale={locale} />
+  </template>
+))}
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-case-overlay]');
+  const body = dialog?.querySelector<HTMLElement>('[data-case-body]');
+  const name = dialog?.querySelector<HTMLElement>('[data-case-name]');
+
+  if (dialog && body && name) {
+    const lang = dialog.dataset['lang'] ?? 'en';
+    const workPrefix = `/${lang}/work/`;
+    const homePath = `/${lang}/`;
+    let opener: HTMLElement | null = null;
+    let current: string | null = null;
+    /** URL to go to after closing instead of history.back() (links to the home page). */
+    let afterClose: string | null = null;
+    let closingByHistory = false;
+
+    /** Everything except the rail and the overlay itself. */
+    const background = () =>
+      [...document.body.children].filter(
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement &&
+          el !== dialog &&
+          !el.classList.contains('rail') &&
+          el.tagName !== 'SCRIPT',
+      );
+    const setBackgroundInert = (inert: boolean) => {
+      for (const el of background()) el.inert = inert;
+    };
+
+    // A non-modal dialog does not close on Escape by itself.
+    document.addEventListener('keydown', (event) => {
+      if (
+        event.key === 'Escape' &&
+        dialog.open &&
+        !document.querySelector('.ds-dialog[data-state="open"]')
+      ) {
+        event.preventDefault();
+        dialog.close();
+      }
+    });
+
+    const template = (slug: string) =>
+      document.querySelector<HTMLTemplateElement>(`template[data-case="${CSS.escape(slug)}"]`);
+
+    /** Slug of a same-origin case-study URL that has an overlay template, else null. */
+    const slugOf = (url: URL) => {
+      if (url.origin !== location.origin || !url.pathname.startsWith(workPrefix)) return null;
+      const slug = url.pathname.slice(workPrefix.length).replace(/\/$/, '');
+      return slug && template(slug) ? slug : null;
+    };
+
+    const scrollToHash = (hash: string) => {
+      const id = hash.slice(1);
+      const target = id ? body.querySelector<HTMLElement>(`#${CSS.escape(id)}`) : null;
+      if (target) {
+        target.scrollIntoView({ block: 'start' });
+        target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      } else {
+        dialog.scrollTo({ top: 0 });
+      }
+    };
+
+    const render = (slug: string) => {
+      const tpl = template(slug);
+      if (!tpl) return;
+      body.replaceChildren(tpl.content.cloneNode(true));
+      name.textContent = tpl.dataset['name'] ?? '';
+      current = slug;
+    };
+
+    const open = (slug: string, hash: string) => {
+      const url = `${workPrefix}${slug}/${hash}`;
+      if (!dialog.open) {
+        opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        render(slug);
+        // Non-modal so the navigation rail stays visible and usable above it
+        // (Input Lea 20.12.2026); the rest of the page is inert instead.
+        dialog.show();
+        setBackgroundInert(true);
+        document.documentElement.classList.add('ds-scroll-locked');
+        dialog.querySelector<HTMLElement>('[data-case-close]')?.focus();
+        history.pushState({ caseOverlay: true }, '', url);
+      } else {
+        if (slug !== current) render(slug);
+        // Switching projects inside the overlay replaces the entry: Back still closes it.
+        history.replaceState({ caseOverlay: true }, '', url);
+      }
+      scrollToHash(hash);
+    };
+
+    dialog.addEventListener('close', () => {
+      setBackgroundInert(false);
+      document.documentElement.classList.remove('ds-scroll-locked');
+      body.replaceChildren();
+      current = null;
+      if (afterClose) {
+        history.replaceState(null, '', afterClose);
+        const id = new URL(afterClose, location.href).hash.slice(1);
+        afterClose = null;
+        const target = id ? document.getElementById(id) : null;
+        if (target) target.scrollIntoView({ block: 'start' });
+        else opener?.focus();
+      } else {
+        if (!closingByHistory && history.state?.caseOverlay) history.back();
+        opener?.focus();
+      }
+      closingByHistory = false;
+    });
+
+    dialog.querySelector('[data-case-close]')?.addEventListener('click', () => dialog.close());
+
+    // Back button while the overlay is open closes it.
+    window.addEventListener('popstate', () => {
+      if (dialog.open) {
+        closingByHistory = true;
+        dialog.close();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.('a[href]');
+      if (!(link instanceof HTMLAnchorElement) || link.target === '_blank') return;
+      const url = new URL(link.href);
+      const slug = slugOf(url);
+      if (slug) {
+        event.preventDefault();
+        open(slug, url.hash);
+      } else if (dialog.open && url.origin === location.origin && url.pathname === homePath) {
+        // "All work" and other home links: close the overlay, then jump.
+        event.preventDefault();
+        afterClose = url.pathname + url.hash;
+        dialog.close();
+      }
+    });
+  }
+</script>

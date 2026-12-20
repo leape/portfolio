@@ -1,8 +1,13 @@
 # Key figures (Requirement 6). Only approved: true may be published; the release build fails otherwise.
 - id: ds-products
-  value: '[TODO]'
+  value: '50+'
   label: { de: Produkte nutzen das System, en: products use the system }
-  source: { de: '[TODO: Quelle]', en: '[TODO: source]' }
+  source: { de: '[TODO: Quelle] DB UX Design System', en: '[TODO: source] DB UX Design System' }
+  asOf: 2026-12
+- id: ds-users
+  value: '1.200+'
+  label: { de: Designer*innen und Entwickler*innen nutzen es, en: designers and developers use it }
+  source: { de: '[TODO: Quelle] DB UX Design System', en: '[TODO: source] DB UX Design System' }
   asOf: 2026-12
 - id: kdb-components
   value: '39'

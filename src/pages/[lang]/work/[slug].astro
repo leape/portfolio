@@ -1,9 +1,12 @@
 ---
-import PlaceholderPage from '../../../components/PlaceholderPage.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CaseStudy from '../../../components/case/CaseStudy.astro';
 import { getContent } from '../../../lib/content/load';
 import { localeFromParams } from '../../../i18n/paths';
 import { locales } from '../../../i18n/ui';
 
+// Standalone case-study page: direct links, sharing, no JavaScript and the PDF.
+// On the home page the same content opens in a full-screen overlay (ProjectOverlay).
 export function getStaticPaths() {
   const { projects } = getContent();
   return locales.flatMap((lang) =>
@@ -13,7 +16,15 @@ export function getStaticPaths() {
 
 const locale = localeFromParams(Astro.params);
 const { project } = Astro.props;
-// Task 5 replaces the placeholder with the case-study template.
 ---
 
-<PlaceholderPage locale={locale} path={`/work/${project.slug}/`} title={project.title[locale]} />
+<BaseLayout
+  locale={locale}
+  path={`/work/${project.slug}/`}
+  title={project.facts.project[locale]}
+  description={project.oneLiner[locale]}
+>
+  <div class="site-container case-page">
+    <CaseStudy project={project} locale={locale} />
+  </div>
+</BaseLayout>

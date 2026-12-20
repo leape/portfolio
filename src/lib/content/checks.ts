@@ -40,13 +40,49 @@ export type Issue = {
 };
 
 /** Case-study prose limits per language (Requirement 4.4). */
-export const WORDS_WARN = 280;
-export const WORDS_MAX = 330;
+export const WORDS_WARN = 380;
+export const WORDS_MAX = 430;
 
 /** Skill that marks projects with AI use (Requirement 2.7). */
 export const AI_SKILL = 'ai-workflows';
 
 const TODO = /\[TODO\b/i;
+
+/**
+ * Wording that claims instead of proving (Input 20.12.2026): buzzwords and superlatives.
+ * Reported as warnings in every mode; the text decides, not the check.
+ */
+export const BUZZWORDS = [
+  'innovativ',
+  'cutting-edge',
+  'passioniert',
+  'leidenschaftlich',
+  'revolutionär',
+  'bahnbrechend',
+  'einzigartig',
+  'state of the art',
+  'state-of-the-art',
+  'game changer',
+  'game-changer',
+  'disruptiv',
+  'synergie',
+  'weltklasse',
+  'innovative',
+  'passionate',
+  'revolutionary',
+  'groundbreaking',
+  'unique',
+  'world-class',
+  'disruptive',
+  'synergy',
+  'best-in-class',
+  'seamless',
+  'nahtlos',
+];
+const BUZZWORD = new RegExp(
+  `(^|[^\\p{L}])((?:${BUZZWORDS.map((w) => w.replace(/[-\s]/g, '[-\\s]')).join('|')})\\p{L}*)`,
+  'iu',
+);
 
 /**
  * Hosts that must never be linked (Requirement 11.1): internal DB systems and
@@ -99,15 +135,17 @@ function countWords(text: string): number {
 export function proseWords(project: Project, lang: 'de' | 'en'): number {
   const texts = [
     project.oneLiner,
+    project.chapterLine,
     project.decision.chose,
     project.decision.because,
     project.decision.result,
     project.supports,
     project.problem.business,
     project.problem.user,
-    ...project.changes.flatMap((c) => [c.what, c.decision, c.constraint, c.aiUse]),
+    ...project.changes.flatMap((c) => [c.what, c.decision, c.constraint, c.aiUse, c.myPart]),
     project.impact.text,
     ...project.contribution,
+    project.learned,
   ];
   return texts.reduce((sum, text) => sum + (text ? countWords(text[lang]) : 0), 0);
 }
@@ -127,6 +165,17 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
   const focus = bundle.projects.filter((p) => p.tier === 'focus');
   if (focus.length !== 1) {
     add('error', 'projects', `Exactly one focus project is required, found ${focus.length}`);
+  }
+
+  // Chapters belong to the focus project.
+  for (const p of bundle.projects.filter((x) => x.tier === 'chapter')) {
+    if (p.chapterOf !== focus[0]?.slug) {
+      add(
+        'error',
+        `projects/${p.slug}.yaml › chapterOf`,
+        'A chapter must belong to the focus project',
+      );
+    }
   }
 
   // Metrics: unique ids, references exist, approval (Requirement 6).
@@ -198,6 +247,27 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
       }
     }
 
+    if (!p.approved) add(strict, file, 'Case study texts are not approved by Lea yet');
+    if (!p.learned)
+      add(
+        strict,
+        `${file} › learned`,
+        'Add one or two sentences on what Lea learned (Requirement 4.3)',
+      );
+    p.changes.forEach((c, index) => {
+      if (!c.ownWork && !c.myPart) {
+        add(
+          strict,
+          `${file} › changes[${index}].myPart`,
+          'Say what Lea did herself, as opposed to the team (Requirement 4.3)',
+        );
+      }
+    });
+    for (const slug of p.related) {
+      if (slug === p.slug) add('error', `${file} › related`, 'A project cannot link to itself');
+      else if (!slugs.has(slug)) add('error', `${file} › related`, `Unknown project "${slug}"`);
+    }
+
     for (const skillId of p.skills) {
       if (!skillIds.has(skillId)) add('error', `${file} › skills`, `Unknown skill "${skillId}"`);
     }
@@ -219,7 +289,7 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
           `${words} words of prose in "${lang}", maximum is ${WORDS_MAX} (Requirement 4.4)`,
         );
       } else if (words > WORDS_WARN) {
-        add('warning', file, `${words} words of prose in "${lang}", aim for at most ~300`);
+        add('warning', file, `${words} words of prose in "${lang}", aim for at most ~400`);
       }
     }
 
@@ -289,6 +359,13 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
       }
       if (INTERNAL_EMAIL.test(text)) add('error', where, 'Internal email address is not allowed');
       if (TODO.test(text)) todos++;
+      const buzz = text.match(BUZZWORD);
+      if (buzz)
+        add(
+          'warning',
+          where,
+          `Wording "${buzz[2]}": say what happened instead (no buzzwords or superlatives)`,
+        );
     }
     if (todos > 0) add(strict, file, `${todos} text(s) still contain a [TODO] placeholder`);
   }

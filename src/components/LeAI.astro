@@ -12,8 +12,8 @@ import { localizedPath, t, type Locale } from '../i18n/ui';
  * LeAI prompt with chat dialog (Requirement 13, stage 1). Builds the island props from
  * src/content/leai.yaml so the answers live in the content, not in code.
  */
-type Props = { locale: Locale };
-const { locale } = Astro.props;
+type Props = { locale: Locale; mode?: 'prompt' | 'launcher' };
+const { locale, mode = 'prompt' } = Astro.props;
 // 72 px covers the 36 px avatar on 2x screens.
 const avatar = await getImage({ src: avatarSource, width: 72, height: 72, format: 'webp' });
 const content = getContent();
@@ -57,6 +57,8 @@ const suggestions = leai.suggestions.map((id) => {
 
 <LeAIChat
   client:load
+  mode={mode}
+  launcherLabel={t(locale, 'leai.name')}
   lang={locale}
   avatar={avatar.src}
   action={localizedPath(locale, '/ask/')}
@@ -77,7 +79,7 @@ const suggestions = leai.suggestions.map((id) => {
     you: t(locale, 'leai.you'),
   }}
   suggestions={suggestions}
-  answers={answers}
-  unknown={toAnswer(unknownEntry)}
-  docs={buildSearchIndex(content, locale)}
+  answers={mode === 'launcher' ? answers : undefined}
+  unknown={mode === 'launcher' ? toAnswer(unknownEntry) : undefined}
+  docs={mode === 'launcher' ? buildSearchIndex(content, locale) : undefined}
 />

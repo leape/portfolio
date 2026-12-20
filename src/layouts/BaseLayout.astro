@@ -1,7 +1,7 @@
 ---
 import '@leape/design-system/styles/components.css';
 import '../styles/site.css';
-import SiteNav from '../components/SiteNav.astro';
+import SiteRail from '../components/SiteRail.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { themeInitScript } from '../scripts/inline';
 import { defaultLocale, locales, localizedPath, t, type Locale } from '../i18n/ui';
@@ -57,16 +57,18 @@ const xDefault = new URL(localizedPath(defaultLocale, path), site).href;
     <!-- Apply a stored colour scheme before first paint (ThemeSwitch stores it). -->
     <script is:inline set:html={themeInitScript} />
   </head>
-  <body>
+  <body class:list={[!bare && 'has-rail']}>
     {!bare && (
       <a class="skip-link" href="#main">
         {t(locale, 'skip.toContent')}
       </a>
     )}
-    {!bare && <SiteNav locale={locale} path={path} />}
+    {!bare && <SiteRail locale={locale} path={path} />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <!-- Full-screen layers that must not become inert with main (project overlay). -->
+    <slot name="overlay" />
     {!bare && <SiteFooter locale={locale} />}
   </body>
 </html>

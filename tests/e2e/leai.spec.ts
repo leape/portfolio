@@ -172,7 +172,9 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('dialog').getByRole('log')).toContainText('Ich schaffe Struktur');
     // Measure after the dialog's entry animation, not while it fades in.
     await page.waitForFunction(() =>
-      document.getAnimations().every((a) => a.playState !== 'running'),
+      document
+        .getAnimations()
+        .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
     );
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

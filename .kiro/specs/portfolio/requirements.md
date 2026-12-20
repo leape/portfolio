@@ -63,7 +63,7 @@ Grundlagen:
 
 #### Acceptance Criteria
 
-1. THE Site SHALL auf jeder Seite eine Standard-Navigation zu Projekten, Skills, Über mich und CV sowie Kontakt anzeigen, dazu den Sprachwechsel
+1. THE Site SHALL auf jeder Seite eine schwebende, dauerhaft sichtbare Navigation anzeigen (ab 48rem vertikal links, darunter als Leiste unten), auch über dem Projekt-Overlay, in dieser Reihenfolge: Logo, Sprungmarken der Startseite (Projekte, Skills, Über mich, Kontakt), LeAI, ein Icon für Sprache und Farbschema, das sich bei Hover, Fokus oder Tippen zu einem Panel erweitert; die Navigation SHALL keine Seiten mit Sprungmarken mischen, der Lebenslauf SHALL über Über mich, den Footer und LeAI erreichbar sein
 2. THE Site SHALL im ersten sichtbaren Bereich der Startseite den Prompt-Bereich anzeigen: Name, Rolle „Design Engineer · Design Systems“, eine Intro-Zeile mit Leas konkretem Nutzen (höchstens zwei Sätze), ein Eingabefeld und bis zu vier Vorschläge
 3. THE Site SHALL im Prompt-Bereich mindestens diese Vorschläge anbieten, die eine Chat-Interaktion mit LeAI starten (Requirement 13): Fokusprojekt („Zeig mir das DB UX Design System“), Skills („Was kannst du?“), Stellenabgleich („Passt du zu unserer Stelle?“) und Lebenslauf als PDF
 4. THE Site SHALL unter dem Prompt-Bereich ohne weitere Interaktion in dieser Reihenfolge anzeigen: Fokusprojekt mit der größten Fläche, weitere Hauptprojekte, Kurzfassung des Skill-Profils, About, Frühere Projekte, Kontakt
@@ -78,9 +78,10 @@ Grundlagen:
 #### Acceptance Criteria
 
 1. THE Site SHALL folgende Hauptprojekte als Case Study enthalten:
-   1. DB UX Design System (Fokusprojekt): Aufbau des Systems und der Figma-Libraries, Zusammenarbeit mit Dev, Icons, Doku
-   2. KI-gestützte Design-System-Arbeit mit Kiro: Power `db-ux-ds-design`, KDB, Projektmanagement mit Kiro (als gebauter KI-Workflow)
-   3. Figma-Plugins: DB Custom Color Importer und DB Logo Importer (Community), DB Figma Release (Team), DB Icon Studio (Icon-Contribution)
+   1. DB UX Design System (Fokusprojekt) als Klammer mit zwei Kapiteln (Entscheidung Lea 20.12.2026):
+      - Kapitel 1 „Das System“: Foundation, Component Library und Doku, Figma-Library im Aufbau des Codes, adaptives Konzept und Tokens
+      - Kapitel 2 „Mit KI am System arbeiten“: KDB, Kiro-Power `db-ux-ds-design`, Projektmanagement mit Kiro und die Figma-Plugins (DB Custom Color Importer, DB Logo Importer, DB Figma Release, DB Icon Studio), die mit KI entstanden sind
+   2. Die Startseite zeigt das Fokusprojekt als einen Block mit beiden Kapiteln; jede Case Study eines Kapitels zeigt eine Kapitel-Navigation
 2. THE Site SHALL bei jedem Hauptprojekt außer dem Fokusprojekt in einem Satz zeigen, wie es auf das Fokusprojekt einzahlt
 3. WHERE die Case Study zum DB UX Design System angezeigt wird, THE Site SHALL Leas Rolle „Design Lead Design System“ und ihre Beiträge nach `docs/anteil-design-system.md` (Teil A) nennen und klar von der Arbeit des Teams abgrenzen
 4. WHERE ein Beitrag vollständig von Lea stammt (Plugins, Power, Initiierung und Erstbefüllung der KDB), THE Site SHALL das ausdrücklich so ausweisen
@@ -112,9 +113,10 @@ Grundlagen:
    2. Problem: ein Business- und ein User-Problem
    3. Änderungen: ein bis drei Änderungen, die Lea gemacht hat, jeweils mit Entscheidung und ausschlaggebendem Constraint
    4. Key Impact: genau ein Ergebnis, mit Kennzahl (bei Projekten ohne KI-Einsatz optional)
-   5. Rolle und eigener Anteil
+   5. Rolle und eigener Anteil; zusätzlich je Änderung „Mein Anteil“, wenn die Änderung keine vollständig eigene Arbeit ist
+   5a. Was ich gelernt habe: ein bis zwei Sätze Reflexion
    6. Eingesetzte Skills und Tools
-4. THE Site SHALL je Case Study höchstens etwa 300 Wörter Fließtext pro Sprachversion verwenden, Bildunterschriften nicht mitgezählt
+4. THE Site SHALL je Case Study höchstens etwa 400 Wörter Fließtext pro Sprachversion verwenden, Bildunterschriften nicht mitgezählt
 5. THE Site SHALL je Case Study mindestens ein Bild oder Video mit Bildunterschrift zeigen
 6. THE Site SHALL Abschnitte mit Überschriften gliedern und Listen statt langer Absätze nutzen
 
