@@ -1,0 +1,34 @@
+# Earlier project (Requirement 3). Source: export-portfolio-alt/content/aldi-sued-digital. Texts follow in task 7.2.
+slug: aldi-sued-digital
+tier: earlier
+order: 4
+title:
+  de: '[TODO] Ein Digital Brand Design für Website, App und Newsletter'
+  en: '[TODO] One digital brand design for website, app and newsletter'
+oneLiner:
+  de: '[TODO] Einzeiler mit Design-System-Bezug'
+  en: '[TODO] One line with the design system angle'
+decision:
+  chose: { de: '[TODO] Wir haben X gewählt', en: '[TODO] We chose X' }
+  because: { de: '[TODO] weil Y', en: '[TODO] because Y' }
+  result: { de: '[TODO] Ergebnis Z', en: '[TODO] Result Z' }
+  metric: aldi-channels
+facts:
+  project: { de: 'ALDI SÜD digital', en: 'ALDI SÜD digital' }
+  kind: { de: 'Agenturprojekt, Scholz & Volkmer', en: 'Agency project, Scholz & Volkmer' }
+  role: { de: Senior Art Direction / Design Lead, en: Senior Art Director / Design Lead }
+  period: { de: '2020', en: '2020' }
+  team: { de: '[TODO]', en: '[TODO]' }
+problem:
+  business: { de: '[TODO] Business-Problem', en: '[TODO] Business problem' }
+  user: { de: '[TODO] User-Problem', en: '[TODO] User problem' }
+changes:
+  - what: { de: '[TODO] Änderung', en: '[TODO] Change' }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+impact:
+  text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
+  metric: aldi-channels
+contribution:
+  - { de: '[TODO] Rolle und eigener Anteil', en: '[TODO] Role and own contribution' }
+skills: [ux-ui-design, brand-systems]

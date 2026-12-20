@@ -1,0 +1,129 @@
+# Skill profile (Requirement 5). Every skill needs evidence "<project-slug>#<anchor>".
+# Synonyms feed the job match of LeAI stage 2 (Requirement 5.6, 13.13).
+fields:
+  - id: design-systems
+    label: { de: Design Systems, en: Design systems }
+    skills:
+      - id: figma-libraries
+        label: { de: Figma-Libraries, en: Figma libraries }
+        synonyms:
+          de: [figma, figma-bibliothek, ui-kit, komponentenbibliothek, variables, variablen]
+          en: [figma, figma library, ui kit, component library, variables]
+        evidence: [db-ux-design-system#changes]
+      - id: design-tokens
+        label: { de: Design Tokens, en: Design tokens }
+        synonyms:
+          de: [tokens, theming, themes, style dictionary]
+          en: [tokens, theming, themes, style dictionary]
+        evidence: [db-ux-design-system#changes, figma-plugins#changes]
+      - id: component-architecture
+        label: { de: Komponenten-Architektur, en: Component architecture }
+        synonyms:
+          de: [komponenten, varianten, properties, slots, atomic design]
+          en: [components, variants, properties, slots, atomic design]
+        evidence: [db-ux-design-system#changes]
+      - id: documentation
+        label: { de: Design-System-Doku, en: Design system documentation }
+        synonyms:
+          de: [dokumentation, guidelines, richtlinien, release notes, migration guide]
+          en: [documentation, guidelines, release notes, migration guide]
+        evidence: [db-ux-design-system#changes]
+  - id: design-engineering
+    label: { de: Design Engineering, en: Design engineering }
+    skills:
+      - id: design-to-code
+        label: { de: Design und Code verbinden, en: Connecting design and code }
+        synonyms:
+          de: [code connect, design to code, handoff, entwicklung, frontend]
+          en: [code connect, design to code, handoff, development, frontend]
+        evidence: [db-ux-design-system#changes]
+      - id: figma-plugins
+        label: { de: Figma-Plugins, en: Figma plugins }
+        synonyms:
+          de: [plugin, figma api, automatisierung]
+          en: [plugin, figma api, automation]
+        evidence: [figma-plugins#changes]
+      - id: frontend
+        label: { de: 'Frontend (TypeScript, React, CSS)', en: 'Frontend (TypeScript, React, CSS)' }
+        synonyms:
+          de: [typescript, javascript, react, css, html, astro]
+          en: [typescript, javascript, react, css, html, astro]
+        evidence: [figma-plugins#changes]
+  - id: ai
+    label: { de: KI-gestützte Workflows, en: AI-assisted workflows }
+    skills:
+      - id: ai-workflows
+        label: { de: KI-Workflows und Agenten, en: AI workflows and agents }
+        synonyms:
+          de: [ki, künstliche intelligenz, agenten, llm, prompting, kiro, automatisierung]
+          en: [ai, artificial intelligence, agents, llm, prompting, kiro, automation]
+        evidence: [kiro#changes]
+      - id: knowledge-bases
+        label: { de: Wissensbasen für Agenten, en: Knowledge bases for agents }
+        synonyms:
+          de: [wissensdatenbank, kdb, mcp, kontext, strukturierte daten]
+          en: [knowledge base, kdb, mcp, context, structured data]
+        evidence: [kiro#changes]
+  - id: ux-ui
+    label: { de: UX/UI-Design, en: UX/UI design }
+    skills:
+      - id: ux-ui-design
+        label: { de: UX/UI-Design, en: UX/UI design }
+        synonyms:
+          de: [ux, ui, interface design, interaktionsdesign, responsive, mobile]
+          en: [ux, ui, interface design, interaction design, responsive, mobile]
+        evidence: [aldi-sued-digital#changes, stihl#changes, riese-mueller#changes]
+      - id: brand-systems
+        label: { de: Digitale Markensysteme, en: Digital brand systems }
+        synonyms:
+          de: [corporate design, styleguide, art direction, brand design]
+          en: [corporate design, style guide, art direction, brand design]
+        evidence: [aldi-sued-digital#changes, stihl#changes]
+  - id: leadership
+    label: { de: Leadership und Produktmanagement, en: Leadership and product management }
+    skills:
+      - id: design-lead
+        label: { de: Design Lead, en: Design lead }
+        synonyms:
+          de: [lead, leitung, design lead, führung, mentoring]
+          en: [lead, design lead, leadership, mentoring]
+        evidence: [db-ux-design-system#contribution]
+      - id: product-management
+        label: { de: Produktmanagement, en: Product management }
+        synonyms:
+          de: [roadmap, sprint, planung, backlog, scrum, agile]
+          en: [roadmap, sprint, planning, backlog, scrum, agile]
+        evidence: [db-ux-design-system#contribution, kiro#changes]
+tools:
+  - category: design
+    items:
+      - { id: figma, label: Figma, evidence: [db-ux-design-system#changes] }
+      - { id: sketch, label: Sketch, evidence: [db-ux-design-system#facts] }
+  - category: code
+    items:
+      - { id: typescript, label: TypeScript, evidence: [figma-plugins#changes] }
+      - { id: react, label: React, evidence: [] }
+      - { id: css, label: CSS, evidence: [] }
+      - { id: git, label: Git und GitHub, evidence: [db-ux-design-system#facts] }
+  - category: ai-agents
+    items:
+      - { id: kiro, label: Kiro, evidence: [kiro#changes] }
+      - { id: mcp, label: MCP, evidence: [kiro#changes] }
+  - category: collaboration
+    items:
+      - { id: code-connect, label: Figma Code Connect, evidence: [db-ux-design-system#changes] }
+  - category: planning
+    items:
+      - { id: github-projects, label: GitHub Projects, evidence: [kiro#changes] }
+# [TODO: with Lea] Common job-ad terms Lea does not cover, so the job match names gaps honestly.
+uncovered:
+  - id: native-mobile
+    label: { de: Native App-Entwicklung, en: Native app development }
+    synonyms:
+      {
+        de: [swift, kotlin, ios-entwicklung, android-entwicklung],
+        en: [swift, kotlin, ios development, android development],
+      }
+  - id: backend
+    label: { de: Backend-Entwicklung, en: Backend development }
+    synonyms: { de: [java, spring, datenbank, sql], en: [java, spring, database, sql] }

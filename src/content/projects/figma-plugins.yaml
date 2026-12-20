@@ -1,0 +1,72 @@
+# Main project: Figma plugins, all built entirely by Lea (Requirement 2.1, 2.4, 2.5).
+slug: figma-plugins
+tier: main
+order: 3
+title:
+  de: '[TODO] Plugins, die manuelle Library-Arbeit verkürzen'
+  en: '[TODO] Plugins that cut manual library work'
+oneLiner:
+  de: '[TODO] Einzeiler zum Nutzen'
+  en: '[TODO] One line on the benefit'
+decision:
+  chose: { de: '[TODO] Wir haben X gewählt', en: '[TODO] We chose X' }
+  because: { de: '[TODO] weil Y', en: '[TODO] because Y' }
+  result: { de: '[TODO] Ergebnis Z', en: '[TODO] Result Z' }
+  metric: plugins-time-saved
+facts:
+  project:
+    {
+      de: 'DB Custom Color Importer, DB Logo Importer, DB Figma Release, DB Icon Studio',
+      en: 'DB Custom Color Importer, DB Logo Importer, DB Figma Release, DB Icon Studio',
+    }
+  kind: { de: 'Berufliches Projekt, Deutsche Bahn', en: 'Professional project, Deutsche Bahn' }
+  role:
+    {
+      de: 'Konzept, Design und Entwicklung, vollständig eigene Arbeit',
+      en: 'Concept, design and development, entirely own work',
+    }
+  period: { de: '2025–2026', en: '2025–2026' }
+  team: { de: Allein, en: Solo }
+  links:
+    - label: { de: figma-hub auf GitHub, en: figma-hub on GitHub }
+      href: https://github.com/db-ux-design-system/figma-hub
+supports:
+  de: '[TODO] Wie die Plugins auf das DB UX Design System einzahlen'
+  en: '[TODO] How the plugins support the DB UX Design System'
+problem:
+  business: { de: '[TODO] Business-Problem', en: '[TODO] Business problem' }
+  user: { de: '[TODO] User-Problem', en: '[TODO] User problem' }
+changes:
+  - what:
+      {
+        de: '[TODO] Custom Color Importer und Logo Importer (Community)',
+        en: '[TODO] Custom Color Importer and Logo Importer (Community)',
+      }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+    ownWork: true
+  - what:
+      {
+        de: '[TODO] DB Figma Release für Library-Releases im Team',
+        en: '[TODO] DB Figma Release for team library releases',
+      }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+    ownWork: true
+  - what:
+      {
+        de: '[TODO] DB Icon Studio für Icon-Beiträge; Icon Exporter als Vorläufer',
+        en: '[TODO] DB Icon Studio for icon contributions; Icon Exporter as predecessor',
+      }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+    ownWork: true
+impact:
+  text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
+  metric: plugins-time-saved
+contribution:
+  - {
+      de: 'Alle Plugins vollständig selbst konzipiert, gestaltet und entwickelt',
+      en: 'Conceived, designed and built all plugins entirely',
+    }
+skills: [figma-plugins, design-tokens, frontend]

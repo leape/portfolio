@@ -1,0 +1,264 @@
+import { describe, expect, it } from 'vitest';
+import {
+  checkContent,
+  forbiddenUrlReason,
+  proseWords,
+  type ContentBundle,
+  type Issue,
+} from '../../src/lib/content/checks';
+import { readContent, validateContent } from '../../src/lib/content/load';
+import * as schema from '../../src/lib/content/schema';
+
+const t = (text: string) => ({ de: text, en: text });
+
+function project(overrides: Partial<schema.Project> = {}): schema.Project {
+  return schema.project.parse({
+    slug: 'focus',
+    tier: 'focus',
+    order: 1,
+    title: t('Title'),
+    oneLiner: t('One line'),
+    decision: {
+      chose: t('We chose X'),
+      because: t('because Y'),
+      result: t('Result Z'),
+      metric: 'm1',
+    },
+    facts: { project: t('P'), kind: t('K'), role: t('R'), period: t('2024'), team: t('T') },
+    problem: { business: t('B'), user: t('U') },
+    changes: [{ what: t('W'), decision: t('D'), constraint: t('C') }],
+    impact: { text: t('I'), metric: 'm1' },
+    contribution: [t('Own part')],
+    skills: ['s1'],
+    ...overrides,
+  });
+}
+
+function bundle(overrides: Partial<ContentBundle> = {}): ContentBundle {
+  return {
+    profile: schema.profile.parse({
+      name: 'Lea',
+      role: t('Role'),
+      hero: t('Hero'),
+      about: t('About'),
+      targetRole: t('Target'),
+      contact: { email: 'hallo@lea-perchermeier.de' },
+    }),
+    cv: schema.cv.parse({
+      entries: [{ period: t('2022'), title: t('Lead'), organisation: 'DB', kind: 'work' }],
+    }),
+    skills: schema.skills.parse({
+      fields: [
+        {
+          id: 'f1',
+          label: t('Field'),
+          skills: [
+            { id: 's1', label: t('S1'), synonyms: { de: [], en: [] }, evidence: ['focus#changes'] },
+          ],
+        },
+      ],
+      tools: [{ category: 'design', items: [{ id: 'figma', label: 'Figma', evidence: [] }] }],
+    }),
+    metrics: [
+      schema.metric.parse({
+        id: 'm1',
+        value: '50+',
+        label: t('products'),
+        source: t('Figma'),
+        asOf: '2026-12',
+        approved: true,
+      }),
+    ],
+    projects: [project()],
+    internalAssets: { assets: [] },
+    ...overrides,
+  };
+}
+
+const errors = (issues: Issue[]) => issues.filter((i) => i.level === 'error').map((i) => i.message);
+const warnings = (issues: Issue[]) =>
+  issues.filter((i) => i.level === 'warning').map((i) => i.message);
+
+describe('real content in src/content', () => {
+  it('passes schemas and checks in draft mode', () => {
+    const issues = validateContent(undefined, 'draft');
+    expect(errors(issues)).toEqual([]);
+  });
+
+  it('is not release-ready while TODOs and unapproved metrics remain', () => {
+    const issues = validateContent(undefined, 'release');
+    expect(errors(issues).length).toBeGreaterThan(0);
+  });
+
+  it('has exactly the agreed projects in order', () => {
+    const { bundle: content } = readContent();
+    expect(content?.projects.map((p) => p.slug)).toEqual([
+      'db-ux-design-system',
+      'kiro',
+      'figma-plugins',
+      'aldi-sued-digital',
+      'stihl',
+      'riese-mueller',
+    ]);
+  });
+});
+
+describe('schemas', () => {
+  it('requires both languages (Requirement 7.5)', () => {
+    expect(schema.i18n.safeParse({ de: 'Hallo' }).success).toBe(false);
+    expect(schema.i18n.safeParse({ de: 'Hallo', en: ' ' }).success).toBe(false);
+  });
+
+  it('allows 1 to 3 changes (Requirement 4.3)', () => {
+    const change = { what: t('W'), decision: t('D'), constraint: t('C') };
+    expect(() => project({ changes: [] })).toThrow();
+    expect(() =>
+      project({ changes: [change, change, change, change] as schema.Project['changes'] }),
+    ).toThrow();
+  });
+
+  it('requires "supports" for main projects (Requirement 2.2)', () => {
+    expect(() => project({ tier: 'main' })).toThrow(/support the focus project/);
+    expect(() => project({ tier: 'main', supports: t('Supports') })).not.toThrow();
+  });
+
+  it('rejects unknown fields', () => {
+    expect(
+      schema.metric.safeParse({
+        id: 'm',
+        value: '1',
+        label: t('l'),
+        source: t('s'),
+        asOf: '2026-12',
+        typo: 1,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('accepts only https links', () => {
+    expect(() =>
+      project({
+        facts: {
+          project: t('P'),
+          kind: t('K'),
+          role: t('R'),
+          period: t('1'),
+          team: t('T'),
+          links: [{ label: t('L'), href: 'http://example.com' }],
+        },
+      }),
+    ).toThrow();
+  });
+});
+
+describe('checks', () => {
+  it('passes a valid bundle', () => {
+    expect(checkContent(bundle(), 'release')).toEqual([]);
+  });
+
+  it('needs exactly one focus project', () => {
+    const two = bundle({ projects: [project(), project({ slug: 'other', order: 2 })] });
+    expect(errors(checkContent(two, 'draft'))).toContain(
+      'Exactly one focus project is required, found 2',
+    );
+  });
+
+  it('flags unknown and unapproved metrics (Requirement 6.3)', () => {
+    const unknown = bundle({ projects: [project({ impact: { text: t('I'), metric: 'nope' } })] });
+    expect(errors(checkContent(unknown, 'draft'))).toContain('Unknown metric "nope"');
+
+    const unapproved = bundle();
+    unapproved.metrics[0]!.approved = false;
+    expect(warnings(checkContent(unapproved, 'draft'))).toContain(
+      'Metric "m1" is not approved by Lea yet',
+    );
+    expect(errors(checkContent(unapproved, 'release'))).toContain(
+      'Metric "m1" is not approved by Lea yet',
+    );
+  });
+
+  it('flags evidence that points nowhere (Requirement 5.5)', () => {
+    const b = bundle();
+    b.skills.fields[0]!.skills[0]!.evidence = [
+      'missing#changes',
+      'focus#nowhere',
+      'focus#change-2',
+    ];
+    const messages = errors(checkContent(b, 'draft'));
+    expect(messages).toContain('Evidence "missing#changes" points to an unknown project');
+    expect(messages).toContain('Evidence "focus#nowhere" uses an unknown anchor');
+    expect(messages).toContain('Evidence "focus#change-2": "focus" has only 1 changes');
+  });
+
+  it('flags unknown skills on projects', () => {
+    const b = bundle({ projects: [project({ skills: ['s1', 'ghost'] })] });
+    expect(errors(checkContent(b, 'draft'))).toContain('Unknown skill "ghost"');
+  });
+
+  it('requires aiUse when a project uses AI (Requirement 2.7)', () => {
+    const b = bundle();
+    b.skills.fields[0]!.skills.push({
+      id: 'ai-workflows',
+      label: t('AI'),
+      synonyms: { de: [], en: [] },
+      evidence: ['focus#changes'],
+    });
+    b.projects = [project({ skills: ['ai-workflows'] })];
+    expect(errors(checkContent(b, 'draft')).join()).toMatch(/aiUse/);
+  });
+
+  it('limits prose to about 300 words (Requirement 4.4)', () => {
+    const long = (n: number) => t(Array.from({ length: n }, () => 'word').join(' '));
+    const warn = bundle({ projects: [project({ impact: { text: long(285), metric: 'm1' } })] });
+    expect(warnings(checkContent(warn, 'draft')).join()).toMatch(/aim for at most/);
+    const tooLong = bundle({ projects: [project({ impact: { text: long(340), metric: 'm1' } })] });
+    expect(errors(checkContent(tooLong, 'draft')).join()).toMatch(/maximum is 330/);
+  });
+
+  it('counts prose words per language', () => {
+    expect(proseWords(project(), 'de')).toBe(17);
+  });
+
+  it('rejects internal links and email addresses (Requirement 11.1)', () => {
+    const b = bundle({
+      projects: [
+        project({
+          oneLiner: { de: 'Siehe https://dbsw.sharepoint.com/x', en: 'Mail max@deutschebahn.com' },
+        }),
+      ],
+    });
+    const messages = errors(checkContent(b, 'draft')).join('\n');
+    expect(messages).toMatch(/SharePoint/);
+    expect(messages).toMatch(/Internal email address/);
+  });
+
+  it('knows which hosts are forbidden', () => {
+    expect(forbiddenUrlReason('https://git.tech.rz.db.de/x')).toBe('internal DB domain');
+    expect(forbiddenUrlReason('https://gitlab.com/x')).toBe('GitLab');
+    expect(forbiddenUrlReason('https://teams.microsoft.com/l/x')).toBe('Microsoft Teams');
+    expect(forbiddenUrlReason('https://www.figma.com/design/abc/File')).toMatch(/Figma/);
+    expect(forbiddenUrlReason('https://www.figma.com/community/plugin/123')).toBeUndefined();
+    expect(forbiddenUrlReason('https://github.com/db-ux-design-system/core-web')).toBeUndefined();
+    expect(forbiddenUrlReason('https://design-system.deutschebahn.com/')).toBeUndefined();
+  });
+
+  it('requires approval for internal media (Requirement 11.3)', () => {
+    const media = [{ src: 'shot.png', alt: t('Alt'), caption: t('Caption'), internal: true }];
+    const b = bundle({ projects: [project({ media })] });
+    expect(errors(checkContent(b, 'release')).join()).toMatch(
+      /not approved in internal-assets.yaml/,
+    );
+    b.internalAssets = {
+      assets: [
+        { file: 'focus/shot.png', origin: 'Figma', approvedBy: 'Lea', approvedOn: '2026-12-20' },
+      ],
+    };
+    expect(checkContent(b, 'release')).toEqual([]);
+  });
+
+  it('treats [TODO] as a warning in draft and an error in release', () => {
+    const b = bundle({ projects: [project({ oneLiner: t('[TODO] later') })] });
+    expect(warnings(checkContent(b, 'draft')).join()).toMatch(/TODO/);
+    expect(errors(checkContent(b, 'release')).join()).toMatch(/TODO/);
+  });
+});

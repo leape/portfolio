@@ -68,7 +68,8 @@ portfolio/
       metrics.yaml             Kennzahlen mit Quelle, Stand, Freigabe
       cv.yaml                  Stationen, Ausbildung
       leai/                    Fragen, Varianten, Antworten (Stufe 2)
-    content.config.ts          Zod-Schemas
+    lib/content/               schema.ts (Zod), checks.ts, load.ts
+    integrations/              content-checks.ts
     assets/work/<slug>/        nur verwendete Medien
     components/                portfolio-spezifische Astro-/React-Komponenten
     islands/                   interaktive React-Teile (Prompt, LeAI)
@@ -90,7 +91,7 @@ portfolio/
 
 ## Content Model
 
-Die Felder sind in Zod-Schemas in `src/content.config.ts` festgelegt. Ein Text ist immer ein Objekt `{ de, en }` (Typ `I18n`). Fehlt eine der beiden Sprachen, schlägt der Build fehl (Req 7.5).
+Die Felder sind in Zod-Schemas in `src/lib/content/schema.ts` festgelegt. Statt Astro-Collections liest `load.ts` die YAML-Dateien direkt, damit Seiten, Prüfungen und Tests exakt dieselben Daten und Schemas nutzen. Zeiträume (`period`) sind ebenfalls `I18n`, z. B. „2022–heute“ und „2022–present“. Ein Text ist immer ein Objekt `{ de, en }` (Typ `I18n`). Fehlt eine der beiden Sprachen, schlägt der Build fehl (Req 7.5).
 
 ### `projects/<slug>.yaml`
 
@@ -301,7 +302,7 @@ Umgesetzt ist `style-src 'self' <hashes>` zusammen mit `style-src-attr 'unsafe-i
 - Es gibt keine externen Ressourcen. Das Design System nutzt Systemschriften, also wird keine Schrift geladen.
 - `noindex` wird über die Umgebungsvariable `PUBLIC_INDEXING` gesteuert. Standard ist `false`, und erst bei der Veröffentlichung wird sie auf `true` gesetzt (Req 11.4).
 
-**Inhaltsprüfungen** (`scripts/check-content.ts`, Teil des Builds, schlägt bei Verstößen fehl):
+**Inhaltsprüfungen** (`src/lib/content/checks.ts`, ausgeführt von der Astro-Integration `src/integrations/content-checks.ts` vor jedem Build und beim Start von `dev`). Im Release-Build (`PUBLIC_INDEXING=true`) sind nicht freigegebene Kennzahlen, interne Medien ohne Freigabe und `[TODO]`-Platzhalter Fehler, sonst Warnungen. Inhalte werden mit `node:fs` und `yaml` gelesen und mit denselben Zod-Schemas geprüft wie in den Unit-Tests (`src/lib/content/schema.ts`, `load.ts`):
 
 | Prüfung | Requirement |
 |---|---|

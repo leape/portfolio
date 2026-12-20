@@ -1,0 +1,81 @@
+# Focus project (Requirement 2). Facts: docs/anteil-design-system.md, part A.
+slug: db-ux-design-system
+tier: focus
+order: 1
+title:
+  de: '[TODO] Ein Design System, in dem Figma und Code gleich funktionieren'
+  en: '[TODO] A design system that works the same in Figma and in code'
+oneLiner:
+  de: '[TODO] Einzeiler zum Nutzen'
+  en: '[TODO] One line on the benefit'
+decision:
+  chose: { de: '[TODO] Wir haben X gewählt', en: '[TODO] We chose X' }
+  because: { de: '[TODO] weil Y', en: '[TODO] because Y' }
+  result: { de: '[TODO] Ergebnis Z', en: '[TODO] Result Z' }
+  metric: ds-products
+facts:
+  project: { de: DB UX Design System, en: DB UX Design System }
+  kind: { de: 'Berufliches Projekt, Deutsche Bahn', en: 'Professional project, Deutsche Bahn' }
+  role: { de: Design Lead Design System, en: Design Lead Design System }
+  period: { de: '2022–heute', en: '2022–present' }
+  team:
+    {
+      de: 'ca. 6 Personen in Design und Entwicklung',
+      en: 'about 6 people in design and development',
+    }
+  links:
+    - label: { de: Doku-Plattform, en: Documentation platform }
+      href: https://design-system.deutschebahn.com/
+    - label: { de: Code auf GitHub, en: Code on GitHub }
+      href: https://github.com/db-ux-design-system/core-web
+problem:
+  business: { de: '[TODO] Business-Problem', en: '[TODO] Business problem' }
+  user: { de: '[TODO] User-Problem', en: '[TODO] User problem' }
+changes:
+  - what:
+      {
+        de: '[TODO] Aufbau der Figma-Library 2024, gleich aufgebaut wie der Code',
+        en: '[TODO] Figma library built in 2024, structured like the code',
+      }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+  - what:
+      {
+        de: '[TODO] Adaptive-Konzept und Token-Grundstruktur',
+        en: '[TODO] Adaptive concept and token structure',
+      }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+  - what:
+      {
+        de: '[TODO] Doku-Plattform und Design-Review-Prozess',
+        en: '[TODO] Documentation platform and design review process',
+      }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+impact:
+  text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
+  metric: ds-products
+contribution:
+  - {
+      de: 'Design Lead Design System seit 2022, in einem Team von etwa 6 Personen',
+      en: 'Design Lead Design System since 2022, in a team of about 6 people',
+    }
+  - {
+      de: 'Beteiligt an den Grundentscheidungen: Adaptive-Konzept, Token-Struktur, Aufbau der Design Library, Komponenten, Design Review, Doku-Plattform',
+      en: 'Involved in the core decisions: adaptive concept, token structure, design library, components, design review, documentation platform',
+    }
+  - {
+      de: 'Mitarbeit im Produktmanagement: GitHub als Projektplanung, Automatisierungen mit Kiro',
+      en: 'Product management: GitHub as project planning, automations with Kiro',
+    }
+skills:
+  [
+    figma-libraries,
+    design-tokens,
+    component-architecture,
+    documentation,
+    design-to-code,
+    design-lead,
+    product-management,
+  ]

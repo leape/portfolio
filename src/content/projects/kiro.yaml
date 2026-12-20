@@ -1,0 +1,82 @@
+# Main project: AI workflow Lea built (Requirement 2.1, 2.7).
+slug: kiro
+tier: main
+order: 2
+title:
+  de: '[TODO] KI-Agenten, die Design-System-Arbeit nach den Regeln des Teams erledigen'
+  en: '[TODO] AI agents that do design system work by the team’s rules'
+oneLiner:
+  de: '[TODO] Einzeiler zum Nutzen'
+  en: '[TODO] One line on the benefit'
+decision:
+  chose: { de: '[TODO] Wir haben X gewählt', en: '[TODO] We chose X' }
+  because: { de: '[TODO] weil Y', en: '[TODO] because Y' }
+  result: { de: '[TODO] Ergebnis Z', en: '[TODO] Result Z' }
+  metric: kiro-workflows
+facts:
+  project:
+    {
+      de: 'Kiro-Power, Wissensdatenbank (KDB), Projektmanagement mit Kiro',
+      en: 'Kiro power, knowledge database (KDB), project management with Kiro',
+    }
+  kind: { de: 'Berufliches Projekt, Deutsche Bahn', en: 'Professional project, Deutsche Bahn' }
+  role:
+    {
+      de: 'Konzept und Umsetzung; Power vollständig, KDB initiiert und erstbefüllt',
+      en: 'Concept and build; power entirely, KDB initiated and first filled',
+    }
+  period: { de: '2026', en: '2026' }
+  team: { de: '[TODO]', en: '[TODO]' }
+  links:
+    - label: { de: '@db-ux/agent-cli auf GitHub', en: '@db-ux/agent-cli on GitHub' }
+      href: https://github.com/db-ux-design-system/core-web/tree/main/packages/agent-cli
+supports:
+  de: '[TODO] Wie die Arbeit auf das DB UX Design System einzahlt'
+  en: '[TODO] How the work supports the DB UX Design System'
+problem:
+  business: { de: '[TODO] Business-Problem', en: '[TODO] Business problem' }
+  user: { de: '[TODO] User-Problem', en: '[TODO] User problem' }
+changes:
+  - what: { de: '[TODO] Kiro-Power db-ux-ds-design', en: '[TODO] Kiro power db-ux-ds-design' }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+    aiUse:
+      {
+        de: '[TODO] Was die KI tut, was Lea entscheidet',
+        en: '[TODO] What AI does, what Lea decides',
+      }
+    ownWork: true
+  - what:
+      {
+        de: '[TODO] Wissensdatenbank (KDB) für Agenten',
+        en: '[TODO] Knowledge database (KDB) for agents',
+      }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+    aiUse:
+      {
+        de: '[TODO] Was die KI tut, was Lea entscheidet',
+        en: '[TODO] What AI does, what Lea decides',
+      }
+  - what:
+      {
+        de: '[TODO] Projektmanagement mit GitHub und Kiro',
+        en: '[TODO] Project management with GitHub and Kiro',
+      }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+    aiUse:
+      {
+        de: '[TODO] Was die KI tut, was Lea entscheidet',
+        en: '[TODO] What AI does, what Lea decides',
+      }
+impact:
+  text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
+  metric: kdb-components
+contribution:
+  - {
+      de: 'Power db-ux-ds-design vollständig selbst gebaut',
+      en: 'Built the db-ux-ds-design power entirely',
+    }
+  - { de: 'KDB initiiert und als Erste befüllt', en: 'Initiated the KDB and filled it first' }
+skills: [ai-workflows, knowledge-bases, product-management]

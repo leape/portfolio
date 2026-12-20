@@ -1,0 +1,247 @@
+/**
+ * Content checks across entries (design.md, "Inhaltsprüfungen"). Pure functions:
+ * the build integration and the unit tests call them with loaded content.
+ *
+ * Mode "release" is the public build (PUBLIC_INDEXING=true): unapproved metrics,
+ * unapproved internal media and TODO placeholders are errors. In "draft" mode they
+ * are warnings so work in progress still builds.
+ */
+import {
+  caseAnchors,
+  type Cv,
+  type InternalAssets,
+  type Metric,
+  type Profile,
+  type Project,
+  type Skills,
+} from './schema';
+
+export type ContentBundle = {
+  profile: Profile;
+  cv: Cv;
+  skills: Skills;
+  metrics: Metric[];
+  projects: Project[];
+  internalAssets: InternalAssets;
+};
+
+export type Mode = 'draft' | 'release';
+
+export type Issue = {
+  level: 'error' | 'warning';
+  /** Where the problem is, e.g. "projects/kiro.yaml › changes[0].aiUse". */
+  where: string;
+  message: string;
+};
+
+/** Case-study prose limits per language (Requirement 4.4). */
+export const WORDS_WARN = 280;
+export const WORDS_MAX = 330;
+
+/** Skill that marks projects with AI use (Requirement 2.7). */
+export const AI_SKILL = 'ai-workflows';
+
+const TODO = /\[TODO\b/i;
+
+/**
+ * Hosts that must never be linked (Requirement 11.1): internal DB systems and
+ * internal collaboration tools. Figma is allowed only for Community pages.
+ */
+export function forbiddenUrlReason(raw: string): string | undefined {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return undefined;
+  }
+  const host = url.hostname.toLowerCase();
+  const rules: [boolean, string][] = [
+    [/(^|\.)gitlab\./.test(host), 'GitLab'],
+    [host.endsWith('sharepoint.com'), 'SharePoint'],
+    [host === 'teams.microsoft.com' || host === 'teams.live.com', 'Microsoft Teams'],
+    [/(^|\.)(intranet|confluence|jira|wiki)\./.test(host), 'internal tool'],
+    [host === 'db.de' || host.endsWith('.db.de'), 'internal DB domain'],
+    [
+      (host === 'figma.com' || host.endsWith('.figma.com')) &&
+        !url.pathname.startsWith('/community/'),
+      'private Figma file (only Figma Community links are allowed)',
+    ],
+  ];
+  return rules.find(([hit]) => hit)?.[1];
+}
+
+const INTERNAL_EMAIL = /[A-Za-z0-9._%+-]+@(deutschebahn\.com|db\.de|[a-z0-9-]+\.db\.de)\b/i;
+const URL_IN_TEXT = /https?:\/\/[^\s"'<>)]+/g;
+
+/** All strings in a value with their path, for link, email and TODO checks. */
+function* strings(value: unknown, path: string): Generator<[string, string]> {
+  if (typeof value === 'string') {
+    yield [path, value];
+  } else if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) yield* strings(item, `${path}[${index}]`);
+  } else if (value && typeof value === 'object') {
+    for (const [key, item] of Object.entries(value)) {
+      yield* strings(item, path ? `${path}.${key}` : key);
+    }
+  }
+}
+
+function countWords(text: string): number {
+  return text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+}
+
+/** Prose of a case study in one language; captions and facts are not counted. */
+export function proseWords(project: Project, lang: 'de' | 'en'): number {
+  const texts = [
+    project.oneLiner,
+    project.decision.chose,
+    project.decision.because,
+    project.decision.result,
+    project.supports,
+    project.problem.business,
+    project.problem.user,
+    ...project.changes.flatMap((c) => [c.what, c.decision, c.constraint, c.aiUse]),
+    project.impact.text,
+    ...project.contribution,
+  ];
+  return texts.reduce((sum, text) => sum + (text ? countWords(text[lang]) : 0), 0);
+}
+
+export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
+  const issues: Issue[] = [];
+  const add = (level: Issue['level'], where: string, message: string) =>
+    issues.push({ level, where, message });
+  const strict = mode === 'release' ? 'error' : 'warning';
+
+  // Projects: unique slugs, exactly one focus project.
+  const slugs = new Set<string>();
+  for (const p of bundle.projects) {
+    if (slugs.has(p.slug)) add('error', `projects/${p.slug}.yaml`, `Duplicate slug "${p.slug}"`);
+    slugs.add(p.slug);
+  }
+  const focus = bundle.projects.filter((p) => p.tier === 'focus');
+  if (focus.length !== 1) {
+    add('error', 'projects', `Exactly one focus project is required, found ${focus.length}`);
+  }
+
+  // Metrics: unique ids, references exist, approval (Requirement 6).
+  const metrics = new Map<string, Metric>();
+  for (const m of bundle.metrics) {
+    if (metrics.has(m.id)) add('error', 'metrics.yaml', `Duplicate metric "${m.id}"`);
+    metrics.set(m.id, m);
+  }
+  const usedMetric = (where: string, metricId: string) => {
+    const m = metrics.get(metricId);
+    if (!m) add('error', where, `Unknown metric "${metricId}"`);
+    else if (!m.approved) add(strict, where, `Metric "${metricId}" is not approved by Lea yet`);
+  };
+
+  // Skills: unique ids across fields and tools.
+  const skillIds = new Set<string>();
+  const skillEvidence: [string, string[]][] = [];
+  for (const field of bundle.skills.fields) {
+    for (const s of field.skills) {
+      if (skillIds.has(s.id)) add('error', 'skills.yaml', `Duplicate skill "${s.id}"`);
+      skillIds.add(s.id);
+      skillEvidence.push([`skills.yaml › ${field.id}.${s.id}`, s.evidence]);
+    }
+  }
+  for (const group of bundle.skills.tools) {
+    for (const tool of group.items) {
+      if (skillIds.has(tool.id))
+        add('error', 'skills.yaml', `Duplicate skill or tool "${tool.id}"`);
+      skillIds.add(tool.id);
+      skillEvidence.push([`skills.yaml › tools.${tool.id}`, tool.evidence]);
+    }
+  }
+
+  // Evidence references point to an existing case-study section (Requirement 5.5).
+  const projectsBySlug = new Map(bundle.projects.map((p) => [p.slug, p]));
+  for (const [where, refs] of skillEvidence) {
+    for (const ref of refs) {
+      const [slug = '', anchor = ''] = ref.split('#');
+      const target = projectsBySlug.get(slug);
+      if (!target) {
+        add('error', where, `Evidence "${ref}" points to an unknown project`);
+      } else if (!(caseAnchors as readonly string[]).includes(anchor)) {
+        add('error', where, `Evidence "${ref}" uses an unknown anchor`);
+      } else if (/^change-\d$/.test(anchor) && Number(anchor.slice(7)) > target.changes.length) {
+        add(
+          'error',
+          where,
+          `Evidence "${ref}": "${slug}" has only ${target.changes.length} changes`,
+        );
+      }
+    }
+  }
+
+  const approvedInternal = new Set(
+    bundle.internalAssets.assets.filter((a) => a.approvedBy && a.approvedOn).map((a) => a.file),
+  );
+
+  for (const p of bundle.projects) {
+    const file = `projects/${p.slug}.yaml`;
+    usedMetric(`${file} › decision.metric`, p.decision.metric);
+    usedMetric(`${file} › impact.metric`, p.impact.metric);
+
+    for (const skillId of p.skills) {
+      if (!skillIds.has(skillId)) add('error', `${file} › skills`, `Unknown skill "${skillId}"`);
+    }
+
+    if (p.skills.includes(AI_SKILL) && !p.changes.some((c) => c.aiUse)) {
+      add(
+        'error',
+        `${file} › changes`,
+        `Uses "${AI_SKILL}" but no change says what AI did and what Lea decided (aiUse, Requirement 2.7)`,
+      );
+    }
+
+    for (const lang of ['de', 'en'] as const) {
+      const words = proseWords(p, lang);
+      if (words > WORDS_MAX) {
+        add(
+          'error',
+          file,
+          `${words} words of prose in "${lang}", maximum is ${WORDS_MAX} (Requirement 4.4)`,
+        );
+      } else if (words > WORDS_WARN) {
+        add('warning', file, `${words} words of prose in "${lang}", aim for at most ~300`);
+      }
+    }
+
+    for (const [index, m] of p.media.entries()) {
+      if (m.internal && !approvedInternal.has(`${p.slug}/${m.src}`)) {
+        add(
+          strict,
+          `${file} › media[${index}]`,
+          `Internal media "${p.slug}/${m.src}" is not approved in internal-assets.yaml (Requirement 11.3)`,
+        );
+      }
+    }
+  }
+
+  // Links, internal email addresses and placeholders anywhere in the content.
+  const sources: [string, unknown][] = [
+    ['profile.yaml', bundle.profile],
+    ['cv.yaml', bundle.cv],
+    ['skills.yaml', bundle.skills],
+    ['metrics.yaml', bundle.metrics],
+    ...bundle.projects.map((p): [string, unknown] => [`projects/${p.slug}.yaml`, p]),
+  ];
+  for (const [file, value] of sources) {
+    let todos = 0;
+    for (const [path, text] of strings(value, '')) {
+      const where = `${file} › ${path}`;
+      for (const url of text.match(URL_IN_TEXT) ?? []) {
+        const reason = forbiddenUrlReason(url);
+        if (reason)
+          add('error', where, `Link to ${reason} is not allowed: ${url} (Requirement 11.1)`);
+      }
+      if (INTERNAL_EMAIL.test(text)) add('error', where, 'Internal email address is not allowed');
+      if (TODO.test(text)) todos++;
+    }
+    if (todos > 0) add(strict, file, `${todos} text(s) still contain a [TODO] placeholder`);
+  }
+
+  return issues;
+}

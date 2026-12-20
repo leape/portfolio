@@ -1,0 +1,3 @@
+# Approval list for non-public media (Requirement 11.3). An entry counts as approved only
+# with approvedBy and approvedOn. file is "<project-slug>/<media.src>".
+assets: []

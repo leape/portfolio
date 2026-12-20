@@ -35,12 +35,13 @@ Jeder Schritt endet in lauffähigem Code. Unteraufgaben mit `*` sind optionale T
     - Vor dem Taggen Lea fragen, weil ein Tag nach außen sichtbar wird
     - _Requirements: 9.1_
 
-- [ ] 3. Content-Modell und Prüfungen
-  - [ ] 3.1 Zod-Schemas in `src/content.config.ts` für `profile`, `projects`, `skills`, `metrics`, `cv` und den Typ `I18n` nach dem Content Model
+- [x] 3. Content-Modell und Prüfungen
+  - [x] 3.1 Zod-Schemas in `src/lib/content/schema.ts` für `profile`, `projects`, `skills`, `metrics`, `cv` und den Typ `I18n` nach dem Content Model
     - _Requirements: 4.1, 4.2, 4.3, 5.1, 5.2, 6.1, 7.5_
-  - [ ] 3.2 `scripts/check-content.ts` mit allen Prüfungen aus der Tabelle „Inhaltsprüfungen“ (ohne die LeAI-Prüfungen), eingebunden in `build`
+  - [x] 3.2 Prüfungen aus der Tabelle „Inhaltsprüfungen“ (ohne die LeAI-Prüfungen) in `src/lib/content/checks.ts`, ausgeführt von der Integration `src/integrations/content-checks.ts` bei `build` und `dev`
+    - Modus `release` (bei `PUBLIC_INDEXING=true`): nicht freigegebene Kennzahlen, interne Medien ohne Freigabe und `[TODO]` sind Fehler. Im Modus `draft` sind es Warnungen.
     - _Requirements: 2.2, 2.7, 4.4, 5.5, 6.3, 7.5, 11.1, 11.3_
-  - [ ] 3.3 `internal-assets.yaml` mit Schema (Datei, Herkunft, Freigabe durch Lea, Datum)
+  - [x] 3.3 `internal-assets.yaml` mit Schema (Datei, Herkunft, Freigabe durch Lea, Datum)
     - _Requirements: 11.3_
   - [ ]* 3.4 Tests für die Inhaltsprüfungen mit gültigen und ungültigen Beispieldaten, je Prüfung mindestens ein Fehlerfall
     - _Requirements: 4.4, 6.3, 7.5, 11.1_

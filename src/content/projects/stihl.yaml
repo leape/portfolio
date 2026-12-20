@@ -1,0 +1,38 @@
+# Earlier project (Requirement 3). Source: export-portfolio-alt/content/stihl-direct, stihl-career, arbeiten-bei-stihl. Texts follow in task 7.2.
+slug: stihl
+tier: earlier
+order: 5
+title:
+  de: '[TODO] Ein digitaler Styleguide für das neue Corporate Design'
+  en: '[TODO] A digital style guide for the new corporate design'
+oneLiner:
+  de: '[TODO] Einzeiler mit Design-System-Bezug'
+  en: '[TODO] One line with the design system angle'
+decision:
+  chose: { de: '[TODO] Wir haben X gewählt', en: '[TODO] We chose X' }
+  because: { de: '[TODO] weil Y', en: '[TODO] because Y' }
+  result: { de: '[TODO] Ergebnis Z', en: '[TODO] Result Z' }
+  metric: stihl-platforms
+facts:
+  project:
+    {
+      de: 'STIHL direct, STIHL career, arbeiten-bei-stihl',
+      en: 'STIHL direct, STIHL career, arbeiten-bei-stihl',
+    }
+  kind: { de: 'Agenturprojekt, Scholz & Volkmer', en: 'Agency project, Scholz & Volkmer' }
+  role: { de: Senior Art Direction / Design Lead, en: Senior Art Director / Design Lead }
+  period: { de: '2018–2020', en: '2018–2020' }
+  team: { de: '[TODO]', en: '[TODO]' }
+problem:
+  business: { de: '[TODO] Business-Problem', en: '[TODO] Business problem' }
+  user: { de: '[TODO] User-Problem', en: '[TODO] User problem' }
+changes:
+  - what: { de: '[TODO] Änderung', en: '[TODO] Change' }
+    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
+    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+impact:
+  text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
+  metric: stihl-platforms
+contribution:
+  - { de: '[TODO] Rolle und eigener Anteil', en: '[TODO] Role and own contribution' }
+skills: [ux-ui-design, brand-systems]

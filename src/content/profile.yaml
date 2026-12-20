@@ -1,0 +1,16 @@
+# Profile: hero, about, contact (Requirement 1). Texts marked [TODO] still need Lea's approval.
+name: Lea Perchermeier
+role:
+  de: Design Engineer · Design Systems
+  en: Design Engineer · Design Systems
+hero:
+  de: '[TODO: abstimmen] Ich baue Design Systems, die in Figma und im Code gleich funktionieren, und die Werkzeuge, mit denen Teams sie schneller nutzen.'
+  en: '[TODO: approve] I build design systems that work the same in Figma and in code, and the tools that help teams use them faster.'
+about:
+  de: '[TODO: abstimmen] Ich baue Design Systems für große Organisationen, von der Figma-Library bis zu Code und Doku, und die KI-Workflows, die sie konsistent halten. Design Lead Design System beim DB UX Design System. 4 Figma-Plugins, 1 Kiro-Power, 39 Komponenten in einer Wissensbasis für Agenten. Offen für Rollen als Design Engineer in Design Systems.'
+  en: '[TODO: approve] I build design systems for large organisations, from Figma library to code and docs, and the AI workflows that keep them consistent. Design Lead Design System at DB UX Design System. 4 Figma plugins, 1 Kiro power, 39 components in an agent-ready knowledge base. Currently open to Design Engineer roles in design systems.'
+targetRole:
+  de: Design Engineer in Design Systems
+  en: Design Engineer in design systems
+contact:
+  email: hallo@lea-perchermeier.de

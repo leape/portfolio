@@ -1,0 +1,42 @@
+# Key figures (Requirement 6). Only approved: true may be published; the release build fails otherwise.
+- id: ds-products
+  value: '[TODO]'
+  label: { de: Produkte nutzen das System, en: products use the system }
+  source: { de: '[TODO: Quelle]', en: '[TODO: source]' }
+  asOf: 2026-12
+- id: kdb-components
+  value: '39'
+  label: { de: Komponenten in der Wissensbasis, en: components in the knowledge base }
+  source: { de: 'GitHub, db-ux-design-system/core-web', en: 'GitHub, db-ux-design-system/core-web' }
+  asOf: 2026-12
+- id: kiro-workflows
+  value: '[TODO]'
+  label: { de: Workflows in der Kiro-Power, en: workflows in the Kiro power }
+  source:
+    { de: 'GitHub, db-ux-design-system/core-team', en: 'GitHub, db-ux-design-system/core-team' }
+  asOf: 2026-12
+- id: plugins-time-saved
+  value: '[TODO] ~50 %'
+  label: { de: weniger Zeit für Library-Releases, en: less time for library releases }
+  source: { de: '[TODO] Eigenmessung', en: '[TODO] own measurement' }
+  asOf: 2026-12
+  estimate: true
+- id: aldi-channels
+  value: '3'
+  label:
+    {
+      de: 'Kanäle in einem Brand Design: Website, App, Newsletter',
+      en: 'channels in one brand design: website, app, newsletter',
+    }
+  source: { de: Projektbeschreibung, en: project description }
+  asOf: 2020-10
+- id: stihl-platforms
+  value: '3'
+  label: { de: Plattformen im neuen Corporate Design, en: platforms in the new corporate design }
+  source: { de: Projektbeschreibung, en: project description }
+  asOf: 2020-12
+- id: rm-metric
+  value: '[TODO]'
+  label: { de: '[TODO]', en: '[TODO]' }
+  source: { de: '[TODO]', en: '[TODO]' }
+  asOf: 2016-12

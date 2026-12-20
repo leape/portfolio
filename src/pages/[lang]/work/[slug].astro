@@ -1,15 +1,19 @@
 ---
 import PlaceholderPage from '../../../components/PlaceholderPage.astro';
-import { projectSlugs } from '../../../data/project-slugs';
+import { getContent } from '../../../lib/content/load';
 import { localeFromParams } from '../../../i18n/paths';
 import { locales } from '../../../i18n/ui';
 
 export function getStaticPaths() {
-  return locales.flatMap((lang) => projectSlugs.map((slug) => ({ params: { lang, slug } })));
+  const { projects } = getContent();
+  return locales.flatMap((lang) =>
+    projects.map((project) => ({ params: { lang, slug: project.slug }, props: { project } })),
+  );
 }
 
 const locale = localeFromParams(Astro.params);
-const slug = Astro.params['slug'] ?? '';
+const { project } = Astro.props;
+// Task 5 replaces the placeholder with the case-study template.
 ---
 
-<PlaceholderPage locale={locale} path={`/work/${slug}/`} title={slug} />
+<PlaceholderPage locale={locale} path={`/work/${project.slug}/`} title={project.title[locale]} />

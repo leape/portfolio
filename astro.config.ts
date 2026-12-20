@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import { createHash } from 'node:crypto';
 import { inlineScripts } from './src/scripts/inline';
+import contentChecks from './src/integrations/content-checks';
 
 const sha256 = (source: string) =>
   `sha256-${createHash('sha256').update(source, 'utf8').digest('base64')}` as const;
@@ -10,7 +11,9 @@ export default defineConfig({
   site: 'https://lea-perchermeier.de',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [react()],
+  integrations: [react(), contentChecks()],
+  // No code highlighting on the site; Shiki's inline styles would conflict with the CSP.
+  markdown: { syntaxHighlight: false },
   i18n: {
     locales: ['de', 'en'],
     defaultLocale: 'en',
