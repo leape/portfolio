@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@leape/design-system/ui/icon';
-import { SlidersHorizontal } from '@leape/design-system/icons';
+import { Settings } from '@leape/design-system/icons';
 import ThemeSwitch from './ThemeSwitch';
 
 type Props = {
   label: string;
+  /** Visible short label under the icon. */
+  shortLabel: string;
   languageLabel: string;
   current: 'de' | 'en';
   /** Same route in both languages. */
@@ -20,6 +22,7 @@ type Props = {
  */
 export default function SettingsMenu({
   label,
+  shortLabel,
   languageLabel,
   current,
   languages,
@@ -66,9 +69,9 @@ export default function SettingsMenu({
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
-        <Icon as={SlidersHorizontal} size="md" />
-        <span className="rail__label">{current.toUpperCase()}</span>
-        <span className="visually-hidden">{label}</span>
+        <Icon as={Settings} size="md" />
+        <span className="rail__label">{shortLabel}</span>
+        <span className="visually-hidden">, {label}</span>
       </button>
       <div className="settings__panel" id={panelId} role="group" aria-label={label}>
         <p className="settings__heading" id={`${panelId}-lang`}>
@@ -83,6 +86,14 @@ export default function SettingsMenu({
                 hrefLang={l.lang}
                 lang={l.lang}
                 aria-current={l.lang === current ? 'true' : undefined}
+                onClick={() => {
+                  // Remember an explicit choice; the root page prefers it over the browser.
+                  try {
+                    localStorage.setItem('lang', l.lang);
+                  } catch {
+                    // Storage unavailable: the browser language decides next time.
+                  }
+                }}
               >
                 {l.lang.toUpperCase()}
                 <span className="visually-hidden">, {l.name}</span>

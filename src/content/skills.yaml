@@ -1,6 +1,7 @@
 # Skill profile (Requirement 5). Rule (Lea, 20.12.2026): only skills and tools that are
 # visible in Lea's work on the DB UX Design System or in the old portfolio. The "# Source"
 # comments name where. Every skill needs evidence "<project-slug>#<anchor>".
+# context: drafts by Kiro from the sources above, to be approved by Lea.
 # Synonyms feed the job match of LeAI stage 2 (Requirement 5.6, 13.13).
 fields:
   - id: design-systems
@@ -9,6 +10,9 @@ fields:
       # Source: Figma library built 2024, library conventions, slots (core, core-team)
       - id: figma-libraries
         label: { de: Figma-Libraries, en: Figma libraries }
+        context:
+          de: 'Seit 2024 baue und verantworte ich die Figma-Library des DB UX Design System, mit Konventionen, Slots und Variablen.'
+          en: 'Since 2024 I have built and owned the Figma library of the DB UX Design System, with conventions, slots and variables.'
         synonyms:
           de: [figma, figma-library, figma-bibliothek, komponentenbibliothek, variablen, slots]
           en: [figma, figma library, component library, variables, slots]
@@ -16,6 +20,9 @@ fields:
       # Source: token structure, adaptive concept, Style Dictionary, Theme Builder import plugin
       - id: design-tokens
         label: { de: Design Tokens und Theming, en: Design tokens and theming }
+        context:
+          de: 'Ich habe die Token-Struktur und das adaptive Konzept mitentwickelt und Theme-Exporte per Plugin in Figma-Variablen übertragen.'
+          en: 'I co-developed the token structure and the adaptive concept and moved theme exports into Figma variables with a plugin.'
         synonyms:
           de: [tokens, design tokens, theming, themes, style dictionary, adaptive]
           en: [tokens, design tokens, theming, themes, style dictionary, adaptive]
@@ -23,6 +30,9 @@ fields:
       # Source: concept and build of many components, properties, variants (core issues)
       - id: component-architecture
         label: { de: Komponenten-Konzept, en: Component design }
+        context:
+          de: 'Viele Komponenten des Systems habe ich mitkonzipiert und in Figma aufgebaut, mit Properties und Varianten wie im Code.'
+          en: 'I co-designed many of the system’s components and built them in Figma, with properties and variants that match the code.'
         synonyms:
           de: [komponenten, varianten, properties, komponentenkonzept]
           en: [components, variants, properties, component design]
@@ -30,6 +40,9 @@ fields:
       # Source: DB Theme Icons, icon libraries in Figma, Icon Studio and Icon Exporter
       - id: icon-design
         label: { de: Icon-Libraries, en: Icon libraries }
+        context:
+          de: 'Ich pflege die Icon-Libraries der DB Theme Icons und habe Werkzeuge für Icon-Beiträge und -Exporte gebaut.'
+          en: 'I maintain the DB Theme Icons libraries and built tools for icon contributions and exports.'
         synonyms:
           de: [icons, icon design, iconografie, svg]
           en: [icons, icon design, iconography, svg]
@@ -37,6 +50,9 @@ fields:
       # Source: documentation platform, release notes, migration guides, content style guide
       - id: documentation
         label: { de: Design-System-Doku, en: Design system documentation }
+        context:
+          de: 'Ich habe die Doku-Plattform mitkonzipiert und Release Notes, Migration Guides und einen Content-Styleguide geschrieben.'
+          en: 'I co-designed the documentation platform and wrote release notes, migration guides and a content style guide.'
         synonyms:
           de: [dokumentation, guidelines, richtlinien, release notes, migration guide, styleguide]
           en: [documentation, guidelines, release notes, migration guide, style guide]
@@ -44,6 +60,9 @@ fields:
       # Source: design review process (core-team docs)
       - id: design-review
         label: { de: Design Review, en: Design review }
+        context:
+          de: 'Den Design-Review-Prozess im Team habe ich mitgestaltet und mit einer Kiro-Power unterstützt.'
+          en: 'I helped shape the team’s design review process and support it with a Kiro power.'
         synonyms:
           de: [design review, qualitätssicherung, review-prozess]
           en: [design review, quality assurance, review process]
@@ -51,6 +70,9 @@ fields:
       # Source: accessibility issues in core (icons, contrast, high-contrast colours, a11y checks)
       - id: accessibility
         label: { de: Barrierefreiheit, en: Accessibility }
+        context:
+          de: 'Barrierefreiheit gehört bei mir zur Komponentenarbeit, von Kontrasten bis zu Icons für Gebärdensprache und Leichte Sprache.'
+          en: 'Accessibility is part of my component work, from contrast to icons for sign language and plain language.'
         synonyms:
           de: [barrierefreiheit, a11y, wcag, kontrast]
           en: [accessibility, a11y, wcag, contrast]
@@ -61,6 +83,9 @@ fields:
       # Source: design and code built alike with dev, Code Connect (how-to, Drawer PR)
       - id: design-to-code
         label: { de: Design und Code verbinden, en: Connecting design and code }
+        context:
+          de: 'Ich stimme Komponenten, Properties und Benennungen eng mit der Entwicklung ab und verbinde beide Seiten mit Code Connect.'
+          en: 'I align components, properties and naming closely with development and link both sides with Code Connect.'
         synonyms:
           de: [code connect, design to code, handoff, design-dev-zusammenarbeit]
           en: [code connect, design to code, handoff, design-dev collaboration]
@@ -68,6 +93,9 @@ fields:
       # Source: figma-hub (Custom Color Importer, Logo Importer, Release, Icon Studio, Icon Exporter)
       - id: figma-plugins
         label: { de: Figma-Plugins, en: Figma plugins }
+        context:
+          de: 'Ich habe vier Figma-Plugins selbst gebaut, zwei davon in der Figma Community.'
+          en: 'I built four Figma plugins myself, two of them in the Figma Community.'
         synonyms:
           de: [figma-plugin, plugin, figma api]
           en: [figma plugin, plugin, figma api]
@@ -80,6 +108,9 @@ fields:
             de: 'Frontend (TypeScript, React, Astro, CSS)',
             en: 'Frontend (TypeScript, React, Astro, CSS)',
           }
+        context:
+          de: 'Ich arbeite mit TypeScript, React, Astro und CSS, an der Doku-Plattform, an Plugins und an diesem Portfolio.'
+          en: 'I work with TypeScript, React, Astro and CSS, on the documentation platform, on plugins and on this portfolio.'
         synonyms:
           de: [typescript, javascript, react, astro, css, html, mdx, frontend]
           en: [typescript, javascript, react, astro, css, html, mdx, frontend]
@@ -90,6 +121,9 @@ fields:
       # Source: Kiro power db-ux-ds-design, steering, hooks, sprint planning with Kiro
       - id: ai-workflows
         label: { de: KI-Workflows und Agenten, en: AI workflows and agents }
+        context:
+          de: 'Ich habe eine Kiro-Power für das Design-System-Team gebaut und Abläufe in der Sprint-Planung mit Kiro automatisiert.'
+          en: 'I built a Kiro power for the design system team and automated sprint planning steps with Kiro.'
         synonyms:
           de: [ki, künstliche intelligenz, agenten, kiro, prompting, automatisierung]
           en: [ai, artificial intelligence, agents, kiro, prompting, automation]
@@ -97,6 +131,9 @@ fields:
       # Source: KDB in @db-ux/agent-cli, MCP server page on the documentation platform
       - id: knowledge-bases
         label: { de: Wissensbasen für Agenten, en: Knowledge bases for agents }
+        context:
+          de: 'Ich habe die Wissensdatenbank (KDB) initiiert, damit KI-Agenten das Design System nach unseren Regeln einsetzen.'
+          en: 'I initiated the knowledge database (KDB) so that AI agents use the design system by our rules.'
         synonyms:
           de:
             [
@@ -125,6 +162,9 @@ fields:
       # Source: old portfolio (responsive websites, mobile design, interface design, UX, portals)
       - id: ux-ui-design
         label: { de: UX/UI-Design, en: UX/UI design }
+        context:
+          de: 'Bei Scholz & Volkmer habe ich responsive Websites, Portale und Apps für Marken wie STIHL und ALDI SÜD gestaltet.'
+          en: 'At Scholz & Volkmer I designed responsive websites, portals and apps for brands such as STIHL and ALDI SÜD.'
         synonyms:
           de: [ux, ui, interface design, responsive, mobile design, portale, konzeption]
           en: [ux, ui, interface design, responsive, mobile design, portals, concept]
@@ -133,6 +173,9 @@ fields:
       # editorial design, infographics)
       - id: brand-systems
         label: { de: Digitale Markensysteme, en: Digital brand systems }
+        context:
+          de: 'Ich habe digitale Styleguides und Brand Designs entwickelt, die über Website, App und Newsletter hinweg funktionieren.'
+          en: 'I developed digital style guides and brand designs that work across website, app and newsletter.'
         synonyms:
           de:
             [
@@ -159,6 +202,9 @@ fields:
       # Source: Design Lead Design System since 2022; old portfolio: Design Lead at Scholz & Volkmer
       - id: design-lead
         label: { de: Design Lead, en: Design lead }
+        context:
+          de: 'Ich bin Design Lead des DB UX Design System und war bei Scholz & Volkmer Design Lead in Kundenprojekten.'
+          en: 'I am design lead of the DB UX Design System and was design lead on client projects at Scholz & Volkmer.'
         synonyms:
           de: [design lead, lead, leitung]
           en: [design lead, lead]
@@ -166,6 +212,9 @@ fields:
       # Source: GitHub as project planning, sprint goals, releases, Kiro automations (core-team)
       - id: product-management
         label: { de: Produktmanagement, en: Product management }
+        context:
+          de: 'Ich habe GitHub als Projektplanung für unser Team aufgebaut, mit Sprintzielen, Release-Epics und Vorlagen.'
+          en: 'I set up GitHub as project planning for our team, with sprint goals, release epics and templates.'
         synonyms:
           de: [produktmanagement, sprint, sprintplanung, backlog, roadmap, release-planung, jira]
           en:
@@ -174,6 +223,9 @@ fields:
       # Source: workshops, release communication, community feedback (core, core-team)
       - id: community
         label: { de: Community und Kommunikation, en: Community and communication }
+        context:
+          de: 'Ich halte Vorträge, gestalte Community-Events mit und arbeite Feedback aus der DB-Community in das System ein.'
+          en: 'I give talks, help run community events and bring feedback from the DB community into the system.'
         synonyms:
           de: [community, workshops, kommunikation, stakeholder]
           en: [community, workshops, communication, stakeholders]

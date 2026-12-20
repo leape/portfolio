@@ -4,8 +4,34 @@
  */
 
 :root {
+  /* Headline font (Input Lea 20.12.2026): Bricolage Grotesque, self-hosted (OFL). */
+  --site-font-display: 'Bricolage Grotesque Variable', var(--ds-font-sans);
   --site-container: 72rem;
   --site-gutter: var(--ds-space-5);
+  /* Interactive accent (Input Lea 20.12.2026): purple, used sparingly for interaction
+     states and a few highlights. HSL channels like the design system tokens. Both values
+     reach at least 4.5:1 against the page background. */
+  --site-accent: 262 72% 52%;
+  --site-accent-foreground: 0 0% 100%;
+  --site-accent-soft: 262 90% 96%;
+}
+
+:root[data-theme='dark'] {
+  --site-accent: 262 90% 76%;
+  --site-accent-foreground: 262 60% 12%;
+  --site-accent-soft: 262 40% 18%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --site-accent: 262 90% 76%;
+    --site-accent-foreground: 262 60% 12%;
+    --site-accent-soft: 262 40% 18%;
+  }
+}
+
+::selection {
+  background: hsl(var(--site-accent) / 0.25);
 }
 
 *,
@@ -42,6 +68,8 @@ main:focus {
 h1,
 h2,
 h3 {
+  font-family: var(--site-font-display);
+  font-optical-sizing: auto;
   font-weight: var(--ds-weight-heading);
   line-height: var(--ds-leading-tight);
   letter-spacing: var(--ds-tracking-tight);
@@ -54,7 +82,8 @@ h1 {
 }
 
 h2 {
-  font-size: var(--ds-text-2xl);
+  font-size: clamp(var(--ds-text-2xl), 1.25rem + 1.5vw, var(--ds-text-3xl));
+  letter-spacing: var(--ds-tracking-tighter);
 }
 
 h3 {
@@ -69,6 +98,12 @@ p {
 a {
   color: inherit;
   text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-color: hsl(var(--site-accent));
+  text-decoration-thickness: 2px;
 }
 
 a:focus-visible {
@@ -1457,15 +1492,25 @@ body.has-rail {
 
 .hero--tool .hero__inner {
   width: 100%;
-  max-width: 52rem;
+  max-width: 60rem;
   text-align: center;
 }
 
 .hero--tool .hero__title {
   max-width: none;
   margin-inline: auto;
-  margin-bottom: var(--ds-space-10);
-  font-size: clamp(var(--ds-text-xl), 1rem + 1.6vw, var(--ds-text-3xl));
+  margin-bottom: var(--ds-space-4);
+  font-size: clamp(2.25rem, 1rem + 5vw, 5rem);
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.hero__subline {
+  margin: 0 auto var(--ds-space-10);
+  font-size: clamp(var(--ds-text-lg), 1rem + 0.6vw, var(--ds-text-xl));
+  color: hsl(var(--muted-foreground));
 }
 
 .hero--tool .prompt__form {
@@ -1599,4 +1644,365 @@ body.has-rail {
   transition:
     opacity var(--ds-duration-slow) var(--ds-ease-standard),
     transform var(--ds-duration-slow) var(--ds-ease-standard);
+}
+
+/* Accent, used sparingly: current navigation item, prompt focus, chapter in view,
+   scroll cue, typing indicator, selected skill. */
+.rail__item[aria-current] {
+  background: hsl(var(--site-accent-soft));
+  color: hsl(var(--site-accent));
+}
+
+.hero--tool .prompt__form:hover,
+.hero--tool .prompt__form:focus-within {
+  border-color: hsl(var(--site-accent));
+  outline-color: hsl(var(--site-accent));
+}
+
+.scroll-cue {
+  color: hsl(var(--site-accent));
+}
+
+.case__chapter[aria-current='page'] {
+  border-color: hsl(var(--site-accent));
+  color: hsl(var(--site-accent));
+}
+
+.case__chapter[aria-current='page'] .case__chapter-number {
+  background: hsl(var(--site-accent));
+  color: hsl(var(--site-accent-foreground));
+}
+
+.chat__dots span {
+  background: hsl(var(--site-accent));
+}
+
+.case__change-number {
+  color: hsl(var(--site-accent));
+}
+
+/* Home blocks (Input Lea 20.12.2026): one header pattern for work, about and contact */
+
+.block {
+  padding-block: clamp(var(--ds-space-12), 8vw, 8rem);
+}
+
+.block__header {
+  max-width: 48rem;
+  margin-bottom: var(--ds-space-10);
+}
+
+.block__header--with-media {
+  display: grid;
+  gap: var(--ds-space-6) var(--ds-space-10);
+  max-width: none;
+  align-items: center;
+}
+
+@media (min-width: 48rem) {
+  .block__header--with-media {
+    grid-template-columns: 12rem minmax(0, 48rem);
+  }
+}
+
+.block__eyebrow {
+  margin: 0 0 var(--ds-space-3);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--site-accent));
+}
+
+.block__title {
+  margin-bottom: var(--ds-space-4);
+  font-size: clamp(2rem, 1rem + 3.5vw, 3.75rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.block__intro {
+  font-size: var(--ds-text-lg);
+  color: hsl(var(--muted-foreground));
+}
+
+.block__sub {
+  margin-top: clamp(var(--ds-space-12), 6vw, 6rem);
+  scroll-margin-top: var(--ds-space-6);
+}
+
+.block__subtitle {
+  font-size: var(--ds-text-2xl);
+  letter-spacing: var(--ds-tracking-tighter);
+  margin-bottom: var(--ds-space-2);
+}
+
+.block__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-8);
+  font-weight: var(--ds-weight-semibold);
+  text-decoration: none;
+  border-bottom: 2px solid hsl(var(--site-accent));
+  padding-bottom: 0.125rem;
+}
+
+.block__action:hover {
+  color: hsl(var(--site-accent));
+}
+
+/* Contrast block: inverted colours for the closing contact block */
+.block--contrast {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+
+.block--contrast .block__intro {
+  color: hsl(var(--background) / 0.75);
+}
+
+.block--contrast .block__eyebrow,
+.block--contrast .block__action:hover {
+  color: hsl(var(--site-accent-soft));
+}
+
+.block--contrast .block__action {
+  border-bottom-color: hsl(var(--site-accent-soft));
+}
+
+.block--contrast .contact__email {
+  font-size: clamp(var(--ds-text-2xl), 1rem + 3vw, 3.25rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.block--contrast a:focus-visible {
+  outline-color: hsl(var(--background));
+}
+
+.about__photo {
+  width: 12rem;
+  height: 12rem;
+  border-radius: var(--ds-radius-full);
+  object-fit: cover;
+}
+
+/* Skill explorer */
+
+.skills__view {
+  max-width: 18rem;
+  margin: var(--ds-space-6) 0;
+}
+
+.skills__explorer {
+  display: grid;
+  gap: var(--ds-space-8);
+}
+
+@media (min-width: 64rem) {
+  .skills__explorer {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.skills__fields {
+  display: grid;
+  gap: var(--ds-space-6);
+}
+
+.skills__field-title {
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-semibold);
+  color: hsl(var(--muted-foreground));
+  margin-bottom: var(--ds-space-2);
+}
+
+.skills__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.skill-chip {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ds-text-sm);
+  cursor: pointer;
+}
+
+button.skill-chip:focus-visible {
+  outline: var(--ds-focus-outline);
+  outline-offset: var(--ds-focus-ring-offset);
+}
+
+button.skill-chip[aria-pressed='true'] {
+  border-color: hsl(var(--site-accent));
+  background: hsl(var(--site-accent));
+  color: hsl(var(--site-accent-foreground));
+}
+
+.skills__detail {
+  position: sticky;
+  top: var(--ds-space-6);
+  padding: var(--ds-space-6);
+  border-radius: var(--ds-radius-lg);
+  background: hsl(var(--site-accent-soft));
+}
+
+.skills__detail p {
+  margin: 0;
+}
+
+.skills__detail-field {
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--site-accent));
+}
+
+.skills__detail-title {
+  margin-top: var(--ds-space-2) !important;
+  font-size: var(--ds-text-2xl);
+  font-weight: var(--ds-weight-heading);
+  letter-spacing: var(--ds-tracking-tight);
+}
+
+.skills__detail-text {
+  margin-top: var(--ds-space-3) !important;
+  font-size: var(--ds-text-lg);
+}
+
+.skills__detail-link {
+  display: inline-block;
+  margin-top: var(--ds-space-4);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.skills__tokens {
+  max-height: 32rem;
+  margin: 0;
+  padding: var(--ds-space-6);
+  overflow: auto;
+  border-radius: var(--ds-radius-lg);
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--ds-text-sm);
+  line-height: 1.6;
+}
+
+.skills__tokens:focus-visible {
+  outline: var(--ds-focus-outline);
+  outline-offset: var(--ds-focus-ring-offset);
+}
+
+.skills-static {
+  display: grid;
+  gap: var(--ds-space-4);
+  margin: var(--ds-space-6) 0 0;
+}
+
+.skills-static dt {
+  font-weight: var(--ds-weight-semibold);
+}
+
+.skills-static dd {
+  margin: var(--ds-space-1) 0 0;
+}
+
+/* Milestones */
+
+.milestones {
+  display: grid;
+  gap: var(--ds-space-4);
+  margin: var(--ds-space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .milestones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.milestones__item {
+  padding-top: var(--ds-space-4);
+  border-top: 2px solid hsl(var(--foreground));
+}
+
+.milestones__item p {
+  margin: 0;
+}
+
+.milestones__period {
+  font-size: var(--ds-text-sm);
+  color: hsl(var(--site-accent));
+  font-weight: var(--ds-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.milestones__title {
+  margin-top: var(--ds-space-1) !important;
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.milestones__org {
+  color: hsl(var(--muted-foreground));
+}
+
+/* The contrast block runs to the left edge behind the rail. */
+@media (min-width: 48rem) {
+  .block--contrast {
+    margin-inline-start: calc(-1 * var(--rail-space));
+    padding-inline-start: var(--rail-space);
+  }
+}
+
+/* Keep the start of the projects in the first screen below the bigger headline. */
+.hero--tool {
+  min-height: calc(80svh - var(--rail-bottom));
+}
+
+@media (min-width: 48rem) {
+  .hero--tool {
+    min-height: 80svh;
+  }
+}
+
+/* Display font also for the large non-heading numbers and the contact address */
+.metric__value,
+.case__change-number,
+.block--contrast .contact__email,
+.focus-block__title {
+  font-family: var(--site-font-display);
+}
+
+/* Bricolage has its own rhythm: a little less negative tracking than the system font. */
+.hero__title,
+.block__title,
+.case__title {
+  letter-spacing: -0.03em;
+}
+
+/* Scroll cue: larger, same visual line weight (Input Lea 20.12.2026) */
+.scroll-cue svg {
+  width: 3rem;
+  height: 3rem;
+  stroke-width: 1.5;
+}
+
+/* The cue sits in reserved space at the bottom, so it never covers the suggestions. */
+.hero--tool {
+  padding-bottom: calc(var(--ds-space-8) + 3rem);
 }

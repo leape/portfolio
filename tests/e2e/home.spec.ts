@@ -5,9 +5,7 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
 
   test('shows name, role, intro line and the prompt with four suggestions', async ({ page }) => {
     await page.goto('/de/');
-    await expect(
-      page.getByText('Lea Perchermeier · Design Engineer · Design Systems'),
-    ).toBeVisible();
+    await expect(page.getByText('Lea · Design Engineer · Design Systems')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Frag LeAI' })).toBeVisible();
     await expect(page.getByText('LeAI ist meine digitale Persona.')).toBeVisible();
@@ -46,27 +44,36 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
   });
 });
 
-test('sections appear in the agreed order (Requirement 1.4)', async ({ page }) => {
+test('the home has three blocks: work, about, contact (Requirement 1.4)', async ({ page }) => {
   await page.goto('/en/');
   const ids = await page
     .locator('main > section[id]')
     .evaluateAll((sections) => sections.map((s) => s.id));
-  expect(ids).toEqual(['work', 'skills', 'about', 'earlier', 'contact']);
-
-  const work = page.locator('#work');
-  // One focus block for the DB UX Design System with two chapters.
-  await expect(work.locator('.focus-block .project-card--chapter')).toHaveCount(2);
-  await expect(work.locator('.project-card')).toHaveCount(2);
+  expect(ids).toEqual(['work', 'about', 'contact']);
+  // Work: the focus project with two chapters, then the earlier projects.
+  await expect(page.locator('#work .project-card--chapter')).toHaveCount(2);
   await expect(page.locator('#earlier .project-card')).toHaveCount(3);
+  // About: skills and milestones as parts of the block.
+  await expect(page.locator('#about #skills')).toHaveCount(1);
+  await expect(page.locator('#about .milestones__item')).toHaveCount(3);
 });
 
-test('every skill chip links to a case-study section', async ({ page }) => {
-  await page.goto('/de/');
-  const hrefs = await page
-    .locator('#skills .skill-chip')
-    .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-  expect(hrefs.length).toBeGreaterThan(0);
-  for (const href of hrefs) expect(href).toMatch(/^\/de\/work\/[a-z0-9-]+\/#[a-z0-9-]+$/);
+test('the skill explorer shows context and evidence for the picked skill', async ({ page }) => {
+  await page.goto('/de/#skills');
+  const skills = page.locator('#skills');
+  await skills.getByRole('button', { name: 'Figma-Plugins' }).click();
+  await expect(skills.getByRole('button', { name: 'Figma-Plugins' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const detail = skills.locator('.skills__detail');
+  await expect(detail).toContainText('vier Figma-Plugins');
+  await expect(detail.getByRole('link', { name: /Zum Beleg/ })).toHaveAttribute(
+    'href',
+    /^\/de\/work\/[a-z0-9-]+\/#[a-z0-9-]+$/,
+  );
+  await skills.getByRole('radio', { name: 'Als Tokens' }).click();
+  await expect(skills.locator('.skills__tokens')).toContainText('"figma-plugins"');
 });
 
 test('project cards are reachable by keyboard with a visible focus ring', async ({ page }) => {

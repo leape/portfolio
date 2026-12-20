@@ -12,7 +12,7 @@ test('the rail holds logo, home sections, LeAI and settings, and no pages', asyn
   const hrefs = await rail
     .locator('.rail__list a')
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-  expect(hrefs).toEqual(['/de/#work', '/de/#skills', '/de/#about', '/de/#contact']);
+  expect(hrefs).toEqual(['/de/#work', '/de/#about', '/de/#contact']);
   await expect(rail.getByRole('button', { name: 'LeAI' })).toBeVisible();
   await expect(rail.getByRole('button', { name: /Sprache und Farbschema/ })).toBeVisible();
 });
@@ -58,9 +58,9 @@ test('the rail stays visible and usable over the project overlay', async ({ page
   });
   expect(onTop).toBe(true);
   // A section link closes the overlay and jumps there.
-  await rail.getByRole('link', { name: 'Skills' }).click();
+  await rail.getByRole('link', { name: 'Über mich' }).click();
   await expect(page.locator('.case-overlay')).toBeHidden();
-  await expect(page).toHaveURL(/\/de\/#skills$/);
+  await expect(page).toHaveURL(/\/de\/#about$/);
 });
 
 test.describe('mobile', () => {

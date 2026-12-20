@@ -105,7 +105,12 @@ test('"All work" closes the overlay and jumps to the projects', async ({ page })
 
 test('skill evidence links open the overlay at the right section', async ({ page }) => {
   await page.goto('/de/');
-  await page.locator('#skills .skill-chip', { hasText: 'Figma-Plugins' }).click();
+  await page.locator('#skills').scrollIntoViewIfNeeded();
+  await page.locator('#skills').getByRole('button', { name: 'Figma-Plugins' }).click();
+  await page
+    .locator('#skills .skills__detail')
+    .getByRole('link', { name: /Zum Beleg/ })
+    .click();
   await expect(page).toHaveURL(/\/de\/work\/working-with-ai\/#change-3$/);
   await expect(page.getByRole('dialog').locator('#change-3')).toBeFocused();
 });
@@ -137,3 +142,14 @@ for (const scheme of ['light', 'dark'] as const) {
     expect((await axe(page)).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   });
 }
+
+test('the CV opens in the overlay from the home page', async ({ page }) => {
+  await page.goto('/de/');
+  await page.getByRole('link', { name: 'Lebenslauf ansehen' }).click();
+  const overlay = page.getByRole('dialog', { name: 'Lea Perchermeier' });
+  await expect(overlay).toBeVisible();
+  await expect(page).toHaveURL(/\/de\/cv\/$/);
+  await expect(overlay.getByRole('heading', { name: 'Berufserfahrung' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/de\/$/);
+});

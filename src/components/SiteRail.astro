@@ -1,6 +1,6 @@
 ---
 import { Icon } from '@leape/design-system/ui/icon';
-import { Layers, Mail, Sparkles, UserRound } from '@leape/design-system/icons';
+import { Layers, Mail, UserRound } from '@leape/design-system/icons';
 import Logo from './Logo.astro';
 import LeAI from './LeAI.astro';
 import SettingsMenu from '../islands/SettingsMenu';
@@ -19,7 +19,6 @@ const home = localizedPath(locale, '/');
 
 const items = [
   { id: 'work', icon: Layers, label: t(locale, 'nav.work') },
-  { id: 'skills', icon: Sparkles, label: t(locale, 'nav.skills') },
   { id: 'about', icon: UserRound, label: t(locale, 'nav.about') },
   { id: 'contact', icon: Mail, label: t(locale, 'nav.contact') },
 ];
@@ -48,6 +47,7 @@ const items = [
     <SettingsMenu
       client:idle
       label={t(locale, 'settings.label')}
+      shortLabel={t(locale, 'settings.short')}
       languageLabel={t(locale, 'settings.language')}
       current={locale}
       languages={locales.map((l) => ({
@@ -71,20 +71,36 @@ const items = [
   const sections = links
     .map((link) => document.getElementById(link.dataset['railSection'] ?? ''))
     .filter((el): el is HTMLElement => el !== null);
-  if (sections.length > 0 && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          for (const link of links) {
-            if (link.dataset['railSection'] === entry.target.id)
-              link.setAttribute('aria-current', 'location');
-            else link.removeAttribute('aria-current');
-          }
-        }
-      },
-      { rootMargin: '-40% 0px -55% 0px' },
-    );
-    sections.forEach((section) => observer.observe(section));
+  // The section crossing a line at 45 % of the viewport is current. Above the first
+  // section (the hero) none is, so the rail shows no stale state at the top.
+  const update = () => {
+    const line = window.innerHeight * 0.45;
+    const atBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    let current: HTMLElement | undefined = atBottom ? sections.at(-1) : undefined;
+    if (!current) {
+      current = sections.find((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.top <= line && rect.bottom > line;
+      });
+    }
+    for (const link of links) {
+      if (current && link.dataset['railSection'] === current.id)
+        link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  if (sections.length > 0) {
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
   }
 </script>

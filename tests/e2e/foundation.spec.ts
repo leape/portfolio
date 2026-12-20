@@ -107,3 +107,15 @@ test('skip link moves focus to the main content', async ({ page }) => {
   await skip.press('Enter');
   await expect(page).toHaveURL(/#main$/);
 });
+
+test.describe('root page with a stored language choice', () => {
+  test.use({ locale: 'de-DE' });
+  test('an explicit choice in the settings wins over the browser language', async ({ page }) => {
+    await page.goto('/de/');
+    await page.getByRole('button', { name: /Sprache und Farbschema/ }).click();
+    await page.getByRole('link', { name: /^EN\s*, English$/ }).click();
+    await expect(page).toHaveURL(/\/en\/$/);
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/en\/$/);
+  });
+});

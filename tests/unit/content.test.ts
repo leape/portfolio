@@ -43,6 +43,7 @@ function bundle(overrides: Partial<ContentBundle> = {}): ContentBundle {
       name: 'Lea',
       role: t('Role'),
       hero: t('Hero'),
+      subline: t('Subline'),
       about: t('About'),
       targetRole: t('Target'),
       contact: { email: 'hallo@lea-perchermeier.de' },

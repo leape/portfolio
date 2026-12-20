@@ -55,9 +55,8 @@ export type ChatLabels = {
   you: string;
 };
 
-/** Event the prompt on the home page sends to open the one chat dialog in the rail. */
-export const OPEN_EVENT = 'leai:open';
-export type OpenDetail = { id?: string | undefined; opener?: HTMLElement | null | undefined };
+import { OPEN_EVENT, type OpenDetail } from '../lib/leai/events';
+export { OPEN_EVENT };
 
 const EMPTY_ANSWER: ChatAnswer = {
   id: 'unknown',

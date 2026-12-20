@@ -5,7 +5,7 @@ test('the hero leaves the start of the projects in view and offers a scroll cue'
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/de/');
-  const cue = page.getByRole('link', { name: 'Projekte ansehen' });
+  const cue = page.getByRole('link', { name: 'Weiter zum Inhalt' });
   await expect(cue).toBeInViewport();
   const top = await page.locator('#work').evaluate((el) => el.getBoundingClientRect().top);
   expect(top).toBeLessThan(900);

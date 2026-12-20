@@ -139,6 +139,8 @@ export type Project = z.infer<typeof project>;
 const skill = z.strictObject({
   id,
   label: i18n,
+  /** One sentence: where and how Lea used the skill (skill explorer on the home page). */
+  context: i18n.optional(),
   synonyms: z.strictObject({ de: z.array(z.string()), en: z.array(z.string()) }),
   /** At least one evidence link (Requirement 5.5). */
   evidence: z.array(evidenceRef).min(1, 'Every skill needs at least one piece of evidence'),
@@ -188,6 +190,8 @@ export const profile = z.strictObject({
   role: i18n,
   /** Intro line with Lea's concrete benefit, at most two sentences (Requirement 1.2). */
   hero: i18n,
+  /** One sentence under the hero headline. */
+  subline: i18n,
   /** Three to four sentences: what for whom, evidence with numbers, open to which role. */
   about: i18n,
   targetRole: i18n,

@@ -1,24 +1,57 @@
 ---
+import { Picture } from 'astro:assets';
+import { Icon } from '@leape/design-system/ui/icon';
+import { ArrowRight, ChevronDown } from '@leape/design-system/icons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import SkillSummary from '../../components/SkillSummary.astro';
-import { Icon } from '@leape/design-system/ui/icon';
-import { ChevronDown } from '@leape/design-system/icons';
 import LeAI from '../../components/LeAI.astro';
 import ProjectOverlay from '../../components/case/ProjectOverlay.astro';
+import SkillExplorer from '../../islands/SkillExplorer';
+import portrait from '../../assets/leai/lea-avatar.jpg';
 import { getContent } from '../../lib/content/load';
+import { evidenceHref } from '../../lib/links';
 import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
 import { localizedPath, t } from '../../i18n/ui';
 
 export const getStaticPaths = localeStaticPaths;
 
+// Home in three blocks (Input Lea 20.12.2026): work, about (with skills and milestones),
+// contact. Every block uses the same header pattern: eyebrow, headline, one line.
 const locale = localeFromParams(Astro.params);
-const { profile, projects, skills } = getContent();
+const { profile, projects, skills, cv } = getContent();
 const focus = projects.find((p) => p.tier === 'focus');
 if (!focus) throw new Error('No focus project');
 const chapters = projects.filter((p) => p.tier === 'focus' || p.tier === 'chapter');
 const main = projects.filter((p) => p.tier === 'main');
 const earlier = projects.filter((p) => p.tier === 'earlier');
+
+const explorerFields = skills.fields.map((field) => ({
+  id: field.id,
+  label: field.label[locale],
+  skills: field.skills.map((skill) => ({
+    id: skill.id,
+    label: skill.label[locale],
+    context: skill.context?.[locale] ?? '',
+    href: evidenceHref(locale, skill.evidence[0] ?? ''),
+  })),
+}));
+
+// Milestones: the DB role, the agency years as one line, and the studies.
+const db = cv.entries.find((e) => e.organisation.startsWith('Deutsche Bahn'));
+const agency = cv.entries.filter((e) => e.organisation === 'Scholz & Volkmer');
+const study = cv.entries.find((e) => e.kind === 'education');
+const milestones = [
+  db && { period: db.period[locale], title: db.title[locale], org: 'Deutsche Bahn' },
+  agency.length > 0 && {
+    period: locale === 'de' ? '2010–2022' : '2010–2022',
+    title:
+      locale === 'de'
+        ? 'Von Trainee bis Senior Art Direction'
+        : 'From trainee to Senior Art Director',
+    org: 'Scholz & Volkmer',
+  },
+  study && { period: study.period[locale], title: study.title[locale], org: study.organisation },
+].filter((m): m is { period: string; title: string; org: string } => Boolean(m));
 ---
 
 <BaseLayout locale={locale} path="/">
@@ -26,95 +59,149 @@ const earlier = projects.filter((p) => p.tier === 'earlier');
     <div class="site-container">
       <div class="hero__inner">
         <p class="hero__eyebrow">
-          {profile.name} · {profile.role[locale]}
+          {profile.name.split(' ')[0]} · {profile.role[locale]}
         </p>
         <h1 class="hero__title" id="hero-title">
           {profile.hero[locale]}
         </h1>
+        <p class="hero__subline">{profile.subline[locale]}</p>
         <LeAI locale={locale} />
       </div>
     </div>
-    <a class="scroll-cue" href="#work">
-      <span>{t(locale, 'home.scrollCue')}</span>
-      <Icon as={ChevronDown} size="md" />
+    <a class="scroll-cue" href="#work" aria-label={t(locale, 'home.scrollCue')}>
+      <Icon as={ChevronDown} size="lg" />
     </a>
   </section>
 
-  <section class="site-section" data-reveal id="work" aria-labelledby="work-title">
+  <section class="site-section block" data-reveal id="work" aria-labelledby="work-title">
     <div class="site-container">
-      <div class="focus-block">
-        <p class="project-card__eyebrow">{t(locale, 'home.focus')}</p>
-        <h2 class="focus-block__title" id="work-title">
+      <header class="block__header">
+        <p class="block__eyebrow">{t(locale, 'home.focus')}</p>
+        <h2 class="block__title" id="work-title">
           {focus.facts.project[locale]}
         </h2>
-        <p class="focus-block__intro">{focus.oneLiner[locale]}</p>
-        <div class="project-grid">
-          {chapters.map((project, index) => (
-            <ProjectCard
-              project={project}
-              locale={locale}
-              variant="chapter"
-              chapter={index + 1}
-              headingLevel="h3"
-            />
-          ))}
-        </div>
-      </div>
-      {main.length > 0 && (
-        <div class="project-grid">
-          {main.map((project) => (
-            <ProjectCard project={project} locale={locale} variant="main" />
-          ))}
-        </div>
-      )}
-    </div>
-  </section>
-
-  <section class="site-section" data-reveal id="skills" aria-labelledby="skills-title">
-    <div class="site-container">
-      <h2 id="skills-title">{t(locale, 'nav.skills')}</h2>
-      <SkillSummary skills={skills} locale={locale} />
-      <p>
-        <a href={`${localizedPath(locale, '/cv/')}#skills`}>{t(locale, 'home.skillsMore')}</a>
-      </p>
-    </div>
-  </section>
-
-  <section class="site-section" data-reveal id="about" aria-labelledby="about-title">
-    <div class="site-container">
-      <h2 id="about-title">{t(locale, 'nav.about')}</h2>
-      <p class="about__text">{profile.about[locale]}</p>
-      <p>
-        <a href={localizedPath(locale, '/cv/')}>{t(locale, 'page.cv')}</a>
-      </p>
-    </div>
-  </section>
-
-  <section class="site-section" data-reveal id="earlier" aria-labelledby="earlier-title">
-    <div class="site-container">
-      <h2 id="earlier-title">{t(locale, 'home.earlier')}</h2>
-      <p class="site-muted">{t(locale, 'home.earlierIntro')}</p>
-      <div class="project-grid project-grid--compact">
-        {earlier.map((project) => (
-          <ProjectCard project={project} locale={locale} variant="earlier" />
+        <p class="block__intro">{focus.oneLiner[locale]}</p>
+      </header>
+      <div class="project-grid">
+        {chapters.map((project, index) => (
+          <ProjectCard
+            project={project}
+            locale={locale}
+            variant="chapter"
+            chapter={index + 1}
+            headingLevel="h3"
+          />
+        ))}
+        {main.map((project) => (
+          <ProjectCard project={project} locale={locale} variant="main" />
         ))}
       </div>
+
+      <div class="block__sub" id="earlier">
+        <p class="block__eyebrow">{t(locale, 'home.earlierEyebrow')}</p>
+        <h3 class="block__subtitle">{t(locale, 'home.earlier')}</h3>
+        <p class="block__intro">{t(locale, 'home.earlierIntro')}</p>
+        <div class="project-grid project-grid--compact">
+          {earlier.map((project) => (
+            <ProjectCard project={project} locale={locale} variant="earlier" headingLevel="h4" />
+          ))}
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="site-section" data-reveal id="contact" aria-labelledby="contact-title">
+  <section class="site-section block" data-reveal id="about" aria-labelledby="about-title">
     <div class="site-container">
-      <h2 id="contact-title">{t(locale, 'nav.contact')}</h2>
-      <p>{t(locale, 'home.contactText')}</p>
+      <header class="block__header block__header--with-media">
+        <Picture
+          class="about__photo"
+          src={portrait}
+          widths={[192, 384]}
+          sizes="192px"
+          formats={['avif', 'webp']}
+          alt={t(locale, 'cv.photoAlt')}
+        />
+        <div>
+          <p class="block__eyebrow">{t(locale, 'nav.about')}</p>
+          <h2 class="block__title" id="about-title">
+            {t(locale, 'home.aboutTitle')}
+          </h2>
+          <p class="block__intro">{profile.about[locale]}</p>
+        </div>
+      </header>
+
+      <div class="block__sub" id="skills">
+        <h3 class="block__subtitle">{t(locale, 'home.skillsTitle')}</h3>
+        <p class="block__intro">{t(locale, 'home.skillsIntro')}</p>
+        <SkillExplorer
+          client:visible
+          fields={explorerFields}
+          labels={{
+            view: t(locale, 'skills.view'),
+            cards: t(locale, 'skills.cards'),
+            tokens: t(locale, 'skills.tokens'),
+            evidence: t(locale, 'skills.evidence'),
+            pick: t(locale, 'skills.pick'),
+          }}
+        />
+      </div>
+
+      <div class="block__sub" id="milestones">
+        <h3 class="block__subtitle">{t(locale, 'home.timeline')}</h3>
+        <ol class="milestones" role="list">
+          {milestones.map((m) => (
+            <li class="milestones__item">
+              <p class="milestones__period">{m.period}</p>
+              <p class="milestones__title">{m.title}</p>
+              <p class="milestones__org">{m.org}</p>
+            </li>
+          ))}
+        </ol>
+        <a class="block__action" href={localizedPath(locale, '/cv/')}>
+          {t(locale, 'home.cvOpen')}
+          <Icon as={ArrowRight} size="sm" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="site-section block block--contrast"
+    data-reveal
+    id="contact"
+    aria-labelledby="contact-title"
+  >
+    <div class="site-container">
+      <header class="block__header">
+        <p class="block__eyebrow">{t(locale, 'nav.contact')}</p>
+        <h2 class="block__title" id="contact-title">
+          {t(locale, 'home.contactTitle')}
+        </h2>
+        <p class="block__intro">{t(locale, 'home.contactText')}</p>
+      </header>
       <p class="contact__email">
         <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
       </p>
+      <a class="block__action" href={localizedPath(locale, '/ask/')} data-leai-open>
+        {t(locale, 'home.contactAsk')}
+        <Icon as={ArrowRight} size="sm" />
+      </a>
     </div>
   </section>
+
   <ProjectOverlay slot="overlay" locale={locale} />
 </BaseLayout>
 
 <script>
   import { initReveal } from '../../scripts/reveal';
+  import { OPEN_EVENT } from '../../lib/leai/events';
   initReveal();
+
+  // "Ask LeAI" in the contact block opens the chat instead of the /ask/ fallback page.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-leai-open]')) {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { opener: link } }));
+    });
+  }
 </script>
