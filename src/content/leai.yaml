@@ -1,0 +1,397 @@
+# LeAI (Requirement 13): prepared answers. Lea speaks in the first person, at most three
+# sentences per answer. Drafts by Kiro from docs/anteil-design-system.md, the public
+# GitHub work and the old portfolio; set approved: true only after Lea has checked the
+# text. The release build fails otherwise.
+#
+# variants: other ways to ask (matcher and test bank). followUps: up to three questions
+# LeAI offers after the answer. Link targets: "work:<slug>#<anchor>", "home#<anchor>",
+# "cv", "contact".
+suggestions: [focus, skills, job-match, cv]
+answers:
+  - id: about
+    question: { de: Erzähl mir etwas über dich, en: Tell me about yourself }
+    variants:
+      de: [Wer bist du, Stell dich vor, Wer ist Lea, Was machst du, Erzähl von dir]
+      en: [Who are you, Introduce yourself, Who is Lea, What do you do]
+    answer:
+      de: Ich bin Lea, Design Engineer mit Fokus auf Design Systems. Seit 2022 bin ich Design Lead Design System beim DB UX Design System, davor war ich zwölf Jahre in der Art Direction bei Scholz & Volkmer. Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar.
+      en: I am Lea, a Design Engineer focused on design systems. Since 2022 I have been Design Lead Design System at the DB UX Design System; before that I spent twelve years in art direction at Scholz & Volkmer. I create structure, think holistically and make complex relationships easy to take in.
+    links:
+      - { label: { de: Über mich, en: About me }, target: 'home#about' }
+    followUps: [focus, skills, ai]
+    approved: false
+
+  - id: focus
+    question: { de: Zeig mir das DB UX Design System, en: Show me the DB UX Design System }
+    variants:
+      de:
+        [
+          Was ist das DB UX Design System,
+          Erzähl vom Design System,
+          Was machst du bei der Bahn,
+          Was ist deine Rolle bei der DB,
+          Design System der Deutschen Bahn,
+        ]
+      en:
+        [
+          What is the DB UX Design System,
+          Tell me about the design system,
+          What do you do at Deutsche Bahn,
+          What is your role at DB,
+        ]
+    answer:
+      de: Seit 2022 bin ich Design Lead Design System beim DB UX Design System, in einem Team von etwa sechs Personen aus Design und Entwicklung. 2024 habe ich die Figma-Library so aufgebaut, dass Design und Code gleich funktionieren. Außerdem war ich an den Grundentscheidungen beteiligt, vom Adaptive-Konzept über die Token-Struktur bis zur Doku-Plattform.
+      en: Since 2022 I have been Design Lead Design System at the DB UX Design System, in a team of about six people from design and development. In 2024 I built the Figma library so that design and code work the same way. I was also part of the core decisions, from the adaptive concept and the token structure to the documentation platform.
+    links:
+      - {
+          label: { de: Zur Case Study, en: Go to the case study },
+          target: 'work:db-ux-design-system#decision',
+        }
+    followUps: [contribution, figma-library, collaboration]
+    approved: false
+
+  - id: contribution
+    question:
+      {
+        de: Was war dein Beitrag zum Design System?,
+        en: What was your contribution to the design system?,
+      }
+    variants:
+      de:
+        [
+          Was hast du am Design System gemacht,
+          Dein Anteil am DB UX Design System,
+          Was hast du selbst gebaut,
+          Welche Entscheidungen hast du getroffen,
+        ]
+      en:
+        [
+          What did you do on the design system,
+          Your part in the DB UX Design System,
+          What did you build yourself,
+          Which decisions did you make,
+        ]
+    answer:
+      de: Ich war an den Grundentscheidungen beteiligt, vom Adaptive-Konzept und der Token-Struktur bis zum Aufbau der Design Library und vieler Komponenten. Den Design-Review-Prozess und die Doku-Plattform habe ich mitkonzipiert. Die Wissensdatenbank habe ich initiiert, die Figma-Plugins und die Kiro-Power habe ich vollständig selbst gebaut.
+      en: I was part of the core decisions, from the adaptive concept and the token structure to the design library and many components. I co-designed the design review process and the documentation platform. I initiated the knowledge database and built the Figma plugins and the Kiro power entirely myself.
+    links:
+      - {
+          label: { de: Rolle und Anteil, en: Role and contribution },
+          target: 'work:db-ux-design-system#contribution',
+        }
+    followUps: [kdb, plugins, docs]
+    approved: false
+
+  - id: figma-library
+    question:
+      de: 'Wie baust du eine Figma-Library, die dem Code entspricht?'
+      en: How do you build a Figma library that matches the code?
+    variants:
+      de:
+        [
+          Figma Library,
+          Wie arbeitest du mit Figma,
+          Erfahrung mit Figma,
+          Figma und Code,
+          Wie hältst du Design und Code synchron,
+        ]
+      en:
+        [
+          Figma library,
+          How do you work with Figma,
+          Experience with Figma,
+          Figma and code,
+          How do you keep design and code in sync,
+        ]
+    answer:
+      de: Angefangen haben wir in Sketch, 2024 habe ich die Figma-Library neu aufgebaut. Dabei habe ich eng mit der Entwicklung zusammengearbeitet, damit Komponenten, Properties und Tokens in Design und Code möglichst gleich sind. Code Connect verbindet beide Seiten direkt.
+      en: We started in Sketch; in 2024 I rebuilt the library in Figma. I worked closely with development so that components, properties and tokens are as close as possible in design and code. Code Connect links both sides directly.
+    links:
+      - {
+          label: { de: Zur Case Study, en: Go to the case study },
+          target: 'work:db-ux-design-system#changes',
+        }
+    followUps: [tokens, collaboration, plugins]
+    approved: false
+
+  - id: tokens
+    question: { de: Wie arbeitest du mit Design Tokens?, en: How do you work with design tokens? }
+    variants:
+      de:
+        [Design Tokens, Theming, Wie funktioniert das Theming, Farben und Tokens, Adaptive Konzept]
+      en: [Design tokens, Theming, How does theming work, Colours and tokens, Adaptive concept]
+    answer:
+      de: Ich war an der Grundstruktur der Tokens und am Adaptive-Konzept des DB UX Design System beteiligt. Damit Farben aus dem Theme Builder ohne Handarbeit als Figma-Variablen ankommen, habe ich den Custom Color Importer gebaut.
+      en: I was part of shaping the token structure and the adaptive concept of the DB UX Design System. So that colours from the Theme Builder arrive as Figma variables without manual work, I built the Custom Color Importer.
+    links:
+      - {
+          label: { de: Zu den Plugins, en: Go to the plugins },
+          target: 'work:figma-plugins#changes',
+        }
+    followUps: [plugins, figma-library]
+    approved: false
+
+  - id: plugins
+    question: { de: Welche Figma-Plugins hast du gebaut?, en: Which Figma plugins have you built? }
+    variants:
+      de: [Figma Plugins, Plugins, Erzähl von deinen Plugins, Was hast du entwickelt]
+      en: [Figma plugins, Plugins, Tell me about your plugins, What have you developed]
+    answer:
+      de: Ich habe vier Figma-Plugins vollständig selbst gebaut. Den Custom Color Importer und den Logo Importer gibt es in der Figma Community, DB Figma Release nutzt unser Team für Library-Releases und DB Icon Studio für Icon-Beiträge. Sie nehmen uns wiederkehrende Handarbeit in Figma ab.
+      en: I built four Figma plugins entirely myself. The Custom Color Importer and the Logo Importer are in the Figma Community; our team uses DB Figma Release for library releases and DB Icon Studio for icon contributions. They take repetitive manual work in Figma off our hands.
+    links:
+      - {
+          label: { de: Zur Case Study, en: Go to the case study },
+          target: 'work:figma-plugins#decision',
+        }
+    followUps: [ai, tokens, technical]
+    approved: false
+
+  - id: technical
+    question: { de: Wie technisch arbeitest du?, en: How technical are you? }
+    variants:
+      de:
+        [
+          Kannst du coden,
+          Kannst du programmieren,
+          Welche Technologien nutzt du,
+          Kannst du React,
+          TypeScript,
+          Frontend,
+          Entwickelst du selbst,
+        ]
+      en:
+        [
+          Do you code,
+          Can you code,
+          Which technologies do you use,
+          Do you know React,
+          TypeScript,
+          Frontend,
+          Do you develop yourself,
+        ]
+    answer:
+      de: Ich arbeite mit TypeScript, React, Astro und CSS, etwa an der Doku-Plattform des DB UX Design System und an meinen Figma-Plugins. Design und Code verbinde ich so, dass beide Seiten dieselbe Struktur haben.
+      en: I work with TypeScript, React, Astro and CSS, for example on the documentation platform of the DB UX Design System and on my Figma plugins. I connect design and code so that both sides share the same structure.
+    links:
+      - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
+    followUps: [plugins, ai, figma-library]
+    approved: false
+
+  - id: ai
+    question: { de: Wie setzt du KI in deiner Arbeit ein?, en: How do you use AI in your work? }
+    variants:
+      de:
+        [
+          KI,
+          Künstliche Intelligenz,
+          Arbeitest du mit KI,
+          Agenten,
+          Kiro,
+          Kiro Power,
+          Automatisierung,
+        ]
+      en: [AI, Artificial intelligence, Do you work with AI, Agents, Kiro, Kiro power, Automation]
+    answer:
+      de: KI hilft, ich entscheide. Für unser Team habe ich eine Kiro-Power gebaut, die Design Reviews, Release Notes und Theme-Importe nach unseren Regeln unterstützt. Dazu kommen eine Wissensdatenbank für Agenten und Automatisierungen in der Sprint-Planung.
+      en: AI helps, I decide. For our team I built a Kiro power that supports design reviews, release notes and theme imports by our rules. On top of that come a knowledge base for agents and automations in sprint planning.
+    links:
+      - { label: { de: Zur Case Study, en: Go to the case study }, target: 'work:kiro#decision' }
+    followUps: [kdb, planning, plugins]
+    approved: false
+
+  - id: kdb
+    question: { de: Was ist die KDB?, en: What is the KDB? }
+    variants:
+      de: [Wissensdatenbank, Knowledge Database, Wissensbasis für Agenten, MCP, agent cli]
+      en: [Knowledge database, Knowledge base for agents, MCP, agent cli]
+    answer:
+      de: Die KDB ist eine Wissensdatenbank zum DB UX Design System, die KI-Agenten in Produktteams nutzen können. Ich habe sie initiiert und als Erste befüllt, heute enthält sie 39 Komponenten mit Guidelines auf Deutsch und Englisch.
+      en: The KDB is a knowledge database on the DB UX Design System that AI agents in product teams can use. I initiated it and filled it first; today it holds 39 components with guidelines in German and English.
+    links:
+      - { label: { de: Zur Case Study, en: Go to the case study }, target: 'work:kiro#changes' }
+    followUps: [ai, docs]
+    approved: false
+
+  - id: docs
+    question:
+      { de: Wie dokumentierst du ein Design System?, en: How do you document a design system? }
+    variants:
+      de: [Dokumentation, Doku Plattform, Release Notes, Migration Guide, Guidelines]
+      en: [Documentation, Documentation platform, Release notes, Migration guide, Guidelines]
+    answer:
+      de: Ich habe das Konzept der Doku-Plattform mitentwickelt und an der Umsetzung mitgearbeitet, mit Komponentenseiten, Release Notes und Migration Guides. Damit die Texte einheitlich bleiben, habe ich einen Content-Styleguide geschrieben.
+      en: I co-developed the concept of the documentation platform and worked on its build, with component pages, release notes and migration guides. To keep the texts consistent I wrote a content style guide.
+    links:
+      - {
+          label: { de: Zur Case Study, en: Go to the case study },
+          target: 'work:db-ux-design-system#changes',
+        }
+    followUps: [kdb, collaboration]
+    approved: false
+
+  - id: collaboration
+    question:
+      { de: Wie arbeitest du mit der Entwicklung zusammen?, en: How do you work with development? }
+    variants:
+      de:
+        [
+          Zusammenarbeit mit Dev,
+          Design und Entwicklung,
+          Teamarbeit,
+          Wie arbeitest du im Team,
+          Code Connect,
+        ]
+      en:
+        [
+          Collaboration with dev,
+          Design and development,
+          Teamwork,
+          How do you work in a team,
+          Code Connect,
+        ]
+    answer:
+      de: Komponenten, Properties und Benennungen stimme ich eng mit der Entwicklung ab, damit Figma und Code übereinstimmen. Regelmäßige Reviews von Design und Dev und Code Connect halten beide Seiten zusammen.
+      en: I align components, properties and naming closely with development so that Figma and code match. Regular design and dev reviews and Code Connect keep both sides together.
+    links:
+      - {
+          label: { de: Zur Case Study, en: Go to the case study },
+          target: 'work:db-ux-design-system#changes',
+        }
+    followUps: [planning, figma-library]
+    approved: false
+
+  - id: planning
+    question:
+      { de: Wie organisierst du die Arbeit im Team?, en: How do you organise the team’s work? }
+    variants:
+      de: [Projektmanagement, Produktmanagement, Sprint Planung, GitHub Projects, Planung]
+      en: [Project management, Product management, Sprint planning, GitHub Projects, Planning]
+    answer:
+      de: Ich habe GitHub als Projektplanung für unser Team aufgebaut, mit Sprintzielen, Release-Epics und Vorlagen. Wiederkehrende Schritte wie das Weitergeben von Sprints an Sub-Issues laufen inzwischen automatisiert mit Kiro.
+      en: I set up GitHub as project planning for our team, with sprint goals, release epics and templates. Recurring steps such as passing sprints on to sub-issues now run automatically with Kiro.
+    links:
+      - { label: { de: Zur Case Study, en: Go to the case study }, target: 'work:kiro#changes' }
+    followUps: [ai, collaboration]
+    approved: false
+
+  - id: accessibility
+    question:
+      { de: Wie berücksichtigst du Barrierefreiheit?, en: How do you approach accessibility? }
+    variants:
+      de: [Barrierefreiheit, Accessibility, a11y, WCAG, Kontraste]
+      en: [Accessibility, a11y, WCAG, Contrast]
+    answer:
+      de: Barrierefreiheit gehört bei mir zur Komponentenarbeit, etwa bei Kontrasten, Farben für den Hochkontrastmodus und Icons für Gebärdensprache und Leichte Sprache. Auch dieses Portfolio prüfe ich automatisch auf WCAG 2.2 AA.
+      en: For me accessibility is part of component work, for example contrast, colours for high-contrast mode and icons for sign language and plain language. I also check this portfolio automatically against WCAG 2.2 AA.
+    links:
+      - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
+    followUps: [focus, technical]
+    approved: false
+
+  - id: skills
+    question: { de: Was kannst du?, en: What can you do? }
+    variants:
+      de: [Was sind deine Stärken, Deine Skills, Kernkompetenzen, Was zeichnet dich aus]
+      en: [What are your strengths, Your skills, Core skills, What sets you apart]
+    answer:
+      de: Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar. In der Praxis heißt das Figma-Libraries, Tokens und Komponenten, die Design und Code verbinden. Dazu baue ich eigene Figma-Plugins und KI-Workflows mit Kiro.
+      en: I create structure, think holistically and make complex relationships easy to take in. In practice that means Figma libraries, tokens and components that connect design and code. On top of that I build my own Figma plugins and AI workflows with Kiro.
+    links:
+      - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
+    followUps: [technical, ai, job-match]
+    approved: false
+
+  - id: job-match
+    question: { de: Passt du zu unserer Stelle?, en: Do you fit our role? }
+    variants:
+      de:
+        [
+          Stellenanzeige,
+          Passt du zu uns,
+          Bist du verfügbar,
+          Suchst du einen Job,
+          Welche Rolle suchst du,
+        ]
+      en:
+        [
+          Job ad,
+          Are you a fit,
+          Are you available,
+          Are you looking for a job,
+          Which role are you looking for,
+        ]
+    answer:
+      de: Ich suche eine Rolle als Design Engineer in Design Systems. Den Abgleich mit einer Stellenanzeige baue ich gerade, bis dahin findest du meine Skills mit Belegen auf der Startseite. Oder du schreibst mir, und ich sage dir ehrlich, was passt.
+      en: I am looking for a Design Engineer role in design systems. I am building the match with a job ad right now; until then my skills with evidence are on the home page. Or write to me, and I will tell you honestly what fits.
+    links:
+      - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
+      - { label: { de: E-Mail schreiben, en: Write an email }, target: contact }
+    followUps: [skills, contact]
+    approved: false
+
+  - id: background
+    question: { de: Wie sieht dein Werdegang aus?, en: What is your background? }
+    variants:
+      de:
+        [
+          Werdegang,
+          Was hast du vor der DB gemacht,
+          Berufserfahrung,
+          Wie lange arbeitest du schon im Design,
+          Studium,
+          Scholz und Volkmer,
+        ]
+      en:
+        [
+          Career,
+          What did you do before DB,
+          Work experience,
+          How long have you worked in design,
+          Studies,
+          Scholz and Volkmer,
+        ]
+    answer:
+      de: Ich habe MultiMediaArt an der FH Salzburg studiert und danach zwölf Jahre bei Scholz & Volkmer gearbeitet, zuletzt als Senior Art Director und Design Lead für Kunden wie STIHL, ALDI SÜD und Riese & Müller. Seit 2022 bin ich Design Lead Design System bei der Deutschen Bahn.
+      en: I studied MultiMediaArt at FH Salzburg and then worked at Scholz & Volkmer for twelve years, most recently as Senior Art Director and Design Lead for clients such as STIHL, ALDI SÜD and Riese & Müller. Since 2022 I have been Design Lead Design System at Deutsche Bahn.
+    links:
+      - { label: { de: Frühere Projekte, en: Earlier work }, target: 'home#earlier' }
+      - { label: { de: Zum Lebenslauf, en: Go to the CV }, target: cv }
+    followUps: [focus, cv]
+    approved: false
+
+  - id: cv
+    question: { de: Lebenslauf als PDF, en: CV as PDF }
+    variants:
+      de: [Lebenslauf, CV, Kann ich deinen Lebenslauf herunterladen, Resume]
+      en: [CV, Resume, Can I download your CV]
+    answer:
+      de: Seit 2022 bin ich Design Lead Design System bei der Deutschen Bahn, davor war ich zwölf Jahre bei Scholz & Volkmer, zuletzt als Senior Art Director und Design Lead. Das PDF folgt, bis dahin findest du alles auf der Lebenslauf-Seite.
+      en: Since 2022 I have been Design Lead Design System at Deutsche Bahn; before that I spent twelve years at Scholz & Volkmer, most recently as Senior Art Director and Design Lead. The PDF follows; until then everything is on the CV page.
+    links:
+      - { label: { de: Zum Lebenslauf, en: Go to the CV }, target: cv }
+    followUps: [background, contact]
+    approved: false
+
+  - id: contact
+    question: { de: Wie kann ich dich erreichen?, en: How can I contact you? }
+    variants:
+      de: [Kontakt, E-Mail, Wie erreiche ich dich, Kann ich dir schreiben]
+      en: [Contact, Email, How do I reach you, Can I write to you]
+    answer:
+      de: Schreib mir am besten eine E-Mail an hallo@lea-perchermeier.de, ich antworte selbst.
+      en: The best way is an email to hallo@lea-perchermeier.de; I answer myself.
+    links:
+      - { label: { de: E-Mail schreiben, en: Write an email }, target: contact }
+    followUps: [job-match, cv]
+    approved: false
+
+  - id: unknown
+    question: { de: Unbekannte Frage, en: Unknown question }
+    answer:
+      de: Diese Frage kann ich noch nicht beantworten. Wähle eine der Fragen unten oder schreib mir direkt.
+      en: I cannot answer this question yet. Pick one of the questions below or write to me directly.
+    links:
+      - { label: { de: E-Mail schreiben, en: Write an email }, target: contact }
+    followUps: [about, focus, skills]
+    approved: false

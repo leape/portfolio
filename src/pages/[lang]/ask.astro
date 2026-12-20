@@ -1,11 +1,47 @@
 ---
-import PlaceholderPage from '../../components/PlaceholderPage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LeAI from '../../components/LeAI.astro';
+import { getContent } from '../../lib/content/load';
+import { suggestionTargets } from '../../lib/links';
 import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
 import { t } from '../../i18n/ui';
 
 export const getStaticPaths = localeStaticPaths;
 
+// Target of the prompt form without JavaScript (Requirement 13.3): says honestly that
+// only the suggestions are answered so far and offers them again.
 const locale = localeFromParams(Astro.params);
+const { profile, projects } = getContent();
+const focus = projects.find((p) => p.tier === 'focus');
+if (!focus) throw new Error('No focus project');
+const targets = suggestionTargets(locale, focus.slug);
 ---
 
-<PlaceholderPage locale={locale} path="/ask/" title={t(locale, 'page.ask')} />
+<BaseLayout locale={locale} path="/ask/" title={t(locale, 'page.ask')}>
+  <section class="site-section hero" aria-labelledby="ask-title">
+    <div class="site-container">
+      <div class="hero__inner">
+        <p class="hero__eyebrow">{t(locale, 'leai.name')}</p>
+        <h1 class="hero__title hero__title--sm" id="ask-title">
+          {t(locale, 'page.ask')}
+        </h1>
+        <p>{t(locale, 'ask.intro')}</p>
+        <LeAI locale={locale} />
+      </div>
+    </div>
+  </section>
+  <section class="site-section" id="job-match" aria-labelledby="job-match-title">
+    <div class="site-container">
+      <h2 id="job-match-title">{t(locale, 'ask.jobMatch.title')}</h2>
+      <p>{t(locale, 'ask.jobMatch.text')}</p>
+      <ul class="link-list" role="list">
+        <li>
+          <a href={targets.skills}>{t(locale, 'nav.skills')}</a>
+        </li>
+        <li>
+          <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

@@ -60,6 +60,7 @@ export function readContent(root = contentDir): { bundle?: ContentBundle; issues
   const cv = readYaml(file('cv.yaml'), schema.cv, issues, root);
   const skills = readYaml(file('skills.yaml'), schema.skills, issues, root);
   const metrics = readYaml(file('metrics.yaml'), schema.metrics, issues, root);
+  const leai = readYaml(file('leai.yaml'), schema.leai, issues, root);
   const internalAssetsFile = file('internal-assets.yaml');
   const internalAssets = existsSync(internalAssetsFile)
     ? readYaml(internalAssetsFile, schema.internalAssets, issues, root)
@@ -83,10 +84,10 @@ export function readContent(root = contentDir): { bundle?: ContentBundle; issues
   }
   projects.sort((a, b) => a.order - b.order);
 
-  if (!profile || !cv || !skills || !metrics || !internalAssets || issues.length > 0) {
+  if (!profile || !cv || !skills || !metrics || !leai || !internalAssets || issues.length > 0) {
     return { issues };
   }
-  return { bundle: { profile, cv, skills, metrics, projects, internalAssets }, issues };
+  return { bundle: { profile, cv, skills, metrics, projects, internalAssets, leai }, issues };
 }
 
 /** Mode of the current build: release only for the public build (Requirement 11.4). */

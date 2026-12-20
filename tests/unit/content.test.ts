@@ -71,6 +71,19 @@ function bundle(overrides: Partial<ContentBundle> = {}): ContentBundle {
     ],
     projects: [project()],
     internalAssets: { assets: [] },
+    leai: schema.leai.parse({
+      suggestions: ['focus'],
+      answers: [
+        {
+          id: 'focus',
+          question: t('Q'),
+          answer: t('One. Two.'),
+          links: [{ label: t('L'), target: 'work:focus#decision' }],
+          approved: true,
+        },
+        { id: 'unknown', question: t('Q'), answer: t('Not yet.'), approved: true },
+      ],
+    }),
     ...overrides,
   };
 }
@@ -280,6 +293,25 @@ describe('checks', () => {
     b.projects = [project({ ...noMetric, skills: ['ai-workflows'], changes: [change] })];
     expect(errors(checkContent(b, 'draft'))).toContain(
       'Projects with AI use need a metric (Requirement 4.2)',
+    );
+  });
+
+  it('checks LeAI answers (Requirement 13)', () => {
+    const b = bundle();
+    b.leai.suggestions.push('missing');
+    b.leai.answers[0]!.answer = t('One. Two. Three. Four.');
+    b.leai.answers[0]!.links = [{ label: t('L'), target: 'work:nowhere#decision' }];
+    b.leai.answers[1]!.approved = false;
+    const messages = errors(checkContent(b, 'release'));
+    expect(messages).toContain('Unknown answer "missing"');
+    expect(messages).toContain('4 sentences in "de", at most 3 (Requirement 13.11)');
+    expect(messages).toContain('Link target "work:nowhere#decision" points to an unknown project');
+    expect(messages).toContain('Answer is not approved by Lea yet');
+
+    const noFallback = bundle();
+    noFallback.leai.answers = noFallback.leai.answers.filter((a) => a.id !== 'unknown');
+    expect(errors(checkContent(noFallback, 'draft'))).toContain(
+      'An answer "unknown" for unknown questions is required',
     );
   });
 

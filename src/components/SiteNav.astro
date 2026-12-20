@@ -43,14 +43,10 @@ const current = localizedPath(locale, path);
       </ul>
     </nav>
     <div class="site-header__tools">
-      <a
-        class="site-nav__link"
-        href={localizedPath(other, path)}
-        hreflang={other}
-        lang={other}
-        aria-label={t(locale, 'lang.switchLabel')}
-      >
+      <!-- Visible text starts the accessible name (WCAG 2.5.3 Label in Name). -->
+      <a class="site-nav__link" href={localizedPath(other, path)} hreflang={other} lang={other}>
         {other.toUpperCase()}
+        <span class="visually-hidden">, {t(locale, 'lang.switch')}</span>
       </a>
       <ThemeSwitch
         client:idle

@@ -176,11 +176,62 @@ export const cv = z.strictObject({
         title: i18n,
         organisation: z.string().min(1),
         kind: z.enum(['work', 'education', 'teaching']),
+        /** Two to three points on scope and impact, not single tasks. */
+        highlights: z.array(i18n).max(3).default([]),
+      }),
+    )
+    .min(1),
+  /** Conferences and courses, newest first. */
+  training: z
+    .array(z.strictObject({ title: z.string().min(1), organiser: z.string().min(1), date: i18n }))
+    .default([]),
+  /** Talks and community events. */
+  talks: z.array(z.strictObject({ title: i18n, event: i18n, date: i18n })).default([]),
+  languages: z.array(z.strictObject({ language: i18n, level: i18n })).default([]),
+  clients: z.array(z.string().min(1)).default([]),
+});
+export type Cv = z.infer<typeof cv>;
+
+/**
+ * Link target inside the site, resolved in src/lib/links.ts:
+ * "work:<slug>#<anchor>" (case study section), "home#<anchor>", "cv" or "contact".
+ */
+export const leaiTarget = z
+  .string()
+  .regex(
+    /^(work:[a-z0-9-]+#[a-z0-9-]+|home#[a-z0-9-]+|cv|contact)$/,
+    'Target must be "work:<slug>#<anchor>", "home#<anchor>", "cv" or "contact"',
+  );
+
+/** Prepared LeAI answers (Requirement 13, stage 1). Lea speaks in the first person. */
+export const leai = z.strictObject({
+  /** Answer ids offered as suggestions, in this order (Requirement 1.3). */
+  suggestions: z.array(id).min(1).max(4),
+  answers: z
+    .array(
+      z.strictObject({
+        id,
+        /** Suggestion label and the question shown in the chat. */
+        question: i18n,
+        /** Other ways to ask; the matcher and the test bank use them (Requirement 13.8, 13.18). */
+        variants: z
+          .strictObject({ de: z.array(z.string().min(2)), en: z.array(z.string().min(2)) })
+          .default({ de: [], en: [] }),
+        /** At most three sentences (checked in checks.ts). */
+        answer: i18n,
+        /** Up to three questions LeAI offers after this answer (Requirement 13.9). */
+        followUps: z.array(id).max(3).default([]),
+        links: z
+          .array(z.strictObject({ label: i18n, target: leaiTarget }))
+          .max(3)
+          .default([]),
+        /** Only approved answers may be published (Requirement 13.7). */
+        approved: z.boolean().default(false),
       }),
     )
     .min(1),
 });
-export type Cv = z.infer<typeof cv>;
+export type Leai = z.infer<typeof leai>;
 
 export const internalAssets = z.strictObject({
   assets: z

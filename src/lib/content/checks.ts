@@ -8,6 +8,7 @@
  */
 import {
   caseAnchors,
+  type Leai,
   type Cv,
   type InternalAssets,
   type Metric,
@@ -23,7 +24,11 @@ export type ContentBundle = {
   metrics: Metric[];
   projects: Project[];
   internalAssets: InternalAssets;
+  leai: Leai;
 };
+
+/** Answer LeAI gives to questions it does not know (Requirement 13.4). */
+export const LEAI_UNKNOWN = 'unknown';
 
 export type Mode = 'draft' | 'release';
 
@@ -229,12 +234,48 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
     }
   }
 
+  // LeAI answers: suggestions exist, a fallback exists, targets resolve, approval, length.
+  const answers = new Map(bundle.leai.answers.map((a) => [a.id, a]));
+  if (answers.size !== bundle.leai.answers.length) add('error', 'leai.yaml', 'Duplicate answer id');
+  if (!answers.has(LEAI_UNKNOWN)) {
+    add('error', 'leai.yaml', `An answer "${LEAI_UNKNOWN}" for unknown questions is required`);
+  }
+  for (const suggestion of bundle.leai.suggestions) {
+    if (!answers.has(suggestion))
+      add('error', 'leai.yaml › suggestions', `Unknown answer "${suggestion}"`);
+  }
+  for (const a of bundle.leai.answers) {
+    const where = `leai.yaml › ${a.id}`;
+    if (!a.approved) add(strict, where, 'Answer is not approved by Lea yet');
+    for (const followUp of a.followUps) {
+      if (followUp === a.id) add('error', where, 'An answer cannot follow up on itself');
+      else if (!answers.has(followUp) || followUp === LEAI_UNKNOWN) {
+        add('error', where, `Unknown follow-up "${followUp}"`);
+      }
+    }
+    for (const lang of ['de', 'en'] as const) {
+      const sentences = a.answer[lang].split(/(?<=[.!?])\s+/).filter(Boolean).length;
+      if (sentences > 3)
+        add('error', where, `${sentences} sentences in "${lang}", at most 3 (Requirement 13.11)`);
+    }
+    for (const link of a.links) {
+      if (!link.target.startsWith('work:')) continue;
+      const [slug = '', anchor = ''] = link.target.slice(5).split('#');
+      const target = projectsBySlug.get(slug);
+      if (!target) add('error', where, `Link target "${link.target}" points to an unknown project`);
+      else if (!(caseAnchors as readonly string[]).includes(anchor)) {
+        add('error', where, `Link target "${link.target}" uses an unknown anchor`);
+      }
+    }
+  }
+
   // Links, internal email addresses and placeholders anywhere in the content.
   const sources: [string, unknown][] = [
     ['profile.yaml', bundle.profile],
     ['cv.yaml', bundle.cv],
     ['skills.yaml', bundle.skills],
     ['metrics.yaml', bundle.metrics],
+    ['leai.yaml', bundle.leai],
     ...bundle.projects.map((p): [string, unknown] => [`projects/${p.slug}.yaml`, p]),
   ];
   for (const [file, value] of sources) {

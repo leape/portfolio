@@ -11,6 +11,10 @@ Sammlung von Leas Inputs für den Aufbau. Neue Inputs kommen in die passende Rub
   - die Projektauswahl
   - die Probleme, die ich gelöst habe
 - **USP:** Das Portfolio braucht einen USP, zum Beispiel einen besonderen Einstieg oder ein besonderes Detail.
+- **Stärken** (Input 20.12.2026):
+  - Struktur schaffen
+  - Ganzheitlich denken
+  - Komplexe Zusammenhänge einfach konsumierbar machen
 
 ## 2. Denken und Entscheiden
 
@@ -33,9 +37,10 @@ Sammlung von Leas Inputs für den Aufbau. Neue Inputs kommen in die passende Rub
 - eine App, die ich mit KI gebaut habe
 - die Begründung, warum ich KI einsetze
 
-## 6. Gestaltung
+## 6. Gestaltung und Interaktion
 
 - **Minimalistisch:** Die Gestaltung zeigt meine Craft.
+- **Chat im Dialog:** Ein Klick in den Chat öffnet ihn in einem Dialog mit Backdrop, dort wird er bedient. Die Vorschläge unter dem Chat starten die Chat-Interaktion und sind keine Sprungmarken.
 
 ## 7. Texte: Hero, Titel, About
 

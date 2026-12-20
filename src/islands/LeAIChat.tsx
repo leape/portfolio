@@ -1,0 +1,471 @@
+import { useEffect, useId, useMemo, useRef, useState, type SyntheticEvent } from 'react';
+import { Button } from '@leape/design-system/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@leape/design-system/ui/dialog';
+import { Icon } from '@leape/design-system/ui/icon';
+import { IconButton } from '@leape/design-system/ui/icon-button';
+import { Input } from '@leape/design-system/ui/input';
+import { ArrowUp, User, X } from '@leape/design-system/icons';
+import { useMotionLevel } from '@leape/design-system/motion';
+import {
+  match,
+  related,
+  search,
+  suggest,
+  type Lang,
+  type MatchEntry,
+  type SearchDoc,
+} from '../lib/leai/match';
+
+export type ChatAnswer = {
+  id: string;
+  question: string;
+  /** Other ways to ask, used by the matcher. */
+  variants: string[];
+  answer: string;
+  links: { label: string; href: string }[];
+  followUps: string[];
+};
+
+export type ChatSuggestion = {
+  id: string;
+  label: string;
+  /** Fallback without JavaScript (Requirement 13.5). */
+  href: string;
+};
+
+export type ChatLabels = {
+  name: string;
+  formLabel: string;
+  placeholder: string;
+  submit: string;
+  note: string;
+  suggestions: string;
+  related: string;
+  typingSuggestions: string;
+  greeting: string;
+  choices: string;
+  typing: string;
+  found: string;
+  close: string;
+  you: string;
+};
+
+type Props = {
+  lang: Lang;
+  /** Optimised URL of Lea's profile picture, shown as LeAI's avatar. */
+  avatar: string;
+  /** Target of the form without JavaScript: /[lang]/ask/. */
+  action: string;
+  labels: ChatLabels;
+  suggestions: ChatSuggestion[];
+  answers: ChatAnswer[];
+  unknown: ChatAnswer;
+  /** All site content, searched when no prepared answer fits. */
+  docs: SearchDoc[];
+};
+
+type Message =
+  | { key: number; from: 'user'; text: string }
+  | { key: number; from: 'leai'; answer: ChatAnswer; related?: string[] }
+  | { key: number; from: 'choices'; ids: string[] };
+
+/** A message before it gets its key (Omit per union member). */
+type NewMessage = Message extends infer M ? (M extends Message ? Omit<M, 'key'> : never) : never;
+
+/** Time "typing" before an answer: longer answers take a little longer. */
+function typingDelay(answer: string, level: 'full' | 'reduced' | 'off'): number {
+  if (level === 'off') return 250;
+  return Math.min(500 + answer.length * 4, 1400);
+}
+
+/**
+ * LeAI chat (Requirement 13). Server and first client render are the plain GET form with
+ * suggestion links, so the page works without JavaScript. After hydration the field is
+ * a button that opens the chat in a modal dialog (on click or key press, never on focus:
+ * WCAG 3.2.1); suggestions start the chat. In the chat LeAI matches free questions to
+ * prepared answers, suggests fitting questions while typing and after each answer, and
+ * shows a typing indicator before it answers.
+ */
+export default function LeAIChat({
+  lang,
+  avatar,
+  action,
+  labels,
+  suggestions,
+  answers,
+  unknown,
+  docs,
+}: Props) {
+  const [hydrated, setHydrated] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [typing, setTyping] = useState(false);
+  const [draft, setDraft] = useState('');
+  /** Answer ids already asked, marked when the question is sent, not when answered. */
+  const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
+  const inputRef = useRef<HTMLInputElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const pendingHref = useRef<string | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const nextKey = useRef(0);
+  const noteId = useId();
+  const level = useMotionLevel();
+
+  useEffect(() => setHydrated(true), []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // Keep the newest message or the typing indicator in view.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({
+      block: 'end',
+      behavior: level === 'full' ? 'smooth' : 'auto',
+    });
+  }, [messages, typing, level]);
+
+  const byId = useMemo(() => new Map(answers.map((a) => [a.id, a])), [answers]);
+  const entries = useMemo<MatchEntry[]>(
+    () => answers.map((a) => ({ id: a.id, phrases: [a.question, ...a.variants] })),
+    [answers],
+  );
+
+  const lastAnswer = [...messages].reverse().find((m) => m.from === 'leai');
+
+  const push = (message: NewMessage) =>
+    setMessages((current) => [...current, { ...message, key: nextKey.current++ } as Message]);
+
+  /** Shows the question, then the typing indicator, then the reply. */
+  function respond(question: string, reply: NewMessage, text: string) {
+    window.clearTimeout(timer.current);
+    push({ from: 'user', text: question });
+    setTyping(true);
+    if (reply.from === 'leai') setAsked((current) => new Set(current).add(reply.answer.id));
+    timer.current = window.setTimeout(
+      () => {
+        setTyping(false);
+        push(reply);
+      },
+      typingDelay(text, level),
+    );
+  }
+
+  function askId(id: string) {
+    const answer = byId.get(id);
+    if (answer) respond(answer.question, { from: 'leai', answer }, answer.answer);
+  }
+
+  function askFree(text: string) {
+    const result = match(text, entries, lang);
+    if (result.kind === 'answer') {
+      const answer = byId.get(result.id) ?? unknown;
+      respond(text, { from: 'leai', answer }, answer.answer);
+    } else if (result.kind === 'choices') {
+      respond(text, { from: 'choices', ids: result.ids }, labels.choices);
+    } else {
+      // Not answerable directly: offer the closest questions inside the bubble, or the
+      // general follow-ups of the fallback when nothing is close (Input Lea 20.12.2026).
+      const close = related(text, entries, lang);
+      const found = search(text, docs, lang);
+      if (found.length > 0) {
+        const answer: ChatAnswer = {
+          id: 'search',
+          question: text,
+          variants: [],
+          answer: labels.found,
+          links: found.map((d) => ({ label: d.title, href: d.href })),
+          followUps: [],
+        };
+        respond(text, { from: 'leai', answer, related: close }, answer.answer);
+        return;
+      }
+      const offer = (close.length > 0 ? close : unknown.followUps).filter((id) => byId.has(id));
+      respond(text, { from: 'leai', answer: unknown, related: offer }, unknown.answer);
+    }
+  }
+
+  function submit(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
+    event.preventDefault();
+    const text = draft.trim();
+    if (!text || typing) return;
+    askFree(text);
+    setDraft('');
+  }
+
+  /** Links in answers close the dialog first, then navigate (also for same-page anchors). */
+  function follow(href: string) {
+    if (href.startsWith('mailto:')) return false;
+    pendingHref.current = href;
+    setOpen(false);
+    return true;
+  }
+
+  const openWith = (id?: string) => {
+    // The dialog has no Radix trigger, so remember what opened it for focus return.
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (id) askId(id);
+    setOpen(true);
+  };
+
+  /** Questions offered in the chat footer: while typing, matches; else follow-ups. */
+  const typed = draft.trim().length >= 2;
+  const offered: { heading: string; ids: string[] } = typed
+    ? { heading: labels.typingSuggestions, ids: suggest(draft, entries, lang) }
+    : {
+        heading: lastAnswer ? labels.related : labels.suggestions,
+        ids: (lastAnswer && lastAnswer.from === 'leai'
+          ? lastAnswer.answer.followUps
+          : suggestions.map((s) => s.id)
+        )
+          .filter((id) => !asked.has(id) && byId.has(id))
+          .slice(0, 3),
+      };
+  // When all follow-ups were asked already, fall back to the remaining entry questions.
+  if (!typed && offered.ids.length === 0) {
+    offered.ids = suggestions
+      .map((s) => s.id)
+      .filter((id) => !asked.has(id))
+      .slice(0, 3);
+  }
+
+  // Decorative: the speaker is named for screen readers inside each message.
+  const leaiAvatar = (
+    <img className="chat__avatar" src={avatar} alt="" width={36} height={36} decoding="async" />
+  );
+
+  const chip = (id: string) => {
+    const answer = byId.get(id);
+    if (!answer) return null;
+    return (
+      <li key={id}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={typing}
+          onClick={() => {
+            setDraft('');
+            askId(id);
+            inputRef.current?.focus();
+          }}
+        >
+          {answer.question}
+        </Button>
+      </li>
+    );
+  };
+
+  return (
+    <div className="prompt">
+      {hydrated ? (
+        <button
+          type="button"
+          className="prompt__form prompt__trigger"
+          aria-haspopup="dialog"
+          aria-describedby={noteId}
+          onClick={() => openWith()}
+        >
+          <span className="prompt__placeholder">{labels.placeholder}</span>
+          <span className="prompt__send" aria-hidden="true">
+            <Icon as={ArrowUp} size="md" />
+          </span>
+        </button>
+      ) : (
+        <form className="prompt__form" action={action} method="get" aria-label={labels.formLabel}>
+          <Input
+            className="prompt__input"
+            type="text"
+            name="q"
+            autoComplete="off"
+            enterKeyHint="send"
+            placeholder={labels.placeholder}
+            aria-label={labels.formLabel}
+            aria-describedby={noteId}
+          />
+          <Button className="prompt__submit" type="submit" size="icon" aria-label={labels.submit}>
+            <Icon as={ArrowUp} size="md" />
+          </Button>
+        </form>
+      )}
+      <p className="prompt__note" id={noteId}>
+        {labels.note}
+      </p>
+      <nav aria-label={labels.suggestions}>
+        <ul className="prompt__suggestions" role="list">
+          {suggestions.map((s) => (
+            <li key={s.id}>
+              <Button asChild variant="outline" size="sm">
+                <a
+                  href={s.href}
+                  onClick={(event) => {
+                    if (!hydrated) return;
+                    event.preventDefault();
+                    openWith(s.id);
+                  }}
+                >
+                  {s.label}
+                </a>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          className="chat"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            inputRef.current?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            const href = pendingHref.current;
+            pendingHref.current = null;
+            if (href) window.location.assign(href);
+            else opener.current?.focus();
+          }}
+        >
+          <div className="chat__header">
+            <div>
+              <DialogTitle>{labels.name}</DialogTitle>
+              <DialogDescription>{labels.note}</DialogDescription>
+            </div>
+            <IconButton variant="ghost" label={labels.close} onClick={() => setOpen(false)}>
+              <Icon as={X} size="md" />
+            </IconButton>
+          </div>
+
+          <div className="chat__log" role="log" aria-live="polite" aria-label={labels.name}>
+            <ol className="chat__messages">
+              <li className="chat__row chat__row--leai">
+                {leaiAvatar}
+                <div className="chat__message chat__message--leai">
+                  <span className="visually-hidden">{labels.name}: </span>
+                  <p>{labels.greeting}</p>
+                </div>
+              </li>
+              {messages.map((message) => {
+                if (message.from === 'user') {
+                  return (
+                    <li key={message.key} className="chat__row chat__row--user">
+                      <div className="chat__message chat__message--user">
+                        <span className="visually-hidden">{labels.you}: </span>
+                        <p>{message.text}</p>
+                      </div>
+                      <span className="chat__avatar chat__avatar--user" aria-hidden="true">
+                        <Icon as={User} size="sm" />
+                      </span>
+                    </li>
+                  );
+                }
+                if (message.from === 'choices') {
+                  return (
+                    <li key={message.key} className="chat__row chat__row--leai">
+                      {leaiAvatar}
+                      <div className="chat__message chat__message--leai">
+                        <span className="visually-hidden">{labels.name}: </span>
+                        <p>{labels.choices}</p>
+                        <ul className="chat__choices" role="list">
+                          {message.ids.map((id) => chip(id))}
+                        </ul>
+                      </div>
+                    </li>
+                  );
+                }
+                return (
+                  <li key={message.key} className="chat__row chat__row--leai">
+                    {leaiAvatar}
+                    <div className="chat__message chat__message--leai">
+                      <span className="visually-hidden">{labels.name}: </span>
+                      <p>{message.answer.answer}</p>
+                      {message.related && message.related.length > 0 && (
+                        <ul className="chat__choices" role="list">
+                          {message.related.map((id) => chip(id))}
+                        </ul>
+                      )}
+                      {message.answer.links.length > 0 && (
+                        <ul className="chat__links" role="list">
+                          {message.answer.links.map((link) => (
+                            <li key={link.href}>
+                              <Button asChild variant="link" size="sm">
+                                <a
+                                  href={link.href}
+                                  onClick={(event) => {
+                                    if (follow(link.href)) event.preventDefault();
+                                  }}
+                                >
+                                  {link.label} →
+                                </a>
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {typing && (
+              <div className="chat__row chat__row--leai chat__typing">
+                {leaiAvatar}
+                <div className="chat__message chat__message--leai">
+                  <span className="visually-hidden">{labels.typing}</span>
+                  <span className="chat__dots" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                </div>
+              </div>
+            )}
+            <div ref={endRef} />
+          </div>
+
+          <div className="chat__footer">
+            {!typing && offered.ids.length > 0 && (
+              <div className="chat__offer">
+                <p className="chat__offer-title" id={`${noteId}-offer`}>
+                  {offered.heading}
+                </p>
+                <ul className="prompt__suggestions" role="list" aria-labelledby={`${noteId}-offer`}>
+                  {offered.ids.map((id) => chip(id))}
+                </ul>
+              </div>
+            )}
+            <form
+              className="prompt__form chat__form"
+              onSubmit={submit}
+              aria-label={labels.formLabel}
+            >
+              <Input
+                ref={inputRef}
+                className="prompt__input"
+                type="text"
+                autoComplete="off"
+                enterKeyHint="send"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder={labels.placeholder}
+                aria-label={labels.formLabel}
+              />
+              <Button
+                className="prompt__submit"
+                type="submit"
+                size="icon"
+                aria-label={labels.submit}
+                disabled={typing}
+              >
+                <Icon as={ArrowUp} size="md" />
+              </Button>
+            </form>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

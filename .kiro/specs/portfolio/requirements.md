@@ -65,7 +65,7 @@ Grundlagen:
 
 1. THE Site SHALL auf jeder Seite eine Standard-Navigation zu Projekten, Skills, Über mich und CV sowie Kontakt anzeigen, dazu den Sprachwechsel
 2. THE Site SHALL im ersten sichtbaren Bereich der Startseite den Prompt-Bereich anzeigen: Name, Rolle „Design Engineer · Design Systems“, eine Intro-Zeile mit Leas konkretem Nutzen (höchstens zwei Sätze), ein Eingabefeld und bis zu vier Vorschläge
-3. THE Site SHALL im Prompt-Bereich mindestens diese Vorschläge anbieten: Fokusprojekt („Zeig mir das DB UX Design System“), Skills („Was kannst du?“), Stellenabgleich („Passt du zu unserer Stelle?“) und Lebenslauf als PDF
+3. THE Site SHALL im Prompt-Bereich mindestens diese Vorschläge anbieten, die eine Chat-Interaktion mit LeAI starten (Requirement 13): Fokusprojekt („Zeig mir das DB UX Design System“), Skills („Was kannst du?“), Stellenabgleich („Passt du zu unserer Stelle?“) und Lebenslauf als PDF
 4. THE Site SHALL unter dem Prompt-Bereich ohne weitere Interaktion in dieser Reihenfolge anzeigen: Fokusprojekt mit der größten Fläche, weitere Hauptprojekte, Kurzfassung des Skill-Profils, About, Frühere Projekte, Kontakt
 5. THE Site SHALL jedes Projekt in der Übersicht mit einem nutzenorientierten Titel, einem Einzeiler und höchstens einer Kennzahl anzeigen
 6. THE Site SHALL das About in drei bis vier Sätzen nach dem Muster aus `docs/leitlinien-portfolio.md` aufbauen: was Lea für wen tut, Belege mit Zahlen, für welche Rolle sie offen ist
@@ -224,26 +224,34 @@ Sie heißt LeAI. Ihr Visual steht noch aus.
 #### Acceptance Criteria – Stufe 1 (Kern-Site)
 
 1. THE Site SHALL den Prompt-Bereich aus Requirement 1 mit Eingabefeld und Vorschlägen bereitstellen
-2. WHEN ein Vorschlag gewählt wird, THE Site SHALL zum zugehörigen Beleg führen (Fokusprojekt, Skill-Profil, Stellenabgleich-Hinweis, PDF-Download); ohne JavaScript SHALL jeder Vorschlag als normaler Link funktionieren
-3. WHILE Stufe 2 nicht umgesetzt ist, THE Site SHALL bei freier Eingabe ehrlich sagen, dass bisher nur die Vorschläge beantwortet werden, und die Vorschläge sowie die Navigation anbieten
-4. THE Site SHALL den Prompt-Bereich kenntlich als Leas digitale Persona ausweisen, deren Antworten Lea vorbereitet hat
+2. WHEN Besucher*innen in den Prompt-Bereich klicken oder ihn per Tastatur auslösen, THE Site SHALL den Chat in einem modalen Dialog mit Backdrop öffnen und dort bedienbar machen; der Dialog SHALL sich nicht schon beim Fokussieren öffnen (WCAG 3.2.1)
+3. WHEN ein Vorschlag gewählt wird, THE Site SHALL den Dialog öffnen, den Vorschlag als Frage senden und die vorbereitete Antwort mit Link zum Beleg zeigen; Vorschläge SHALL keine Sprungmarken sein
+4. WHEN eine freie Frage gesendet wird, THE Site SHALL sie über Fragetext und Varianten der Wissensbasis erkennen (Groß- und Kleinschreibung, Umlaute, Satzzeichen, ein Tippfehler in längeren Wörtern), bei zwei gleich guten Treffern mit „Meinst du …?“ zurückfragen und eine unbekannte Frage ehrlich als unbekannt beantworten, ohne zu raten
+4a. WHILE Besucher*innen tippen, THE Site SHALL bis zu drei passende Fragen vorschlagen; nach jeder Antwort SHALL sie bis zu drei passende Folgefragen anbieten, die noch nicht gestellt wurden
+4b. WHEN eine Antwort vorbereitet wird, THE Site SHALL im Chat drei Punkte als Schreib-Hinweis zeigen, abhängig von der Motion-Stufe (pulsierend, ruhig blinkend oder statisch)
+4c. THE Dialog SHALL auf dem Smartphone fast den ganzen Bildschirm und auf dem Desktop eine große Fläche einnehmen
+4e. IF keine vorbereitete Antwort passt, THEN THE Site SHALL alle Inhalte der Site (Projekte, Skills, Tools, Lebenslauf, Über mich) durchsuchen und bis zu drei passende Stellen als Links anbieten, eine pro Quelle; Platzhalter wie `[TODO]` SHALL dabei nicht erscheinen
+4d. THE Build SHALL jede Frage und jede Variante der Wissensbasis in beiden Sprachen als Test ausführen und fehlschlagen, wenn sie nicht zur eigenen Antwort führt
+5. WHERE JavaScript nicht verfügbar ist, THE Site SHALL das Formular an `/[lang]/ask/` senden und jeden Vorschlag als normalen Link zum Beleg anbieten
+6. THE Site SHALL den Prompt-Bereich und den Dialog kenntlich als Leas digitale Persona ausweisen, deren Antworten Lea vorbereitet hat
+7. THE Site SHALL die Antworten aus der Wissensbasis (`src/content/leai.yaml`) nehmen; nur von Lea freigegebene Antworten SHALL veröffentlicht werden
 
 #### Acceptance Criteria – Stufe 2
 
-5. THE Persona SHALL in der ersten Person als Leas digitale Persona antworten und dauerhaft kenntlich machen, dass sie nicht Lea selbst ist
-6. THE Persona SHALL regelbasiert im Browser arbeiten, ohne Sprachmodell, ohne Server und ohne Drittanbieter, und die CSP aus Requirement 10 einhalten
-7. THE Persona SHALL Antworten nur aus der Wissensbasis erzeugen und Fragen über Varianten, Synonyme und Tippfehler-Toleranz erkennen, auf Deutsch und Englisch
-8. WHEN eine Frage erkannt wird, THE Persona SHALL eine Antwortkarte direkt unter dem Eingabefeld zeigen: höchstens drei Sätze, ein Link zum Beleg und bis zu drei Folgefragen als Vorschläge
-9. WHEN Besucher*innen „Zeig es mir“ wählen, THE Persona SHALL zum Beleg scrollen und ihn hervorheben; bei `prefers-reduced-motion` SHALL sie ohne Animation springen
-10. THE Persona SHALL an jeder Antwortkarte „Woher weiß ich das?“ anbieten und dann den Wissenseintrag mit Quelle zeigen
-11. IF eine Frage nicht erkannt wird, THEN THE Persona SHALL das offen sagen, passende Themen und den Kontakt anbieten und SHALL nicht raten
-12. THE Persona SHALL ermöglichen, Antwortkarten in eine Mappe zu legen und die Mappe als PDF herunterzuladen, erzeugt im Browser oder aus vorab gebauten Teilen
-13. WHEN eine Stellenanzeige eingefügt wird, THE Persona SHALL sie lokal mit dem Skill-Profil abgleichen, passende Skills mit Belegen und nicht abgedeckte Anforderungen offen anzeigen und das Ergebnis in die Mappe übernehmen lassen
-14. THE Site SHALL eine Agenten-Fassung bereitstellen (`llms.txt` und eine Markdown- oder JSON-Fassung des Profils), erzeugt aus der Wissensbasis, dazu einen Prompt zum Kopieren für eigene KI-Assistenten
-15. THE Build SHALL alle Beispielfragen und Varianten der Wissensbasis als Tests ausführen und fehlschlagen, wenn eine Frage nicht zur erwarteten Antwort führt
-16. THE Persona SHALL keine Eingaben speichern oder übertragen; eingefügte Stellenanzeigen SHALL das Gerät nicht verlassen
-17. THE Persona SHALL ein eigenes Visual haben, ohne Tastatur- und Screenreader-Bedienung oder `prefers-reduced-motion` zu beeinträchtigen
-18. THE PDF-Fassung aus Requirement 8 SHALL die Persona nicht enthalten
+8. THE Persona SHALL in der ersten Person als Leas digitale Persona antworten und dauerhaft kenntlich machen, dass sie nicht Lea selbst ist
+9. THE Persona SHALL regelbasiert im Browser arbeiten, ohne Sprachmodell, ohne Server und ohne Drittanbieter, und die CSP aus Requirement 10 einhalten
+10. THE Persona SHALL Antworten nur aus der Wissensbasis erzeugen und Fragen über Varianten, Synonyme und Tippfehler-Toleranz erkennen, auf Deutsch und Englisch
+11. WHEN eine Frage erkannt wird, THE Persona SHALL im Dialog eine Antwortkarte zeigen: höchstens drei Sätze, ein Link zum Beleg und bis zu drei Folgefragen als Vorschläge
+12. WHEN Besucher*innen „Zeig es mir“ wählen, THE Persona SHALL den Dialog schließen, zum Beleg scrollen und ihn hervorheben; bei `prefers-reduced-motion` SHALL sie ohne Animation springen
+13. THE Persona SHALL an jeder Antwortkarte „Woher weiß ich das?“ anbieten und dann den Wissenseintrag mit Quelle zeigen
+14. IF eine Frage nicht erkannt wird, THEN THE Persona SHALL das offen sagen, passende Themen und den Kontakt anbieten und SHALL nicht raten
+15. THE Persona SHALL ermöglichen, Antwortkarten in eine Mappe zu legen und die Mappe als PDF herunterzuladen, erzeugt im Browser oder aus vorab gebauten Teilen
+16. WHEN eine Stellenanzeige eingefügt wird, THE Persona SHALL sie lokal mit dem Skill-Profil abgleichen, passende Skills mit Belegen und nicht abgedeckte Anforderungen offen anzeigen und das Ergebnis in die Mappe übernehmen lassen
+17. THE Site SHALL eine Agenten-Fassung bereitstellen (`llms.txt` und eine Markdown- oder JSON-Fassung des Profils), erzeugt aus der Wissensbasis, dazu einen Prompt zum Kopieren für eigene KI-Assistenten
+18. THE Build SHALL alle Beispielfragen und Varianten der Wissensbasis als Tests ausführen und fehlschlagen, wenn eine Frage nicht zur erwarteten Antwort führt
+19. THE Persona SHALL keine Eingaben speichern oder übertragen; eingefügte Stellenanzeigen SHALL das Gerät nicht verlassen
+20. THE Persona SHALL ein eigenes Visual haben, ohne Tastatur- und Screenreader-Bedienung oder `prefers-reduced-motion` zu beeinträchtigen
+21. THE PDF-Fassung aus Requirement 8 SHALL die Persona nicht enthalten
 
 ## Offene Punkte
 

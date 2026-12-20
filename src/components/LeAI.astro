@@ -1,0 +1,83 @@
+---
+import { getImage } from 'astro:assets';
+import avatarSource from '../assets/leai/lea-avatar.jpg';
+import LeAIChat, { type ChatAnswer } from '../islands/LeAIChat';
+import { LEAI_UNKNOWN } from '../lib/content/checks';
+import { getContent } from '../lib/content/load';
+import { buildSearchIndex } from '../lib/leai/index';
+import { leaiHref, suggestionTargets } from '../lib/links';
+import { localizedPath, t, type Locale } from '../i18n/ui';
+
+/**
+ * LeAI prompt with chat dialog (Requirement 13, stage 1). Builds the island props from
+ * src/content/leai.yaml so the answers live in the content, not in code.
+ */
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+// 72 px covers the 36 px avatar on 2x screens.
+const avatar = await getImage({ src: avatarSource, width: 72, height: 72, format: 'webp' });
+const content = getContent();
+const { leai, profile, projects } = content;
+const focus = projects.find((p) => p.tier === 'focus');
+if (!focus) throw new Error('No focus project');
+
+const toAnswer = (a: (typeof leai.answers)[number]): ChatAnswer => ({
+  id: a.id,
+  question: a.question[locale],
+  variants: a.variants[locale],
+  answer: a.answer[locale],
+  followUps: a.followUps,
+  links: a.links.map((l) => ({
+    label: l.label[locale],
+    href: leaiHref(locale, l.target, profile.contact.email),
+  })),
+});
+const answers = leai.answers.filter((a) => a.id !== LEAI_UNKNOWN).map(toAnswer);
+const unknownEntry = leai.answers.find((a) => a.id === LEAI_UNKNOWN);
+if (!unknownEntry) throw new Error('LeAI needs an "unknown" answer');
+
+// Without JavaScript each suggestion is a plain link to its evidence (Requirement 13.5).
+const fallback = suggestionTargets(locale, focus.slug);
+const fallbackHref: Record<string, string> = {
+  focus: fallback.focus,
+  skills: fallback.skills,
+  'job-match': fallback.jobMatch,
+  cv: fallback.cv,
+};
+const suggestions = leai.suggestions.map((id) => {
+  const answer = leai.answers.find((a) => a.id === id);
+  if (!answer) throw new Error(`Unknown LeAI suggestion "${id}"`);
+  return {
+    id,
+    label: answer.question[locale],
+    href: fallbackHref[id] ?? localizedPath(locale, '/ask/'),
+  };
+});
+---
+
+<LeAIChat
+  client:load
+  lang={locale}
+  avatar={avatar.src}
+  action={localizedPath(locale, '/ask/')}
+  labels={{
+    name: t(locale, 'leai.name'),
+    formLabel: t(locale, 'leai.formLabel'),
+    placeholder: t(locale, 'leai.placeholder'),
+    submit: t(locale, 'leai.submit'),
+    note: t(locale, 'leai.note'),
+    suggestions: t(locale, 'leai.suggestionsLabel'),
+    related: t(locale, 'leai.related'),
+    typingSuggestions: t(locale, 'leai.typingSuggestions'),
+    choices: t(locale, 'leai.choices'),
+    typing: t(locale, 'leai.typing'),
+    found: t(locale, 'leai.found'),
+    greeting: t(locale, 'leai.greeting'),
+    close: t(locale, 'leai.close'),
+    you: t(locale, 'leai.you'),
+  }}
+  suggestions={suggestions}
+  answers={answers}
+  unknown={toAnswer(unknownEntry)}
+  docs={buildSearchIndex(content, locale)}
+/>

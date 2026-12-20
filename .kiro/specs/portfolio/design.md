@@ -255,6 +255,9 @@ Ablauf bei Änderungen am Design System: Die Änderung entsteht im Repo `design-
 
 ### Matcher
 
+Umgesetzt in `src/lib/leai/match.ts` und bereits in Stufe 1 aktiv (Input Lea 20.12.2026). Eine exakte Übereinstimmung mit Frage oder Variante schlägt jede Token-Überlappung. Vertauschte Nachbarbuchstaben zählen als ein Tippfehler. Während der Eingabe darf das letzte Wort ein Präfix sein.
+
+
 1. **Normalisieren:** Kleinschreibung, Umlaute vereinheitlichen (ä→ae), Satzzeichen entfernen, Stoppwörter pro Sprache entfernen.
 2. **Kandidaten bewerten:** Für jeden Eintrag wird der Token-Überlapp mit `question` und `variants` berechnet. Skill-Synonyme werden aufgelöst. Ein Token gilt als Treffer, wenn der Levenshtein-Abstand höchstens 1 beträgt, bei Tokens ab 5 Zeichen.
 3. **Entscheiden:**

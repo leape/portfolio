@@ -1,0 +1,49 @@
+---
+import MetricValue from './MetricValue.astro';
+import { getContent } from '../lib/content/load';
+import type { Project } from '../lib/content/schema';
+import { projectHref } from '../lib/links';
+import { t, type Locale } from '../i18n/ui';
+
+/**
+ * Project in the home overview: benefit title, one line, at most one metric
+ * (Requirement 1.5). The title is the link; the whole card is clickable through it.
+ */
+type Props = {
+  project: Project;
+  locale: Locale;
+  variant?: 'focus' | 'main' | 'earlier';
+  headingLevel?: 'h3' | 'h4';
+};
+
+const { project, locale, variant = 'main', headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const metricId = project.decision.metric ?? project.impact.metric;
+const metric = metricId ? getContent().metrics.find((m) => m.id === metricId) : undefined;
+const href = projectHref(locale, project.slug);
+---
+
+<article class:list={['ds-card', 'project-card', `project-card--${variant}`]}>
+  <div class="project-card__body">
+    {variant === 'focus' && <p class="project-card__eyebrow">{t(locale, 'home.focus')}</p>}
+    <p class="project-card__project">{project.facts.project[locale]}</p>
+    <Heading class="project-card__title">
+      <a class="project-card__link" href={href}>
+        {project.title[locale]}
+      </a>
+    </Heading>
+    <p class="project-card__line">{project.oneLiner[locale]}</p>
+    {variant === 'focus' && (
+      <p class="project-card__decision">
+        {project.decision.chose[locale]} {project.decision.because[locale]}{' '}
+        {project.decision.result[locale]}
+      </p>
+    )}
+  </div>
+  {metric && (
+    <MetricValue metric={metric} locale={locale} size={variant === 'focus' ? 'lg' : 'md'} />
+  )}
+  <p class="project-card__more" aria-hidden="true">
+    {t(locale, 'project.open')} →
+  </p>
+</article>

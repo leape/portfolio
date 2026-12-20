@@ -1,36 +1,88 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import SkillSummary from '../../components/SkillSummary.astro';
+import LeAI from '../../components/LeAI.astro';
+import { getContent } from '../../lib/content/load';
 import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
-import { t } from '../../i18n/ui';
+import { localizedPath, t } from '../../i18n/ui';
 
 export const getStaticPaths = localeStaticPaths;
 
 const locale = localeFromParams(Astro.params);
-
-// Placeholder sections with the anchors used by the navigation (Requirement 1.4).
-// Task 4 builds the prompt area and the real sections.
-const sections = [
-  { id: 'work', title: t(locale, 'nav.work') },
-  { id: 'skills', title: t(locale, 'nav.skills') },
-  { id: 'about', title: t(locale, 'nav.about') },
-  { id: 'contact', title: t(locale, 'nav.contact') },
-];
+const { profile, projects, skills } = getContent();
+const focus = projects.find((p) => p.tier === 'focus');
+if (!focus) throw new Error('No focus project');
+const main = projects.filter((p) => p.tier === 'main');
+const earlier = projects.filter((p) => p.tier === 'earlier');
 ---
 
 <BaseLayout locale={locale} path="/">
-  <section class="site-section">
+  <section class="site-section hero" aria-labelledby="hero-title">
     <div class="site-container">
-      <h1>{t(locale, 'site.name')}</h1>
-      <p class="site-muted">{t(locale, 'site.role')}</p>
-      <p class="site-muted">{t(locale, 'placeholder.note')}</p>
+      <div class="hero__inner">
+        <p class="hero__eyebrow">
+          {profile.name} · {profile.role[locale]}
+        </p>
+        <h1 class="hero__title" id="hero-title">
+          {profile.hero[locale]}
+        </h1>
+        <LeAI locale={locale} />
+      </div>
     </div>
   </section>
-  {sections.map((section) => (
-    <section class="site-section" id={section.id} aria-labelledby={`${section.id}-title`}>
-      <div class="site-container">
-        <h2 id={`${section.id}-title`}>{section.title}</h2>
-        <p class="site-muted">{t(locale, 'placeholder.note')}</p>
+
+  <section class="site-section" id="work" aria-labelledby="work-title">
+    <div class="site-container">
+      <h2 id="work-title">{t(locale, 'home.work')}</h2>
+      <div class="project-grid">
+        <ProjectCard project={focus} locale={locale} variant="focus" />
+        {main.map((project) => (
+          <ProjectCard project={project} locale={locale} variant="main" />
+        ))}
       </div>
-    </section>
-  ))}
+    </div>
+  </section>
+
+  <section class="site-section" id="skills" aria-labelledby="skills-title">
+    <div class="site-container">
+      <h2 id="skills-title">{t(locale, 'nav.skills')}</h2>
+      <SkillSummary skills={skills} locale={locale} />
+      <p>
+        <a href={`${localizedPath(locale, '/cv/')}#skills`}>{t(locale, 'home.skillsMore')}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="site-section" id="about" aria-labelledby="about-title">
+    <div class="site-container">
+      <h2 id="about-title">{t(locale, 'nav.about')}</h2>
+      <p class="about__text">{profile.about[locale]}</p>
+      <p>
+        <a href={localizedPath(locale, '/cv/')}>{t(locale, 'page.cv')}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="site-section" id="earlier" aria-labelledby="earlier-title">
+    <div class="site-container">
+      <h2 id="earlier-title">{t(locale, 'home.earlier')}</h2>
+      <p class="site-muted">{t(locale, 'home.earlierIntro')}</p>
+      <div class="project-grid project-grid--compact">
+        {earlier.map((project) => (
+          <ProjectCard project={project} locale={locale} variant="earlier" />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="site-section" id="contact" aria-labelledby="contact-title">
+    <div class="site-container">
+      <h2 id="contact-title">{t(locale, 'nav.contact')}</h2>
+      <p>{t(locale, 'home.contactText')}</p>
+      <p class="contact__email">
+        <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+      </p>
+    </div>
+  </section>
 </BaseLayout>

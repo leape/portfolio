@@ -42,9 +42,9 @@ for (const locale of locales) {
 
 test('language switch leads to the same route in the other language', async ({ page }) => {
   await page.goto('/de/cv/');
-  await page.getByRole('link', { name: 'Switch to English' }).click();
+  await page.getByRole('link', { name: /^EN\s*, English$/ }).click();
   await expect(page).toHaveURL(/\/en\/cv\/$/);
-  await page.getByRole('link', { name: 'Auf Deutsch wechseln' }).click();
+  await page.getByRole('link', { name: /^DE\s*, Deutsch$/ }).click();
   await expect(page).toHaveURL(/\/de\/cv\/$/);
 });
 

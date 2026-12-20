@@ -46,17 +46,29 @@ Jeder Schritt endet in lauffähigem Code. Unteraufgaben mit `*` sind optionale T
   - [ ]* 3.4 Tests für die Inhaltsprüfungen mit gültigen und ungültigen Beispieldaten, je Prüfung mindestens ein Fehlerfall
     - _Requirements: 4.4, 6.3, 7.5, 11.1_
 
-- [ ] 4. Startseite und Prompt-Bereich (LeAI Stufe 1)
-  - [ ] 4.1 `PromptArea`: Name, Rolle, Intro-Zeile, Formular `GET /[lang]/ask/` mit `Input` und vier Vorschlägen als Links (`Button asChild`), dauerhafter Hinweis zu LeAI, Slot für das Visual
+- [x] 4. Startseite und Prompt-Bereich (LeAI Stufe 1)
+  - [x] 4.1 `PromptArea`: Name, Rolle, Intro-Zeile, Formular `GET /[lang]/ask/` mit `Input` und vier Vorschlägen als Links (`Button asChild`), dauerhafter Hinweis zu LeAI, Slot für das Visual
     - _Requirements: 1.2, 1.3, 13.1, 13.2, 13.4_
-  - [ ] 4.2 Seite `/[lang]/ask/`: ehrlicher Hinweis, dass bisher nur die Vorschläge beantwortet werden, dazu die Vorschläge, die Navigation und der Anker `#job-match` mit Hinweis auf Stufe 2
+  - [x] 4.2 Seite `/[lang]/ask/`: ehrlicher Hinweis, dass bisher nur die Vorschläge beantwortet werden, dazu die Vorschläge, die Navigation und der Anker `#job-match` mit Hinweis auf Stufe 2
     - _Requirements: 13.3_
-  - [ ] 4.3 Abschnitte der Startseite in der festgelegten Reihenfolge mit Ankern
+  - [x] 4.3 Abschnitte der Startseite in der festgelegten Reihenfolge mit Ankern
     - `ProjectCard` mit Titel, Einzeiler und höchstens einer Kennzahl
     - Das Fokusprojekt erhält die größte Fläche
     - _Requirements: 1.4, 1.5, 1.6, 1.7_
   - [ ]* 4.4 E2E-Tests: Vorschläge funktionieren ohne JavaScript, das Formular führt zu `/ask/`, die Reihenfolge der Abschnitte stimmt
     - _Requirements: 1.4, 1.7, 13.2, 13.3_
+
+  - [x] 4.5 Chat im Dialog (Input Lea 20.12.2026): Ein Klick oder Enter auf den Prompt öffnet den Chat in einem modalen Dialog (DS `Dialog`), nicht schon beim Fokussieren. Vorschläge starten den Chat und sind ohne JavaScript Links. Antworten kommen aus `src/content/leai.yaml` mit Freigabe-Flag, und Links in Antworten schließen den Dialog und navigieren. Tests in `tests/e2e/leai.spec.ts`, inklusive axe bei offenem Dialog
+    - _Requirements: 1.3, 13.1–13.7_
+
+  - [x] 4.6 Interaktiver Chat (Input Lea 20.12.2026): größerer Dialog, drei Punkte als Schreib-Hinweis, Matcher für freie Fragen (`src/lib/leai/match.ts`: Normalisierung, Stoppwörter, ein Tippfehler, Rückfrage bei Mehrdeutigkeit), Vorschläge beim Tippen und Folgefragen nach jeder Antwort. Dazu Fragenkatalog mit 18 Antworten in `leai.yaml` (Entwürfe, `approved: false`) und Testbank über alle Fragen und Varianten (`tests/unit/leai.test.ts`)
+    - _Requirements: 13.4, 13.4a–13.4d_
+
+  - [x] 4.7 Avatare und Rückfragen (Input Lea 20.12.2026): Leas Profilbild als Avatar von LeAI (Ausschnitt aus dem alten Portfolio, `src/assets/leai/lea-avatar.jpg`, als WebP ausgeliefert), Lucide-Icon `User` für Besucher*innen, dunklerer Backdrop. Kann LeAI eine Frage nicht direkt beantworten, stehen passende Fragen direkt in der Sprechblase. Ein einzelnes gemeinsames Wort reicht nicht mehr für einen Treffer
+    - _Requirements: 13.4, 13.6_
+
+  - [x] 4.8 Chat reagiert auf alle Inhalte (Input Lea 20.12.2026): Wörter werden nach Seltenheit gewichtet (IDF), damit Vorschläge besser zur Frage passen. Passt keine vorbereitete Antwort, durchsucht LeAI den Suchindex aus Projekten, Skills, Tools, CV und Über mich (`src/lib/leai/index.ts`) und verlinkt bis zu drei Stellen
+    - _Requirements: 13.4e_
 
 - [ ] 5. Case-Study-Template und Fokusprojekt
   - [ ] 5.1 Komponenten `CaseTitle`, `FactSheet`, `ProblemBlock`, `ChangeList` (Badge „vollständig eigene Arbeit“, Absatz zum KI-Einsatz), `ImpactBlock`, `Contribution`, `SkillChips`, `Media`

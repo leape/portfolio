@@ -1,0 +1,29 @@
+---
+import type { Skills } from '../lib/content/schema';
+import { evidenceHref } from '../lib/links';
+import type { Locale } from '../i18n/ui';
+
+/**
+ * Short skill profile on the home page (Requirement 1.4). Each skill links to its
+ * first evidence (Requirement 5.5); the full profile with tools is on /cv/.
+ */
+type Props = { skills: Skills; locale: Locale };
+const { skills, locale } = Astro.props;
+---
+
+<ul class="skill-summary" role="list">
+  {skills.fields.map((field) => (
+    <li class="skill-summary__field">
+      <h3 class="skill-summary__title">{field.label[locale]}</h3>
+      <ul class="skill-summary__skills" role="list">
+        {field.skills.map((skill) => (
+          <li>
+            <a class="skill-chip" href={evidenceHref(locale, skill.evidence[0] ?? '')}>
+              {skill.label[locale]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </li>
+  ))}
+</ul>
