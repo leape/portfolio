@@ -103,7 +103,7 @@ export function buildSearchIndex(content: ContentBundle, locale: Locale): Search
     docs.push({
       id: `talk:${index}`,
       title: l(talk.title),
-      text: `${l(talk.event)} ${l(talk.date)}`,
+      text: `${l(talk.event)} ${l(talk.date)} ${talk.with ?? ''}`,
       href: localizedPath(locale, '/cv/'),
     });
   }

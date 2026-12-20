@@ -1,11 +1,160 @@
 ---
-import PlaceholderPage from '../../components/PlaceholderPage.astro';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import portrait from '../../assets/leai/lea-avatar.jpg';
+import { getContent } from '../../lib/content/load';
+import { evidenceHref } from '../../lib/links';
 import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
-import { t } from '../../i18n/ui';
+import { t, type UiKey } from '../../i18n/ui';
 
 export const getStaticPaths = localeStaticPaths;
 
+// CV (Requirement 1.3): content from src/content/cv.yaml, skills from skills.yaml.
 const locale = localeFromParams(Astro.params);
+const { cv, profile, skills } = getContent();
+const work = cv.entries.filter((e) => e.kind === 'work' || e.kind === 'freelance');
+const teaching = cv.entries.filter((e) => e.kind === 'teaching');
+const education = cv.entries.filter((e) => e.kind === 'education');
+const sections = [
+  { id: 'experience', title: t(locale, 'cv.experience'), entries: work },
+  { id: 'teaching', title: t(locale, 'cv.teaching'), entries: teaching },
+  { id: 'education', title: t(locale, 'cv.education'), entries: education },
+].filter((s) => s.entries.length > 0);
 ---
 
-<PlaceholderPage locale={locale} path="/cv/" title={t(locale, 'page.cv')} />
+<BaseLayout locale={locale} path="/cv/" title={t(locale, 'page.cv')}>
+  <div class="site-container cv">
+    <header class="site-section cv__header">
+      <Picture
+        class="cv__photo"
+        src={portrait}
+        widths={[160, 320]}
+        sizes="160px"
+        formats={['avif', 'webp']}
+        alt={t(locale, 'cv.photoAlt')}
+        loading="eager"
+      />
+      <div>
+        <p class="hero__eyebrow">{t(locale, 'page.cv')}</p>
+        <h1>{profile.name}</h1>
+        <p class="cv__role">{profile.role[locale]}</p>
+        <p>
+          <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+        </p>
+      </div>
+    </header>
+
+    {sections.map((section) => (
+      <section class="cv__section" id={section.id} aria-labelledby={`${section.id}-title`}>
+        <h2 id={`${section.id}-title`}>{section.title}</h2>
+        <ol class="cv__list" role="list">
+          {section.entries.map((entry) => (
+            <li class="cv__entry">
+              <p class="cv__period">{entry.period[locale]}</p>
+              <div>
+                <h3 class="cv__title">{entry.title[locale]}</h3>
+                <p class="cv__org">{entry.organisation}</p>
+                {entry.highlights.length > 0 && (
+                  <ul class="cv__highlights">
+                    {entry.highlights.map((h) => (
+                      <li>{h[locale]}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    {(cv.training.length > 0 || cv.talks.length > 0) && (
+      <section class="cv__section" id="talks" aria-labelledby="talks-title">
+        <h2 id="talks-title">{t(locale, 'cv.talks')}</h2>
+        <ol class="cv__list" role="list">
+          {cv.talks.map((talk) => (
+            <li class="cv__entry">
+              <p class="cv__period">{talk.date[locale]}</p>
+              <div>
+                <h3 class="cv__title">
+                  {talk.href ? <a href={talk.href}>{talk.title[locale]}</a> : talk.title[locale]}
+                </h3>
+                <p class="cv__org">
+                  {t(locale, talk.kind === 'talk' ? 'cv.talk' : 'cv.event')}
+                  {talk.internal && ` (${t(locale, 'cv.internal')})`} · {talk.event[locale]}
+                  {talk.with && ` · ${t(locale, 'cv.with')} ${talk.with}`}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {cv.training.length > 0 && (
+          <>
+            <h3 class="cv__subtitle">{t(locale, 'cv.training')}</h3>
+            <ol class="cv__list" role="list">
+              {cv.training.map((item) => (
+                <li class="cv__entry">
+                  <p class="cv__period">{item.date[locale]}</p>
+                  <div>
+                    <p class="cv__title">{item.title}</p>
+                    <p class="cv__org">{item.organiser}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
+    )}
+
+    <section class="cv__section" id="skills" aria-labelledby="cv-skills-title">
+      <h2 id="cv-skills-title">{t(locale, 'cv.skills')}</h2>
+      <div class="cv__skills">
+        {skills.fields.map((field) => (
+          <div>
+            <h3 class="cv__subtitle">{field.label[locale]}</h3>
+            <ul class="skill-summary__skills" role="list">
+              {field.skills.map((skill) => (
+                <li>
+                  <a class="skill-chip" href={evidenceHref(locale, skill.evidence[0] ?? '')}>
+                    {skill.label[locale]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <h3 class="cv__subtitle">{t(locale, 'cv.tools')}</h3>
+      <dl class="cv__tools">
+        {skills.tools.map((group) => (
+          <div>
+            <dt>{t(locale, `cv.toolCategory.${group.category}` as UiKey)}</dt>
+            <dd>{group.items.map((item) => item.label).join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    {cv.languages.length > 0 && (
+      <section class="cv__section" id="languages" aria-labelledby="languages-title">
+        <h2 id="languages-title">{t(locale, 'cv.languages')}</h2>
+        <dl class="cv__tools">
+          {cv.languages.map((l) => (
+            <div>
+              <dt>{l.language[locale]}</dt>
+              <dd>{l.level[locale]}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
+
+    {cv.clients.length > 0 && (
+      <section class="cv__section" id="clients" aria-labelledby="clients-title">
+        <h2 id="clients-title">{t(locale, 'cv.clients')}</h2>
+        <p class="cv__clients">{cv.clients.join(' · ')}</p>
+      </section>
+    )}
+  </div>
+</BaseLayout>

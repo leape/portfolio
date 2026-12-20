@@ -67,9 +67,9 @@ export function forbiddenUrlReason(raw: string): string | undefined {
     [/(^|\.)(intranet|confluence|jira|wiki)\./.test(host), 'internal tool'],
     [host === 'db.de' || host.endsWith('.db.de'), 'internal DB domain'],
     [
-      (host === 'figma.com' || host.endsWith('.figma.com')) &&
-        !url.pathname.startsWith('/community/'),
-      'private Figma file (only Figma Community links are allowed)',
+      (host === 'figma.com' || host === 'www.figma.com') &&
+        /^\/(design|file|proto|board|slides|make|deck)\//.test(url.pathname),
+      'private Figma file (only public Figma pages such as Community are allowed)',
     ],
   ];
   return rules.find(([hit]) => hit)?.[1];

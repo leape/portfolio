@@ -18,11 +18,7 @@ facts:
   kind: { de: 'Berufliches Projekt, Deutsche Bahn', en: 'Professional project, Deutsche Bahn' }
   role: { de: Design Lead Design System, en: Design Lead Design System }
   period: { de: '2022–heute', en: '2022–present' }
-  team:
-    {
-      de: 'ca. 6 Personen in Design und Entwicklung',
-      en: 'about 6 people in design and development',
-    }
+  team: { de: 'Team aus Design und Entwicklung', en: 'Team of design and development' }
   links:
     - label: { de: Doku-Plattform, en: Documentation platform }
       href: https://design-system.deutschebahn.com/
@@ -58,8 +54,8 @@ impact:
   metric: ds-products
 contribution:
   - {
-      de: 'Design Lead Design System seit 2022, in einem Team von etwa 6 Personen',
-      en: 'Design Lead Design System since 2022, in a team of about 6 people',
+      de: 'Design Lead Design System seit 2022, im Team mit Design und Entwicklung',
+      en: 'Design Lead Design System since 2022, in a team with design and development',
     }
   - {
       de: 'Beteiligt an den Grundentscheidungen: Adaptive-Konzept, Token-Struktur, Aufbau der Design Library, Komponenten, Design Review, Doku-Plattform',

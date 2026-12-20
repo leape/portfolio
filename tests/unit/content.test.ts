@@ -251,6 +251,12 @@ describe('checks', () => {
     expect(forbiddenUrlReason('https://teams.microsoft.com/l/x')).toBe('Microsoft Teams');
     expect(forbiddenUrlReason('https://www.figma.com/design/abc/File')).toMatch(/Figma/);
     expect(forbiddenUrlReason('https://www.figma.com/community/plugin/123')).toBeUndefined();
+    expect(forbiddenUrlReason('https://www.figma.com/proto/abc/Flow')).toMatch(/Figma/);
+    expect(
+      forbiddenUrlReason(
+        'https://friends.figma.com/events/details/figma-frankfurt-presents-special-event-into-design-systems/',
+      ),
+    ).toBeUndefined();
     expect(forbiddenUrlReason('https://github.com/db-ux-design-system/core-web')).toBeUndefined();
     expect(forbiddenUrlReason('https://design-system.deutschebahn.com/')).toBeUndefined();
   });

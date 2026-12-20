@@ -40,8 +40,8 @@ answers:
           What is your role at DB,
         ]
     answer:
-      de: Seit 2022 bin ich Design Lead Design System beim DB UX Design System, in einem Team von etwa sechs Personen aus Design und Entwicklung. 2024 habe ich die Figma-Library so aufgebaut, dass Design und Code gleich funktionieren. Außerdem war ich an den Grundentscheidungen beteiligt, vom Adaptive-Konzept über die Token-Struktur bis zur Doku-Plattform.
-      en: Since 2022 I have been Design Lead Design System at the DB UX Design System, in a team of about six people from design and development. In 2024 I built the Figma library so that design and code work the same way. I was also part of the core decisions, from the adaptive concept and the token structure to the documentation platform.
+      de: Seit 2022 bin ich Design Lead Design System beim DB UX Design System, im Team mit Design und Entwicklung. 2024 habe ich die Figma-Library so aufgebaut, dass Design und Code gleich funktionieren. Außerdem war ich an den Grundentscheidungen beteiligt, vom Adaptive-Konzept über die Token-Struktur bis zur Doku-Plattform.
+      en: Since 2022 I have been Design Lead Design System at the DB UX Design System, in a team with design and development. In 2024 I built the Figma library so that design and code work the same way. I was also part of the core decisions, from the adaptive concept and the token structure to the documentation platform.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },

@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} colour scheme`, () => {
     test.use({ colorScheme: scheme });
-    for (const path of ['/de/', '/en/', '/de/ask/', '/en/ask/']) {
+    for (const path of ['/de/', '/en/', '/de/ask/', '/en/ask/', '/de/cv/', '/en/cv/']) {
       test(`${path} has no axe violations`, async ({ page }) => {
         await page.goto(path);
         const results = await new AxeBuilder({ page })

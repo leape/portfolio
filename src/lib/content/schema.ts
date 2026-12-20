@@ -175,7 +175,7 @@ export const cv = z.strictObject({
         period: i18n,
         title: i18n,
         organisation: z.string().min(1),
-        kind: z.enum(['work', 'education', 'teaching']),
+        kind: z.enum(['work', 'freelance', 'education', 'teaching']),
         /** Two to three points on scope and impact, not single tasks. */
         highlights: z.array(i18n).max(3).default([]),
       }),
@@ -185,8 +185,23 @@ export const cv = z.strictObject({
   training: z
     .array(z.strictObject({ title: z.string().min(1), organiser: z.string().min(1), date: i18n }))
     .default([]),
-  /** Talks and community events. */
-  talks: z.array(z.strictObject({ title: i18n, event: i18n, date: i18n })).default([]),
+  /** Talks and community events, newest first. */
+  talks: z
+    .array(
+      z.strictObject({
+        kind: z.enum(['talk', 'event']),
+        title: i18n,
+        event: i18n,
+        date: i18n,
+        /** Co-speakers, if any. */
+        with: z.string().min(1).optional(),
+        /** Talk at a Deutsche Bahn internal event (e.g. DB TechCon). */
+        internal: z.boolean().default(false),
+        /** Public page of the event, if any (https). */
+        href: z.url({ protocol: /^https$/ }).optional(),
+      }),
+    )
+    .default([]),
   languages: z.array(z.strictObject({ language: i18n, level: i18n })).default([]),
   clients: z.array(z.string().min(1)).default([]),
 });
