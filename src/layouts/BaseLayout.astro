@@ -1,0 +1,72 @@
+---
+import '@leape/design-system/styles/components.css';
+import '../styles/site.css';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { themeInitScript } from '../scripts/inline';
+import { defaultLocale, locales, localizedPath, t, type Locale } from '../i18n/ui';
+
+type Props = {
+  locale: Locale;
+  /** Route without language prefix, e.g. "/" or "/cv/". Same in both languages. */
+  path: string;
+  title?: string;
+  description?: string;
+  /** Force noindex regardless of PUBLIC_INDEXING, e.g. for print routes. */
+  noindex?: boolean;
+  /** Hide navigation and footer (print routes). */
+  bare?: boolean;
+};
+
+const { locale, path, title, description, noindex = false, bare = false } = Astro.props;
+const siteName = t(locale, 'site.name');
+const pageTitle = title ? `${title} · ${siteName}` : `${siteName} · ${t(locale, 'site.role')}`;
+const pageDescription = description ?? t(locale, 'site.description');
+const indexing = import.meta.env.PUBLIC_INDEXING === 'true' && !noindex;
+const site = Astro.site ?? new URL('https://lea-perchermeier.de');
+const canonical = new URL(localizedPath(locale, path), site).href;
+const alternates = locales.map((l) => ({
+  locale: l,
+  href: new URL(localizedPath(l, path), site).href,
+}));
+const xDefault = new URL(localizedPath(defaultLocale, path), site).href;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="author" content={siteName} />
+    <meta name="robots" content={indexing ? 'index, follow' : 'noindex, nofollow'} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => (
+      <link rel="alternate" hreflang={a.locale} href={a.href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={xDefault} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'de' ? 'de_DE' : 'en_GB'} />
+    <!-- Apply a stored colour scheme before first paint (ThemeSwitch stores it). -->
+    <script is:inline set:html={themeInitScript} />
+  </head>
+  <body>
+    {!bare && (
+      <a class="skip-link" href="#main">
+        {t(locale, 'skip.toContent')}
+      </a>
+    )}
+    {!bare && <SiteNav locale={locale} path={path} />}
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {!bare && <SiteFooter locale={locale} />}
+  </body>
+</html>

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
+import { t } from '../../i18n/ui';
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = localeFromParams(Astro.params);
+
+// Placeholder sections with the anchors used by the navigation (Requirement 1.4).
+// Task 4 builds the prompt area and the real sections.
+const sections = [
+  { id: 'work', title: t(locale, 'nav.work') },
+  { id: 'skills', title: t(locale, 'nav.skills') },
+  { id: 'about', title: t(locale, 'nav.about') },
+  { id: 'contact', title: t(locale, 'nav.contact') },
+];
+---
+
+<BaseLayout locale={locale} path="/">
+  <section class="site-section">
+    <div class="site-container">
+      <h1>{t(locale, 'site.name')}</h1>
+      <p class="site-muted">{t(locale, 'site.role')}</p>
+      <p class="site-muted">{t(locale, 'placeholder.note')}</p>
+    </div>
+  </section>
+  {sections.map((section) => (
+    <section class="site-section" id={section.id} aria-labelledby={`${section.id}-title`}>
+      <div class="site-container">
+        <h2 id={`${section.id}-title`}>{section.title}</h2>
+        <p class="site-muted">{t(locale, 'placeholder.note')}</p>
+      </div>
+    </section>
+  ))}
+</BaseLayout>

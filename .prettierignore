@@ -1,0 +1,9 @@
+dist/
+.astro/
+node_modules/
+export-portfolio-alt/
+test-results/
+playwright-report/
+package-lock.json
+.kiro/
+docs/

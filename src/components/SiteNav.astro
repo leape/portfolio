@@ -1,0 +1,66 @@
+---
+import { localizedPath, otherLocale, t, type Locale } from '../i18n/ui';
+import ThemeSwitch from '../islands/ThemeSwitch';
+
+type Props = {
+  locale: Locale;
+  /** Current route without language prefix, used for the language switch. */
+  path: string;
+};
+
+const { locale, path } = Astro.props;
+const home = localizedPath(locale, '/');
+const other = otherLocale(locale);
+
+const links = [
+  { href: `${home}#work`, label: t(locale, 'nav.work') },
+  { href: `${home}#skills`, label: t(locale, 'nav.skills') },
+  { href: `${home}#about`, label: t(locale, 'nav.about') },
+  { href: localizedPath(locale, '/cv/'), label: t(locale, 'nav.cv') },
+  { href: `${home}#contact`, label: t(locale, 'nav.contact') },
+];
+const current = localizedPath(locale, path);
+---
+
+<header class="site-header">
+  <div class="site-container site-header__inner">
+    <a class="site-header__name" href={home}>
+      {t(locale, 'site.name')}
+    </a>
+    <nav class="site-nav" aria-label={t(locale, 'nav.label')}>
+      <ul class="site-nav__list" role="list">
+        {links.map((link) => (
+          <li>
+            <a
+              class="site-nav__link"
+              href={link.href}
+              aria-current={link.href === current ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="site-header__tools">
+      <a
+        class="site-nav__link"
+        href={localizedPath(other, path)}
+        hreflang={other}
+        lang={other}
+        aria-label={t(locale, 'lang.switchLabel')}
+      >
+        {other.toUpperCase()}
+      </a>
+      <ThemeSwitch
+        client:idle
+        label={t(locale, 'theme.label')}
+        labels={{
+          system: t(locale, 'theme.system'),
+          light: t(locale, 'theme.light'),
+          dark: t(locale, 'theme.dark'),
+        }}
+      />
+    </div>
+  </div>
+</header>

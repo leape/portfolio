@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { t, type Locale } from '../i18n/ui';
+
+type Props = {
+  locale: Locale;
+  path: string;
+  title: string;
+  noindex?: boolean;
+  bare?: boolean;
+};
+
+const { locale, path, title, noindex = false, bare = false } = Astro.props;
+---
+
+<BaseLayout locale={locale} path={path} title={title} noindex={noindex} bare={bare}>
+  <section class="site-section">
+    <div class="site-container">
+      <h1>{title}</h1>
+      <p class="site-muted">{t(locale, 'placeholder.note')}</p>
+      <slot />
+    </div>
+  </section>
+</BaseLayout>

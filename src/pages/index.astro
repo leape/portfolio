@@ -1,0 +1,43 @@
+---
+import '@leape/design-system/styles/components.css';
+import '../styles/site.css';
+import { languageRedirectScript } from '../scripts/inline';
+
+// Root page (Requirement 7.4): picks /de/ or /en/ from the browser's preferred
+// languages without cookies. Without JavaScript it stays a plain language choice.
+const indexing = import.meta.env.PUBLIC_INDEXING === 'true';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lea Perchermeier · Design Engineer · Design Systems</title>
+    <meta name="robots" content={indexing ? 'index, follow' : 'noindex, nofollow'} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="alternate" hreflang="de" href="https://lea-perchermeier.de/de/" />
+    <link rel="alternate" hreflang="en" href="https://lea-perchermeier.de/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://lea-perchermeier.de/en/" />
+    <script is:inline set:html={languageRedirectScript} />
+  </head>
+  <body>
+    <main id="main" class="site-section">
+      <div class="site-container">
+        <h1>Lea Perchermeier</h1>
+        <ul class="lang-picker" role="list">
+          <li>
+            <a href="/de/" hreflang="de" lang="de">
+              Deutsch
+            </a>
+          </li>
+          <li>
+            <a href="/en/" hreflang="en" lang="en">
+              English
+            </a>
+          </li>
+        </ul>
+      </div>
+    </main>
+  </body>
+</html>

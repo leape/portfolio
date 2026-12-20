@@ -1,0 +1,23 @@
+---
+import { localizedPath, t, type Locale } from '../i18n/ui';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-container site-footer__inner">
+    <p>
+      © {year} {t(locale, 'site.name')}
+    </p>
+    <ul class="site-footer__links" role="list">
+      <li>
+        <a href={localizedPath(locale, '/imprint/')}>{t(locale, 'footer.imprint')}</a>
+      </li>
+      <li>
+        <a href={localizedPath(locale, '/privacy/')}>{t(locale, 'footer.privacy')}</a>
+      </li>
+    </ul>
+  </div>
+</footer>
