@@ -256,6 +256,33 @@ describe('checks', () => {
     expect(checkContent(b, 'release')).toEqual([]);
   });
 
+  it('requires metrics only for projects with AI use (Requirement 4.2)', () => {
+    const noMetric = {
+      decision: { chose: t('We chose X'), because: t('because Y'), result: t('Result Z') },
+      impact: { text: t('I') },
+    };
+    expect(checkContent(bundle({ projects: [project(noMetric)] }), 'release')).toEqual([]);
+
+    const b = bundle();
+    b.skills.fields[0]!.skills.push({
+      id: 'ai-workflows',
+      label: t('AI'),
+      synonyms: { de: [], en: [] },
+      evidence: ['focus#changes'],
+    });
+    const change = {
+      what: t('W'),
+      decision: t('D'),
+      constraint: t('C'),
+      aiUse: t('AI'),
+      ownWork: false,
+    };
+    b.projects = [project({ ...noMetric, skills: ['ai-workflows'], changes: [change] })];
+    expect(errors(checkContent(b, 'draft'))).toContain(
+      'Projects with AI use need a metric (Requirement 4.2)',
+    );
+  });
+
   it('treats [TODO] as a warning in draft and an error in release', () => {
     const b = bundle({ projects: [project({ oneLiner: t('[TODO] later') })] });
     expect(warnings(checkContent(b, 'draft')).join()).toMatch(/TODO/);

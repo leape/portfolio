@@ -105,7 +105,7 @@ decision:                               # Req 4.2: genau eine
   chose: { de, en }
   because: { de, en }
   result: { de, en }
-  metric: <metric-id>
+  metric: <metric-id>                   # Pflicht bei KI-Einsatz, sonst optional
 facts:                                  # Steckbrief
   project: { de, en }
   kind: { de, en }
@@ -307,7 +307,7 @@ Umgesetzt ist `style-src 'self' <hashes>` zusammen mit `style-src-attr 'unsafe-i
 | Prüfung | Requirement |
 |---|---|
 | Beide Sprachen in jedem `I18n`-Feld | 7.5 |
-| Genau 1 Leitentscheidung, 1–3 Änderungen, 1 Impact mit Kennzahl je Case Study | 4.2, 4.3 |
+| Genau 1 Leitentscheidung, 1–3 Änderungen, 1 Impact je Case Study; Kennzahl Pflicht bei Projekten mit KI-Einsatz (Skill `ai-workflows`) | 4.2, 4.3 |
 | Höchstens etwa 300 Wörter Fließtext je Case Study und Sprache (Warnung ab 280, Fehler ab 330) | 4.4 |
 | `supports` gesetzt bei `tier: main` | 2.2 |
 | `aiUse` gesetzt, wenn ein Projekt den Skill `ai-workflows` trägt | 2.7 |

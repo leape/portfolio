@@ -75,7 +75,8 @@ export const project = z
       chose: i18n,
       because: i18n,
       result: i18n,
-      metric: id,
+      /** Required for projects with AI use, optional otherwise (checked in checks.ts). */
+      metric: id.optional(),
     }),
     facts: z.strictObject({
       project: i18n,
@@ -92,7 +93,7 @@ export const project = z
       .array(change)
       .min(1, 'A case study needs 1 to 3 changes')
       .max(3, 'A case study needs 1 to 3 changes'),
-    impact: z.strictObject({ text: i18n, metric: id }),
+    impact: z.strictObject({ text: i18n, metric: id.optional() }),
     contribution: z.array(i18n).min(1, 'Name Lea’s role and own contribution'),
     skills: z.array(id).min(1),
     media: z.array(media).default([]),

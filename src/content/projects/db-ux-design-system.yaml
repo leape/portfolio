@@ -70,12 +70,15 @@ contribution:
       en: 'Product management: GitHub as project planning, automations with Kiro',
     }
 skills:
-  [
-    figma-libraries,
-    design-tokens,
-    component-architecture,
-    documentation,
-    design-to-code,
-    design-lead,
-    product-management,
-  ]
+  - figma-libraries
+  - design-tokens
+  - component-architecture
+  - icon-design
+  - documentation
+  - design-review
+  - accessibility
+  - design-to-code
+  - frontend
+  - design-lead
+  - product-management
+  - community

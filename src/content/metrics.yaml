@@ -35,8 +35,3 @@
   label: { de: Plattformen im neuen Corporate Design, en: platforms in the new corporate design }
   source: { de: Projektbeschreibung, en: project description }
   asOf: 2020-12
-- id: rm-metric
-  value: '[TODO]'
-  label: { de: '[TODO]', en: '[TODO]' }
-  source: { de: '[TODO]', en: '[TODO]' }
-  asOf: 2016-12

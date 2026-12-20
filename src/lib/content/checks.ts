@@ -181,8 +181,17 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
 
   for (const p of bundle.projects) {
     const file = `projects/${p.slug}.yaml`;
-    usedMetric(`${file} › decision.metric`, p.decision.metric);
-    usedMetric(`${file} › impact.metric`, p.impact.metric);
+    // Metrics are required for projects with AI use, optional otherwise (Requirement 4.2).
+    const usesAi = p.skills.includes(AI_SKILL);
+    for (const [path, metricId] of [
+      ['decision.metric', p.decision.metric],
+      ['impact.metric', p.impact.metric],
+    ] as const) {
+      if (metricId) usedMetric(`${file} › ${path}`, metricId);
+      else if (usesAi) {
+        add('error', `${file} › ${path}`, `Projects with AI use need a metric (Requirement 4.2)`);
+      }
+    }
 
     for (const skillId of p.skills) {
       if (!skillIds.has(skillId)) add('error', `${file} › skills`, `Unknown skill "${skillId}"`);

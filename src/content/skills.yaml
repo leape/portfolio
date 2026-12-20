@@ -1,99 +1,165 @@
-# Skill profile (Requirement 5). Every skill needs evidence "<project-slug>#<anchor>".
+# Skill profile (Requirement 5). Rule (Lea, 20.12.2026): only skills and tools that are
+# visible in Lea's work on the DB UX Design System or in the old portfolio. The "# Source"
+# comments name where. Every skill needs evidence "<project-slug>#<anchor>".
 # Synonyms feed the job match of LeAI stage 2 (Requirement 5.6, 13.13).
 fields:
   - id: design-systems
     label: { de: Design Systems, en: Design systems }
     skills:
+      # Source: Figma library built 2024, library conventions, slots (core, core-team)
       - id: figma-libraries
         label: { de: Figma-Libraries, en: Figma libraries }
         synonyms:
-          de: [figma, figma-bibliothek, ui-kit, komponentenbibliothek, variables, variablen]
-          en: [figma, figma library, ui kit, component library, variables]
+          de: [figma, figma-library, figma-bibliothek, komponentenbibliothek, variablen, slots]
+          en: [figma, figma library, component library, variables, slots]
         evidence: [db-ux-design-system#changes]
+      # Source: token structure, adaptive concept, Style Dictionary, Theme Builder import plugin
       - id: design-tokens
-        label: { de: Design Tokens, en: Design tokens }
+        label: { de: Design Tokens und Theming, en: Design tokens and theming }
         synonyms:
-          de: [tokens, theming, themes, style dictionary]
-          en: [tokens, theming, themes, style dictionary]
+          de: [tokens, design tokens, theming, themes, style dictionary, adaptive]
+          en: [tokens, design tokens, theming, themes, style dictionary, adaptive]
         evidence: [db-ux-design-system#changes, figma-plugins#changes]
+      # Source: concept and build of many components, properties, variants (core issues)
       - id: component-architecture
-        label: { de: Komponenten-Architektur, en: Component architecture }
+        label: { de: Komponenten-Konzept, en: Component design }
         synonyms:
-          de: [komponenten, varianten, properties, slots, atomic design]
-          en: [components, variants, properties, slots, atomic design]
+          de: [komponenten, varianten, properties, komponentenkonzept]
+          en: [components, variants, properties, component design]
         evidence: [db-ux-design-system#changes]
+      # Source: DB Theme Icons, icon libraries in Figma, Icon Studio and Icon Exporter
+      - id: icon-design
+        label: { de: Icon-Libraries, en: Icon libraries }
+        synonyms:
+          de: [icons, icon design, iconografie, svg]
+          en: [icons, icon design, iconography, svg]
+        evidence: [db-ux-design-system#changes, figma-plugins#changes]
+      # Source: documentation platform, release notes, migration guides, content style guide
       - id: documentation
         label: { de: Design-System-Doku, en: Design system documentation }
         synonyms:
-          de: [dokumentation, guidelines, richtlinien, release notes, migration guide]
-          en: [documentation, guidelines, release notes, migration guide]
+          de: [dokumentation, guidelines, richtlinien, release notes, migration guide, styleguide]
+          en: [documentation, guidelines, release notes, migration guide, style guide]
+        evidence: [db-ux-design-system#changes]
+      # Source: design review process (core-team docs)
+      - id: design-review
+        label: { de: Design Review, en: Design review }
+        synonyms:
+          de: [design review, qualitätssicherung, review-prozess]
+          en: [design review, quality assurance, review process]
+        evidence: [db-ux-design-system#changes]
+      # Source: accessibility issues in core (icons, contrast, high-contrast colours, a11y checks)
+      - id: accessibility
+        label: { de: Barrierefreiheit, en: Accessibility }
+        synonyms:
+          de: [barrierefreiheit, a11y, wcag, kontrast]
+          en: [accessibility, a11y, wcag, contrast]
         evidence: [db-ux-design-system#changes]
   - id: design-engineering
     label: { de: Design Engineering, en: Design engineering }
     skills:
+      # Source: design and code built alike with dev, Code Connect (how-to, Drawer PR)
       - id: design-to-code
         label: { de: Design und Code verbinden, en: Connecting design and code }
         synonyms:
-          de: [code connect, design to code, handoff, entwicklung, frontend]
-          en: [code connect, design to code, handoff, development, frontend]
+          de: [code connect, design to code, handoff, design-dev-zusammenarbeit]
+          en: [code connect, design to code, handoff, design-dev collaboration]
         evidence: [db-ux-design-system#changes]
+      # Source: figma-hub (Custom Color Importer, Logo Importer, Release, Icon Studio, Icon Exporter)
       - id: figma-plugins
         label: { de: Figma-Plugins, en: Figma plugins }
         synonyms:
-          de: [plugin, figma api, automatisierung]
-          en: [plugin, figma api, automation]
+          de: [figma-plugin, plugin, figma api]
+          en: [figma plugin, plugin, figma api]
         evidence: [figma-plugins#changes]
+      # Source: documentation platform (Astro, React, MDX, CSS) and plugins (TypeScript);
+      # old portfolio: "Art Direction . Development" at Scholz & Volkmer
       - id: frontend
-        label: { de: 'Frontend (TypeScript, React, CSS)', en: 'Frontend (TypeScript, React, CSS)' }
+        label:
+          {
+            de: 'Frontend (TypeScript, React, Astro, CSS)',
+            en: 'Frontend (TypeScript, React, Astro, CSS)',
+          }
         synonyms:
-          de: [typescript, javascript, react, css, html, astro]
-          en: [typescript, javascript, react, css, html, astro]
-        evidence: [figma-plugins#changes]
+          de: [typescript, javascript, react, astro, css, html, mdx, frontend]
+          en: [typescript, javascript, react, astro, css, html, mdx, frontend]
+        evidence: [db-ux-design-system#changes, figma-plugins#changes]
   - id: ai
     label: { de: KI-gestützte Workflows, en: AI-assisted workflows }
     skills:
+      # Source: Kiro power db-ux-ds-design, steering, hooks, sprint planning with Kiro
       - id: ai-workflows
         label: { de: KI-Workflows und Agenten, en: AI workflows and agents }
         synonyms:
-          de: [ki, künstliche intelligenz, agenten, llm, prompting, kiro, automatisierung]
-          en: [ai, artificial intelligence, agents, llm, prompting, kiro, automation]
+          de: [ki, künstliche intelligenz, agenten, kiro, prompting, automatisierung]
+          en: [ai, artificial intelligence, agents, kiro, prompting, automation]
         evidence: [kiro#changes]
+      # Source: KDB in @db-ux/agent-cli, MCP server page on the documentation platform
       - id: knowledge-bases
         label: { de: Wissensbasen für Agenten, en: Knowledge bases for agents }
         synonyms:
-          de: [wissensdatenbank, kdb, mcp, kontext, strukturierte daten]
-          en: [knowledge base, kdb, mcp, context, structured data]
+          de: [wissensdatenbank, kdb, mcp, strukturierte daten]
+          en: [knowledge base, kdb, mcp, structured data]
         evidence: [kiro#changes]
   - id: ux-ui
     label: { de: UX/UI-Design, en: UX/UI design }
     skills:
+      # Source: old portfolio (responsive websites, mobile design, interface design, UX, portals)
       - id: ux-ui-design
         label: { de: UX/UI-Design, en: UX/UI design }
         synonyms:
-          de: [ux, ui, interface design, interaktionsdesign, responsive, mobile]
-          en: [ux, ui, interface design, interaction design, responsive, mobile]
+          de: [ux, ui, interface design, responsive, mobile design, portale, konzeption]
+          en: [ux, ui, interface design, responsive, mobile design, portals, concept]
         evidence: [aldi-sued-digital#changes, stihl#changes, riese-mueller#changes]
+      # Source: old portfolio (art direction, corporate design, digital style guide, typography,
+      # editorial design, infographics)
       - id: brand-systems
         label: { de: Digitale Markensysteme, en: Digital brand systems }
         synonyms:
-          de: [corporate design, styleguide, art direction, brand design]
-          en: [corporate design, style guide, art direction, brand design]
+          de:
+            [
+              corporate design,
+              digital brand design,
+              styleguide,
+              art direction,
+              typografie,
+              infografik,
+            ]
+          en:
+            [
+              corporate design,
+              digital brand design,
+              style guide,
+              art direction,
+              typography,
+              infographics,
+            ]
         evidence: [aldi-sued-digital#changes, stihl#changes]
   - id: leadership
     label: { de: Leadership und Produktmanagement, en: Leadership and product management }
     skills:
+      # Source: Design Lead Design System since 2022; old portfolio: Design Lead at Scholz & Volkmer
       - id: design-lead
         label: { de: Design Lead, en: Design lead }
         synonyms:
-          de: [lead, leitung, design lead, führung, mentoring]
-          en: [lead, design lead, leadership, mentoring]
+          de: [design lead, lead, leitung]
+          en: [design lead, lead]
         evidence: [db-ux-design-system#contribution]
+      # Source: GitHub as project planning, sprint goals, releases, Kiro automations (core-team)
       - id: product-management
         label: { de: Produktmanagement, en: Product management }
         synonyms:
-          de: [roadmap, sprint, planung, backlog, scrum, agile]
-          en: [roadmap, sprint, planning, backlog, scrum, agile]
+          de: [produktmanagement, sprint, sprintplanung, backlog, roadmap, release-planung, jira]
+          en:
+            [product management, sprint, sprint planning, backlog, roadmap, release planning, jira]
         evidence: [db-ux-design-system#contribution, kiro#changes]
+      # Source: workshops, release communication, community feedback (core, core-team)
+      - id: community
+        label: { de: Community und Kommunikation, en: Community and communication }
+        synonyms:
+          de: [community, workshops, kommunikation, stakeholder]
+          en: [community, workshops, communication, stakeholders]
+        evidence: [db-ux-design-system#contribution]
 tools:
   - category: design
     items:
@@ -102,12 +168,14 @@ tools:
   - category: code
     items:
       - { id: typescript, label: TypeScript, evidence: [figma-plugins#changes] }
-      - { id: react, label: React, evidence: [] }
-      - { id: css, label: CSS, evidence: [] }
+      - { id: react, label: React, evidence: [db-ux-design-system#changes] }
+      - { id: astro, label: Astro, evidence: [db-ux-design-system#changes] }
+      - { id: css, label: CSS, evidence: [db-ux-design-system#changes] }
       - { id: git, label: Git und GitHub, evidence: [db-ux-design-system#facts] }
   - category: ai-agents
     items:
       - { id: kiro, label: Kiro, evidence: [kiro#changes] }
+      - { id: amazon-q, label: Amazon Q, evidence: [figma-plugins#changes] }
       - { id: mcp, label: MCP, evidence: [kiro#changes] }
   - category: collaboration
     items:
@@ -115,15 +183,8 @@ tools:
   - category: planning
     items:
       - { id: github-projects, label: GitHub Projects, evidence: [kiro#changes] }
-# [TODO: with Lea] Common job-ad terms Lea does not cover, so the job match names gaps honestly.
-uncovered:
-  - id: native-mobile
-    label: { de: Native App-Entwicklung, en: Native app development }
-    synonyms:
-      {
-        de: [swift, kotlin, ios-entwicklung, android-entwicklung],
-        en: [swift, kotlin, ios development, android development],
-      }
-  - id: backend
-    label: { de: Backend-Entwicklung, en: Backend development }
-    synonyms: { de: [java, spring, datenbank, sql], en: [java, spring, database, sql] }
+      # Source: Lea (20.12.2026), used for project planning
+      - { id: jira, label: Jira, evidence: [] }
+# Gaps for the job match (Requirement 13.13). Empty on purpose: only Lea decides what
+# counts as not covered.
+uncovered: []

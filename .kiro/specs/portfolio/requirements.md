@@ -106,12 +106,12 @@ Grundlagen:
 #### Acceptance Criteria
 
 1. THE Site SHALL jede Case Study mit einem nutzenorientierten Titel beginnen; die Projektbezeichnung SHALL nur im Steckbrief stehen
-2. THE Site SHALL direkt unter dem Titel die Leitentscheidung im Muster „Wir haben X gewählt, weil Y. Ergebnis: Z.“ zeigen, mit genau einer Entscheidung, einem Ergebnis und einer Kennzahl
+2. THE Site SHALL direkt unter dem Titel die Leitentscheidung im Muster „Wir haben X gewählt, weil Y. Ergebnis: Z.“ zeigen, mit genau einer Entscheidung, einem Ergebnis und einer Kennzahl; bei Projekten ohne KI-Einsatz ist die Kennzahl optional
 3. THE Site SHALL jede Case Study danach in dieser Reihenfolge aufbauen:
    1. Steckbrief: Projekt, Art, Rolle, Zeitraum, Team, Links
    2. Problem: ein Business- und ein User-Problem
    3. Änderungen: ein bis drei Änderungen, die Lea gemacht hat, jeweils mit Entscheidung und ausschlaggebendem Constraint
-   4. Key Impact: genau ein Ergebnis mit Kennzahl
+   4. Key Impact: genau ein Ergebnis, mit Kennzahl (bei Projekten ohne KI-Einsatz optional)
    5. Rolle und eigener Anteil
    6. Eingesetzte Skills und Tools
 4. THE Site SHALL je Case Study höchstens etwa 300 Wörter Fließtext pro Sprachversion verwenden, Bildunterschriften nicht mitgezählt
