@@ -1,0 +1,44 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+/**
+ * A case study image, optionally with a dark mode version (Input Lea 21.12.2026). Both are
+ * in the page; CSS shows the one that matches the colour scheme of the site, including a
+ * manual choice in the theme switch. The hidden one is not loaded (lazy, display: none).
+ */
+export type ThemedSlide = {
+  image: ImageMetadata;
+  imageDark?: ImageMetadata | undefined;
+  alt: string;
+};
+type Props = { slide: ThemedSlide };
+const { slide } = Astro.props;
+
+const common = {
+  widths: [480, 960, 1440, 1920],
+  sizes: '(min-width: 48rem) 40rem, 100vw',
+  formats: ['avif', 'webp'] as ('avif' | 'webp')[],
+  alt: slide.alt,
+  loading: 'lazy' as const,
+};
+---
+
+{slide.imageDark ? (
+  <>
+    <Picture
+      class="case__visual-image"
+      pictureAttributes={{ class: 'case__visual-picture--light' }}
+      src={slide.image}
+      {...common}
+    />
+    <Picture
+      class="case__visual-image"
+      pictureAttributes={{ class: 'case__visual-picture--dark' }}
+      src={slide.imageDark}
+      {...common}
+    />
+  </>
+) : (
+  <Picture class="case__visual-image" src={slide.image} {...common} />
+)}

@@ -49,8 +49,12 @@ const mediaSrc = z.union([z.string().min(1), i18n]);
 const media = z.strictObject({
   /** Path relative to src/assets/work/<slug>/: one file, or one per language. */
   src: mediaSrc,
+  /** Same image in dark mode, shown instead of `src` there (Input Lea 21.12.2026). */
+  srcDark: mediaSrc.optional(),
   alt: i18n,
   caption: i18n,
+  /** Public page the image shows, linked from the caption (Input Lea 20.12.2026). */
+  href: z.union([z.url(), i18n]).optional(),
   /** Non-public material (e.g. internal Figma screenshot); needs approval (Requirement 11.3). */
   internal: z.boolean().default(false),
 });
@@ -76,6 +80,18 @@ export type ChangeVisual = z.infer<typeof changeVisual>;
 /** All media items of a visual, e.g. for asset and approval checks. */
 export const visualMedia = (visual: ChangeVisual | undefined) =>
   visual?.kind === 'image' ? [visual] : visual?.kind === 'images' ? visual.images : [];
+
+/** All files of a media item: light and dark, per language, without duplicates. */
+export const mediaFiles = (m: {
+  src: string | { de: string; en: string };
+  srcDark?: string | { de: string; en: string } | undefined;
+}) => [
+  ...new Set(
+    [m.src, m.srcDark].flatMap((src) =>
+      src === undefined ? [] : typeof src === 'string' ? [src] : [src.de, src.en],
+    ),
+  ),
+];
 
 const change = z.strictObject({
   what: i18n,

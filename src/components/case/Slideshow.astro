@@ -1,6 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+import ThemedImage, { type ThemedSlide } from './ThemedImage.astro';
 import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
 import { ChevronLeft, ChevronRight } from '@leape/design-system/icons';
@@ -8,51 +7,87 @@ import { t, type Locale } from '../../i18n/ui';
 
 /**
  * Several images of a change as a slideshow (Input Lea 21.12.2026). Without JavaScript all
- * slides show one below the other. With JavaScript one slide shows at a time; the previous
- * and next buttons and the arrow keys (while a button has the focus) switch it. No
- * autoplay; the short fade is off for reduced motion.
+ * slides show one below the other. With JavaScript one slide shows at a time. Controls
+ * (Input Lea 20.12.2026): dots below the image, the current one stretched to a bar and
+ * clickable; previous/next arrows at the image edges that appear on hover or focus (not on touch
+ * screens); swiping on touch and on a touchpad; arrow keys inside the slideshow. The caption
+ * changes with the slide; the position is announced, not shown. No autoplay; the short
+ * fade is off for reduced motion.
  */
-type Slide = { image: ImageMetadata; alt: string; caption: string };
+type Slide = ThemedSlide & { caption: string; href?: string | undefined };
 type Props = { slides: Slide[]; locale: Locale; label: string };
 const { slides, locale, label } = Astro.props;
 const total = slides.length;
+/** Caption parts: "[word]" marks the page name that links to the page (Input Lea 20.12.2026). */
+const parts = (caption: string) =>
+  caption
+    .split(/(\[[^\]]+\])/)
+    .filter(Boolean)
+    .map((part) =>
+      part.startsWith('[') && part.endsWith(']')
+        ? { text: part.slice(1, -1), link: true }
+        : { text: part, link: false },
+    );
+const plainCaption = (caption: string) => caption.replace(/\[([^\]]+)\]/g, '$1');
 const position = (n: number) =>
   t(locale, 'slideshow.slide').replace('{n}', String(n)).replace('{total}', String(total));
 ---
 
 <case-slideshow class="slideshow">
   <div class="slideshow__root" role="region" aria-roledescription="carousel" aria-label={label}>
-    <div class="slideshow__controls" data-slideshow-controls hidden>
-      <IconButton variant="outline" label={t(locale, 'slideshow.previous')} data-slideshow-prev>
-        <Icon as={ChevronLeft} size="md" />
-      </IconButton>
-      <p class="slideshow__status" aria-live="polite" data-slideshow-status>
-        {position(1)}
-      </p>
-      <IconButton variant="outline" label={t(locale, 'slideshow.next')} data-slideshow-next>
-        <Icon as={ChevronRight} size="md" />
-      </IconButton>
+    <p class="visually-hidden" aria-live="polite" data-slideshow-status>
+      {position(1)}
+    </p>
+    <div class="slideshow__stage" data-slideshow-stage>
+      <div class="slideshow__arrow slideshow__arrow--prev" data-slideshow-controls hidden>
+        <IconButton variant="default" label={t(locale, 'slideshow.previous')} data-slideshow-prev>
+          <Icon as={ChevronLeft} size="md" />
+        </IconButton>
+      </div>
+      <div class="slideshow__arrow slideshow__arrow--next" data-slideshow-controls hidden>
+        <IconButton variant="default" label={t(locale, 'slideshow.next')} data-slideshow-next>
+          <Icon as={ChevronRight} size="md" />
+        </IconButton>
+      </div>
+      <div class="slideshow__viewport">
+        <div class="slideshow__slides" data-slideshow-track>
+          {slides.map((slide, index) => (
+            <figure
+              class="slideshow__slide"
+              role="group"
+              aria-roledescription="slide"
+              aria-label={position(index + 1)}
+              data-slideshow-slide
+            >
+              <ThemedImage slide={slide} />
+              <figcaption class="slideshow__caption">
+                {parts(slide.caption).map((part) =>
+                  part.link && slide.href ? (
+                    <a href={slide.href} rel="noopener">
+                      {part.text}
+                    </a>
+                  ) : (
+                    part.text
+                  ),
+                )}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
     </div>
-    <div class="slideshow__slides">
+    {/* With JavaScript one caption below the track, faded in for the current slide. */}
+    <p class="slideshow__caption slideshow__caption--current" data-slideshow-caption hidden />
+    <div class="slideshow__dots" data-slideshow-controls hidden>
       {slides.map((slide, index) => (
-        <figure
-          class="slideshow__slide"
-          role="group"
-          aria-roledescription="slide"
-          aria-label={position(index + 1)}
-          data-slideshow-slide
+        <button
+          type="button"
+          class="slideshow__dot"
+          aria-label={`${position(index + 1)}: ${plainCaption(slide.caption)}`}
+          data-slideshow-dot={index}
         >
-          <Picture
-            class="case__visual-image"
-            src={slide.image}
-            widths={[480, 960, 1440, 1920]}
-            sizes="(min-width: 48rem) 40rem, 100vw"
-            formats={['avif', 'webp']}
-            alt={slide.alt}
-            loading="lazy"
-          />
-          <figcaption class="slideshow__caption">{slide.caption}</figcaption>
-        </figure>
+          <span aria-hidden="true" />
+        </button>
       ))}
     </div>
   </div>
@@ -67,38 +102,137 @@ const position = (n: number) =>
     #index = 0;
     #slides: HTMLElement[] = [];
     #status: HTMLElement | null = null;
+    #fade: ReturnType<typeof setTimeout> | undefined;
+    /** How much of the slideshow is in view (0–1), for the arrow keys without focus. */
+    ratio = 0;
 
     connectedCallback() {
       if (this.dataset['ready']) return;
       this.#slides = [...this.querySelectorAll<HTMLElement>('[data-slideshow-slide]')];
       this.#status = this.querySelector('[data-slideshow-status]');
-      const controls = this.querySelector<HTMLElement>('[data-slideshow-controls]');
-      if (!controls || this.#slides.length < 2) return;
+      if (this.#slides.length < 2) return;
       this.dataset['ready'] = 'true';
-      controls.hidden = false;
+      for (const el of this.querySelectorAll<HTMLElement>('[data-slideshow-controls]')) {
+        el.hidden = false;
+      }
       this.querySelector('[data-slideshow-prev]')?.addEventListener('click', () =>
         this.#show(this.#index - 1),
       );
       this.querySelector('[data-slideshow-next]')?.addEventListener('click', () =>
         this.#show(this.#index + 1),
       );
-      controls.addEventListener('keydown', (event) => {
+      for (const dot of this.querySelectorAll<HTMLElement>('[data-slideshow-dot]')) {
+        dot.addEventListener('click', () => this.#show(Number(dot.dataset['slideshowDot'])));
+      }
+      this.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault();
           this.#show(this.#index + (event.key === 'ArrowLeft' ? -1 : 1));
         }
       });
+      // Swipe on touch and pen: a horizontal move of at least 40 px changes the slide.
+      const stage = this.querySelector<HTMLElement>('[data-slideshow-stage]');
+      let startX = 0;
+      let startY = 0;
+      stage?.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'mouse') return;
+        startX = event.clientX;
+        startY = event.clientY;
+      });
+      stage?.addEventListener('pointerup', (event) => {
+        if (event.pointerType === 'mouse') return;
+        const dx = event.clientX - startX;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(event.clientY - startY)) {
+          this.#show(this.#index + (dx < 0 ? 1 : -1));
+        }
+      });
+      // Arrow keys also without focus (Input Lea 20.12.2026): the slideshow that is most in view
+      // takes left/right, unless the focus is in a field, a menu or another widget.
+      new IntersectionObserver(
+        ([entry]) => {
+          this.ratio = entry?.intersectionRatio ?? 0;
+        },
+        { threshold: [0, 0.25, 0.5, 0.75, 1] },
+      ).observe(this);
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (!this.isConnected || this.ratio < 0.5 || this.contains(document.activeElement)) return;
+        const active = document.activeElement;
+        const busy =
+          'input, textarea, select, [contenteditable], [role="listbox"], [role="menu"], [role="slider"], [role="radiogroup"]';
+        if (active && active !== document.body && active.closest(busy)) return;
+        // Another dialog in front (e.g. the chat) keeps its keys; the project overlay does not.
+        const dialog = active?.closest('dialog');
+        if (dialog && !dialog.contains(this)) return;
+        const all = [...document.querySelectorAll<CaseSlideshow>('case-slideshow[data-ready]')];
+        if (all.some((other) => other !== this && other.ratio > this.ratio)) return;
+        event.preventDefault();
+        this.#show(this.#index + (event.key === 'ArrowLeft' ? -1 : 1));
+      });
+      // Arrows by hover zone (Input Lea 20.12.2026): left third shows "previous", right third
+      // "next", the middle both. Leaving the image hides them.
+      stage?.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        const box = stage.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width;
+        stage.dataset['hover'] = x < 1 / 3 ? 'prev' : x > 2 / 3 ? 'next' : 'both';
+      });
+      stage?.addEventListener('pointerleave', () => delete stage.dataset['hover']);
+      // Two-finger swipe on a touchpad (horizontal wheel): one slide per gesture.
+      let wheel = 0;
+      let locked = false;
+      stage?.addEventListener(
+        'wheel',
+        (event) => {
+          if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+          event.preventDefault();
+          if (locked) return;
+          wheel += event.deltaX;
+          if (Math.abs(wheel) < 60) return;
+          this.#show(this.#index + (wheel > 0 ? 1 : -1));
+          wheel = 0;
+          locked = true;
+          setTimeout(() => (locked = false), 500);
+        },
+        { passive: false },
+      );
       this.#show(0, false);
     }
 
     #show(index: number, announce = true) {
       const count = this.#slides.length;
       this.#index = (index + count) % count;
+      // The track slides to the current image; neighbours stay visible at the edges but are
+      // inert, so only the current slide is focusable and announced.
+      this.style.setProperty('--slide-index', String(this.#index));
       this.#slides.forEach((slide, i) => {
-        slide.hidden = i !== this.#index;
+        const current = i === this.#index;
+        slide.dataset['current'] = String(current);
+        slide.inert = !current;
+        slide.setAttribute('aria-hidden', String(!current));
       });
+      this.querySelectorAll<HTMLElement>('[data-slideshow-dot]').forEach((dot, i) => {
+        if (i === this.#index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+      this.#caption();
       const label = this.#slides[this.#index]?.getAttribute('aria-label') ?? '';
       if (this.#status && announce) this.#status.textContent = label;
+    }
+
+    /** The caption fades out, takes the text and link of the current slide, fades in. */
+    #caption() {
+      const target = this.querySelector<HTMLElement>('[data-slideshow-caption]');
+      const source = this.#slides[this.#index]?.querySelector('figcaption');
+      if (!target || !source) return;
+      target.hidden = false;
+      target.dataset['fading'] = '';
+      clearTimeout(this.#fade);
+      this.#fade = setTimeout(() => {
+        target.replaceChildren(...[...source.childNodes].map((node) => node.cloneNode(true)));
+        delete target.dataset['fading'];
+      }, 160);
     }
   }
   if (!customElements.get('case-slideshow')) customElements.define('case-slideshow', CaseSlideshow);

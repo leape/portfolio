@@ -1,5 +1,7 @@
 ---
-import { emphasis } from '../../lib/emphasis';
+import { Icon } from '@leape/design-system/ui/icon';
+import { ArrowRight } from '@leape/design-system/icons';
+import { emphasis, plain } from '../../lib/emphasis';
 import MetricValue from '../MetricValue.astro';
 import ChangeVisual from './ChangeVisual.astro';
 import { getContent } from '../../lib/content/load';
@@ -385,35 +387,56 @@ const sharedSource =
 
   <section class="case__section" id="related" aria-labelledby="related-title">
     <h2 id="related-title">{t(locale, 'case.related')}</h2>
-    <ul class="case__related" role="list">
-      {related.map((other) => (
-        <li>
-          <a class="ds-card case__related-card" href={projectHref(locale, other.slug)}>
-            <span class="project-card__project">
-              {cardLabel(other).number !== undefined && (
-                <span class="case__chapter-number project-card__chapter-number">
-                  {cardLabel(other).number}
-                </span>
-              )}
-              {cardLabel(other).text}
-            </span>
-            <span class="case__related-title">{other.title[locale]}</span>
-            <span class="project-card__line">{other.oneLiner[locale]}</span>
-          </a>
-        </li>
-      ))}
+    {/* Two kinds of teaser (Input Lea 20.12.2026): large for related topics (next chapter,
+        similar projects), small for all work, the next project and the CV. */}
+    <ul class="case__teasers" role="list">
+      {related.map((other) => {
+        const label = cardLabel(other);
+        return (
+          <li>
+            <a class="case__teaser" href={projectHref(locale, other.slug)}>
+              <span class="case__teaser-pill">
+                {label.number !== undefined && (
+                  <span class="case__chapter-number case__teaser-pill-number">{label.number}</span>
+                )}
+                {label.text}
+              </span>
+              <span class="case__teaser-title">{plain(other.title[locale])}</span>
+              <span class="case__teaser-line">{other.oneLiner[locale]}</span>
+              <span class="case__teaser-arrow" aria-hidden="true">
+                <Icon as={ArrowRight} size="md" />
+              </span>
+            </a>
+          </li>
+        );
+      })}
     </ul>
-    <ul class="link-list case__more" role="list">
+    <ul class="case__teasers case__teasers--small" role="list">
       {next && next.slug !== p.slug && !p.related.includes(next.slug) && (
         <li>
-          <a href={projectHref(locale, next.slug)}>{next.facts.project[locale]} →</a>
+          <a class="case__teaser case__teaser--small" href={projectHref(locale, next.slug)}>
+            <span class="case__teaser-title">{next.facts.project[locale]}</span>
+            <span class="case__teaser-arrow" aria-hidden="true">
+              <Icon as={ArrowRight} size="sm" />
+            </span>
+          </a>
         </li>
       )}
       <li>
-        <a href={`${localizedPath(locale, '/')}#work`}>{t(locale, 'case.allWork')}</a>
+        <a class="case__teaser case__teaser--small" href={`${localizedPath(locale, '/')}#work`}>
+          <span class="case__teaser-title">{t(locale, 'case.allWork')}</span>
+          <span class="case__teaser-arrow" aria-hidden="true">
+            <Icon as={ArrowRight} size="sm" />
+          </span>
+        </a>
       </li>
       <li>
-        <a href={localizedPath(locale, '/cv/')}>{t(locale, 'case.cv')}</a>
+        <a class="case__teaser case__teaser--small" href={localizedPath(locale, '/cv/')}>
+          <span class="case__teaser-title">{t(locale, 'case.cv')}</span>
+          <span class="case__teaser-arrow" aria-hidden="true">
+            <Icon as={ArrowRight} size="sm" />
+          </span>
+        </a>
       </li>
     </ul>
   </section>

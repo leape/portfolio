@@ -16,6 +16,7 @@ import {
   type Project,
   type Skills,
   visualMedia,
+  mediaFiles,
 } from './schema';
 
 export type ContentBundle = {
@@ -309,7 +310,7 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
     ];
     for (const { m, where } of mediaItems) {
       if (!m.internal) continue;
-      const files = typeof m.src === 'string' ? [m.src] : [...new Set([m.src.de, m.src.en])];
+      const files = mediaFiles(m);
       for (const media of files) {
         if (!approvedInternal.has(`${p.slug}/${media}`)) {
           add(

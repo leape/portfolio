@@ -90,30 +90,62 @@ changes:
     visual:
       kind: images
       images:
-        - src: { de: docs-colors-de.png, en: docs-colors-en.png }
+        - src: { de: docs-overview-de-light.png, en: docs-overview-en-light.png }
+          srcDark: { de: docs-overview-de-dark.png, en: docs-overview-en-dark.png }
           alt:
-            de: 'Seite „Farben“ der Foundation auf design-system.deutschebahn.com: Navigation der Foundation-Themen, darunter der Abschnitt „Tokens“ mit aufklappbaren Farbfamilien von Adaptive, Neutral und Brand über Informational, Warning, Successful und Critical bis zu weiteren Farben, jeweils mit Farbfeld.'
-            en: 'The foundation “Colors” page on design-system.deutschebahn.com: navigation of the foundation topics and the “Tokens” section with expandable colour families from Adaptive, Neutral and Brand through Informational, Warning, Successful and Critical to further colours, each with a swatch.'
+            de: 'Startseite der Dokumentation auf design-system.deutschebahn.com: Kopfzeile mit Navigation, links die Bereiche von Erste Schritte über Foundation, Komponenten, Patterns und Templates bis Icons, rechts der Titel „Dokumentation“, ein Einstieg „Neu im Design System?“ und der Schnellzugriff auf Foundation und Komponenten.'
+            en: 'Documentation start page on design-system.deutschebahn.com: header with navigation, on the left the sections from Getting started via Foundation, Components, Patterns and Templates to Icons, on the right the title “Documentation”, an entry point “New to the design system?” and quick access to Foundation and Components.'
           caption:
-            de: Foundation – die Farb-Tokens
-            en: Foundation – the colour tokens
-        - src: { de: docs-button-de.png, en: docs-button-en.png }
+            de: 'Die [Startseite] der Dokumentation'
+            en: 'The documentation [start page]'
+          href:
+            de: https://design-system.deutschebahn.com/de/dokumentation/
+            en: https://design-system.deutschebahn.com/documentation/
+        # Same content in both languages, so one file per mode.
+        - src: docs-sizing-light.png
+          srcDark: docs-sizing-dark.png
           alt:
-            de: 'Dokumentationsseite zum Button auf design-system.deutschebahn.com: Navigation mit den Komponenten, Titel „Button“ mit Kurzbeschreibung und Einsatzzwecken, darunter der Playground mit einem Beispiel-Button und Einstellungen für Text, Variante, Größe und Breite.'
-            en: 'Button documentation page on design-system.deutschebahn.com: navigation with the components, the title “Button” with a short description and use cases, and below it the playground with a sample button and settings for text, variant, size and width.'
+            de: 'Tabelle der Größen-Tokens von der Seite „Größen“: die Tokens von --db-sizing-3xs bis --db-sizing-md mit ihren Werten für die Dichten Functional, Regular und Expressive.'
+            en: 'Table of sizing tokens from the “Sizing” page: the tokens from --db-sizing-3xs to --db-sizing-md and their values for the densities functional, regular and expressive.'
           caption:
-            de: Komponente – der Button mit Playground
-            en: Component – the button with its playground
-        - src: { de: docs-templates-de.png, en: docs-templates-en.png }
+            de: 'Foundation – [Größen-Tokens] je Dichte'
+            en: 'Foundation – [sizing tokens] per density'
+          href:
+            de: https://design-system.deutschebahn.com/de/dokumentation/foundation/groessen/
+            en: https://design-system.deutschebahn.com/documentation/foundation/sizing/
+        - src: { de: docs-button-de-light.png, en: docs-button-en-light.png }
+          srcDark: { de: docs-button-de-dark.png, en: docs-button-en-dark.png }
           alt:
-            de: 'Übersichtsseite „Templates“ auf design-system.deutschebahn.com: Navigation mit Login, Empty State, Error State, Menus und weiteren Templates, Einleitung und unter „Alle Templates“ Vorschaukarten für Login und Empty State.'
-            en: 'The “Templates” overview page on design-system.deutschebahn.com: navigation with Login, Empty State, Error State, Menus and further templates, an introduction and, under “All templates”, preview cards for Login and Empty State.'
+            de: 'Playground der Seite „Button“ mit Überschrift: ein Beispiel-Button und Einstellungen für Text, Variante, Größe, Breite, Icons und Deaktiviert.'
+            en: 'Playground on the “Button” page with its heading: a sample button and settings for text, variant, size, width, icons and disabled.'
           caption:
-            de: Templates – fertige Screens aus Komponenten
-            en: Templates – ready-made screens built from components
-      caption:
-        de: 'Seiten der Dokumentation auf design-system.deutschebahn.com, Stand 12/2026'
-        en: 'Pages of the documentation at design-system.deutschebahn.com, as of 12/2026'
+            de: 'Komponente – der [Button] mit Playground'
+            en: 'Component – the [button] with its playground'
+          href:
+            de: https://design-system.deutschebahn.com/de/dokumentation/komponenten/button/
+            en: https://design-system.deutschebahn.com/documentation/components/button/
+        - src: { de: docs-textarea-de-light.png, en: docs-textarea-en-light.png }
+          srcDark: { de: docs-textarea-de-dark.png, en: docs-textarea-en-dark.png }
+          alt:
+            de: 'Richtlinien der Seite „Textarea“, Abschnitt „Textarea vs. Input“: kurze Regel, darunter ein Do mit einem mehrzeiligen Feedback in der Textarea und ein Don’t mit einer E-Mail-Adresse in der Textarea, jeweils mit einer Erklärung.'
+            en: 'Guidelines on the “Textarea” page, section “Textarea vs Input”: a short rule, below it a do with multi-line feedback in a textarea and a don’t with an email address in a textarea, each with an explanation.'
+          caption:
+            de: 'Richtlinie – Do und Don’t für die [Textarea]'
+            en: 'Guideline – do and don’t for the [textarea]'
+          href:
+            de: https://design-system.deutschebahn.com/de/dokumentation/komponenten/textarea/
+            en: https://design-system.deutschebahn.com/documentation/components/textarea/
+        - src: { de: docs-template-de-light.png, en: docs-template-en-light.png }
+          srcDark: { de: docs-template-de-dark.png, en: docs-template-en-dark.png }
+          alt:
+            de: 'Template „Login“ in der Variante Split: Vorschau mit einem Bild links und dem Anmeldeformular rechts, umschaltbar zwischen Desktop und Mobile, darunter der React-Code mit Auswahl von Framework und Datei, Kopieren und Herunterladen.'
+            en: 'The “Login” template in the split variant: preview with an image on the left and the login form on the right, switchable between desktop and mobile, below it the React code with a choice of framework and file, copy and download.'
+          caption:
+            de: 'Template – [Login] mit Code für React, Angular, Vue und HTML'
+            en: 'Template – [login] with code for React, Angular, Vue and HTML'
+          href:
+            de: https://design-system.deutschebahn.com/de/dokumentation/templates/login/
+            en: https://design-system.deutschebahn.com/documentation/templates/login/
 # Impact & Learnings (Input Lea 20.12.2026): meta-level thesis plus the impact that backs it.
 takeaways:
   - thesis:

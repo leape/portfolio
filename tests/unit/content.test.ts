@@ -121,7 +121,7 @@ describe('real content in src/content', () => {
     for (const p of content?.projects ?? []) {
       for (const c of p.changes) {
         for (const m of schema.visualMedia(c.visual)) {
-          const files = typeof m.src === 'string' ? [m.src] : Object.values(m.src);
+          const files = schema.mediaFiles(m);
           for (const file of files) {
             expect(existsSync(`src/assets/work/${p.slug}/${file}`), `${p.slug}/${file}`).toBe(true);
           }

@@ -1580,55 +1580,200 @@ body.has-rail {
 /* Slideshow of several images per change (Input Lea 21.12.2026). Without JavaScript all
    slides show one below the other; the controls stay hidden. */
 .slideshow {
+  /* No grey box (Input Lea 20.12.2026): the screenshot carries its own thin border. */
   display: block;
-  padding: var(--ds-space-4);
-  border-radius: var(--ds-radius-lg);
-  background: hsl(var(--muted));
+}
+
+.slideshow .case__visual-image {
+  border: var(--ds-border-width) solid hsl(var(--border));
 }
 .slideshow__slides {
   display: grid;
   gap: var(--ds-space-6);
+  /* The sliding image must not widen the page. */
+  overflow-x: clip;
 }
 .slideshow__slide {
   margin: 0;
-}
-.slideshow__slide[hidden] {
-  display: none;
 }
 .slideshow__slide picture {
   display: block;
 }
 .slideshow__caption {
+  /* The only caption of the gallery; changes with the slide. */
   margin-top: var(--ds-space-3);
   font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-medium);
-}
-.slideshow__controls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--ds-space-3);
-  margin-bottom: var(--ds-space-4);
-}
-.slideshow__controls[hidden] {
-  display: none;
-}
-.slideshow__status {
-  margin: 0;
-  min-inline-size: 4.5em;
-  font-size: var(--ds-text-sm);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
 }
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion='off'], [data-motion='reduced']) .slideshow[data-ready] .slideshow__slide {
-    animation: slideshow-fade 0.2s ease-out;
+/* Stage with arrows at the image edges: they appear on hover or focus (Input Lea 20.12.2026). */
+.slideshow__stage {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.slideshow__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 160ms ease;
+}
+
+.slideshow__arrow[hidden] {
+  display: none;
+}
+
+.slideshow__arrow--prev {
+  left: var(--ds-space-3);
+}
+
+.slideshow__arrow--next {
+  right: var(--ds-space-3);
+}
+
+.slideshow__stage[data-hover='prev'] .slideshow__arrow--prev,
+.slideshow__stage[data-hover='next'] .slideshow__arrow--next,
+.slideshow__stage[data-hover='both'] .slideshow__arrow,
+.slideshow__arrow:has(:focus-visible) {
+  /* Only while the pointer is on the image, or for keyboard focus; a mouse click leaves no
+     visible arrow behind once the pointer moves away. */
+  opacity: 1;
+}
+
+/* Touch screens: swiping and the dots (24 px targets) switch slides; arrows would cover the
+   screenshot. */
+@media (hover: none) {
+  .slideshow__arrow {
+    display: none;
   }
 }
-@keyframes slideshow-fade {
-  from {
-    opacity: 0;
+
+/* Dots: grey, the current one stretched to an accent bar; each is a 24 px target. */
+.slideshow__dots {
+  display: flex;
+  justify-content: center;
+  /* No gap: every dot has the same padding, so the visible spacing is even whether a dot is
+     a point or the stretched bar (Input Lea 20.12.2026). */
+  gap: 0;
+  margin-top: var(--ds-space-3);
+}
+
+.slideshow__dots[hidden] {
+  display: none;
+}
+
+.slideshow__dot {
+  display: grid;
+  place-items: center;
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slideshow__dot span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--ds-radius-full);
+  background: hsl(var(--muted-foreground) / 0.45);
+  transition:
+    width 260ms ease,
+    background-color 260ms ease;
+}
+
+.slideshow__dot:hover span {
+  background: hsl(var(--muted-foreground));
+}
+
+.slideshow__dot[aria-current='true'] span {
+  width: 1.75rem;
+  background: hsl(var(--site-accent));
+}
+
+.slideshow__dot:focus-visible {
+  outline: var(--ds-focus-outline);
+  outline-offset: 0;
+  border-radius: var(--ds-radius-full);
+}
+
+:root[data-motion='off'] .slideshow__dot span,
+:root[data-motion='off'] .slideshow__arrow {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .slideshow__dot span,
+  :root:not([data-motion='full']) .slideshow__arrow {
+    transition: none;
+  }
+}
+
+/* Carousel (Input Lea 20.12.2026): with JavaScript the slides sit side by side on a track
+   that glides to the current one; the neighbours peek out at the edges and fade out into
+   transparency. One caption below fades in for the current slide. */
+.slideshow[data-ready] .slideshow__viewport {
+  --slide-width: 84%;
+  --slide-gap: var(--ds-space-4);
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+.slideshow[data-ready] .slideshow__slides {
+  display: flex;
+  gap: var(--slide-gap);
+  overflow: visible;
+  transform: translateX(
+    calc(
+      (100% - var(--slide-width)) / 2 - var(--slide-index, 0) *
+        (var(--slide-width) + var(--slide-gap))
+    )
+  );
+  transition: transform 560ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.slideshow[data-ready] .slideshow__slide {
+  flex: 0 0 var(--slide-width);
+  transition: opacity 560ms ease;
+}
+
+.slideshow[data-ready] .slideshow__slide[data-current='false'] {
+  opacity: 0.45;
+}
+
+.slideshow[data-ready] .slideshow__slide .slideshow__caption {
+  display: none;
+}
+
+.slideshow__caption--current {
+  margin-inline: calc((100% - 84%) / 2);
+  transition: opacity 160ms ease;
+}
+
+.slideshow__caption--current[hidden] {
+  display: none;
+}
+
+.slideshow__caption--current[data-fading] {
+  opacity: 0;
+}
+
+.slideshow__caption a {
+  color: inherit;
+}
+
+:root[data-motion='off'] .slideshow[data-ready] .slideshow__slides,
+:root[data-motion='off'] .slideshow[data-ready] .slideshow__slide,
+:root[data-motion='off'] .slideshow__caption--current {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .slideshow[data-ready] .slideshow__slides,
+  :root:not([data-motion='full']) .slideshow[data-ready] .slideshow__slide,
+  :root:not([data-motion='full']) .slideshow__caption--current {
+    transition: none;
   }
 }
 
@@ -2460,7 +2605,8 @@ button.skill-chip[aria-pressed='true'] {
   /* Same border as the rail navigation (Input Lea 20.12.2026). */
   border: var(--ds-border-width) solid hsl(var(--border));
   border-radius: var(--ds-radius-lg);
-  box-shadow: 0 8px 24px hsl(var(--foreground) / 0.12);
+  /* Black shadow in both schemes: a light one glows in dark mode (Input Lea 20.12.2026). */
+  box-shadow: 0 8px 24px hsl(0 0% 0% / 0.12);
   border-radius: var(--ds-radius-md, var(--ds-radius-lg));
   background: hsl(var(--background));
 }
@@ -2576,7 +2722,7 @@ button.skill-chip[aria-pressed='true'] {
 .case-toc__dot {
   width: 0.5rem;
   height: 0.5rem;
-  border: 1.5px solid hsl(var(--muted-foreground) / 0.6);
+  border: 1px solid hsl(var(--muted-foreground) / 0.6);
   border-radius: var(--ds-radius-full);
   background: transparent;
   transition:
@@ -2599,7 +2745,6 @@ button.skill-chip[aria-pressed='true'] {
 .case-toc__link[aria-current='location'] .case-toc__dot {
   border-color: hsl(var(--site-accent));
   background: hsl(var(--site-accent));
-  box-shadow: 0 0 0 4px hsl(var(--site-accent) / 0.2);
   transform: scale(1.25);
 }
 
@@ -2651,7 +2796,7 @@ button.skill-chip[aria-pressed='true'] {
 }
 
 .case-toc__link--sub[aria-current='location'] .case-toc__dot {
-  box-shadow: 0 0 0 3px hsl(var(--site-accent) / 0.2);
+  box-shadow: none;
 }
 
 :root[data-motion='off'] .case-toc__sub {
@@ -2671,5 +2816,232 @@ button.skill-chip[aria-pressed='true'] {
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .case-toc__dot {
     transition: none;
+  }
+}
+
+/* Case header rhythm (Input Lea 20.12.2026): project name and chapters belong together, then
+   clear steps to the title and from the title to the content. Same on the page and in the
+   overlay. */
+.case-page {
+  padding-block: var(--ds-space-16, 4rem) var(--ds-space-10);
+}
+
+.case-overlay__body {
+  padding-top: var(--ds-space-12);
+}
+
+.case__eyebrow {
+  margin-bottom: var(--ds-space-3);
+}
+
+.case__chapters {
+  margin: 0 0 var(--ds-space-8);
+}
+
+.case__title {
+  margin-bottom: var(--ds-space-12);
+}
+
+/* Overview: more room between description and fact sheet, with a thin vertical rule. */
+@media (min-width: 48rem) {
+  .case__intro {
+    /* The fact sheet is at least as wide as its longest entry (e.g. the domain link). */
+    grid-template-columns: minmax(0, 2fr) minmax(max-content, 1fr);
+    gap: var(--ds-space-10);
+  }
+
+  .case__fact-sheet {
+    padding-left: var(--ds-space-10);
+    border-left: var(--ds-border-width) solid hsl(var(--border));
+  }
+}
+
+/* Domain links in the fact sheet stay on one line. */
+.case__facts .link-list a {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  white-space: nowrap;
+}
+
+/* "Weiter mit" teasers (Input Lea 20.12.2026). Interactive, so outlined; on hover the border
+   turns accent and the arrow moves a little to the right. */
+.case__teasers {
+  display: grid;
+  gap: var(--ds-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case__teasers--small {
+  margin-top: var(--ds-space-4);
+}
+
+@media (min-width: 48rem) {
+  .case__teasers--small {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+
+.case__teaser {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-8) var(--ds-space-16, 4rem) var(--ds-space-8) var(--ds-space-8);
+  border: var(--ds-border-width) solid hsl(var(--border));
+  border-radius: var(--ds-radius-lg);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 200ms ease;
+}
+
+.case__teaser:hover {
+  border-color: hsl(var(--site-accent));
+}
+
+.case__teaser:focus-visible {
+  outline: var(--ds-focus-outline);
+  outline-offset: var(--ds-focus-ring-offset);
+}
+
+/* Small grey badge, the size of the chapter links at the top (Input Lea 21.12.2026). Filled,
+   because it is static; the whole teaser is the link. */
+.case__teaser-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding: 0 var(--ds-space-3) 0 0;
+  border-radius: var(--ds-radius-full);
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  font-size: var(--ds-text-sm);
+  min-height: 1.75rem;
+}
+
+/* A pill without a number keeps the same padding on both sides. */
+.case__teaser-pill:not(:has(.case__teaser-pill-number)) {
+  padding-left: var(--ds-space-3);
+}
+
+.case__teaser-pill-number {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.case__teaser-title {
+  font-family: var(--site-font-display, inherit);
+  font-size: clamp(var(--ds-text-xl), 1rem + 1.2vw, var(--ds-text-3xl));
+  font-weight: var(--ds-weight-heading);
+  letter-spacing: var(--ds-tracking-tight);
+  line-height: var(--ds-leading-tight);
+  text-wrap: balance;
+}
+
+.case__teaser-line {
+  max-width: 48ch;
+  color: hsl(var(--muted-foreground));
+}
+
+.case__teaser-arrow {
+  position: absolute;
+  top: 50%;
+  right: var(--ds-space-8);
+  display: grid;
+  /* Foreground, not accent (Input Lea 21.12.2026): the border shows the hover. */
+  color: hsl(var(--foreground));
+  transform: translateY(-50%);
+  transition: transform 200ms ease;
+}
+
+.case__teaser:hover .case__teaser-arrow {
+  transform: translate(0.25rem, -50%);
+}
+
+.case__teaser--small {
+  padding: var(--ds-space-4) var(--ds-space-12) var(--ds-space-4) var(--ds-space-5, 1.25rem);
+}
+
+.case__teaser--small .case__teaser-title {
+  font-family: inherit;
+  font-size: var(--ds-text-base);
+  font-weight: var(--ds-weight-semibold);
+  letter-spacing: normal;
+}
+
+.case__teaser--small .case__teaser-arrow {
+  right: var(--ds-space-5, 1.25rem);
+  color: hsl(var(--foreground));
+}
+
+:root[data-motion='off'] .case__teaser-arrow {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .case__teaser-arrow {
+    transition: none;
+  }
+}
+
+/* Smaller screens: less padding in the large teaser, the arrow sits at the bottom right. */
+@media (max-width: 47.99rem) {
+  .case__teaser:not(.case__teaser--small) {
+    padding: var(--ds-space-6) var(--ds-space-6) var(--ds-space-12);
+  }
+
+  .case__teaser:not(.case__teaser--small) .case__teaser-arrow {
+    top: auto;
+    right: var(--ds-space-6);
+    bottom: var(--ds-space-5, 1.25rem);
+    transform: none;
+  }
+
+  .case__teaser:not(.case__teaser--small):hover .case__teaser-arrow {
+    transform: translateX(0.25rem);
+  }
+}
+
+/* Same frame for every slide, so the caption and dots stay in place. The screenshots already
+   share one canvas (scripts/capture-docs-screenshots.mjs); contain never crops. */
+.slideshow[data-ready] .slideshow__slide .case__visual-image {
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  background: #fff;
+}
+
+/* Light and dark version of an image (ThemedImage.astro): the one of the site's colour
+   scheme shows, following the theme switch (Input Lea 21.12.2026). The element selector
+   outweighs `.case__visual--image picture`. */
+picture.case__visual-picture--light {
+  display: block;
+}
+
+picture.case__visual-picture--dark {
+  display: none;
+}
+
+.slideshow[data-ready] picture.case__visual-picture--dark .case__visual-image {
+  background: transparent;
+}
+
+:root[data-theme='dark'] picture.case__visual-picture--light {
+  display: none;
+}
+
+:root[data-theme='dark'] picture.case__visual-picture--dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) picture.case__visual-picture--light {
+    display: none;
+  }
+
+  :root:not([data-theme='light']) picture.case__visual-picture--dark {
+    display: block;
   }
 }
