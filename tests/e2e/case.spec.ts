@@ -129,6 +129,12 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`case page and open overlay have no axe violations (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/en/work/db-design-system/');
+    // Same as for the overlay below: wait for transitions, half-faded text fails contrast.
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+    );
     expect((await axe(page)).violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 
     await page.goto('/en/');
