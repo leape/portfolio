@@ -14,19 +14,19 @@ answers:
       de: [Wer bist du, Stell dich vor, Wer ist Lea, Was machst du, Erzähl von dir]
       en: [Who are you, Introduce yourself, Who is Lea, What do you do]
     answer:
-      de: Ich bin Lea, Design Engineer mit Fokus auf Design Systems. Seit 2022 bin ich Design Lead Design System beim DB UX Design System, davor war ich zwölf Jahre in der Art Direction bei Scholz & Volkmer. Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar.
-      en: I am Lea, a Design Engineer focused on design systems. Since 2022 I have been Design Lead Design System at the DB UX Design System; before that I spent twelve years in art direction at Scholz & Volkmer. I create structure, think holistically and make complex relationships easy to take in.
+      de: Ich bin Lea, Design Engineer mit Fokus auf Design Systems. Seit 2022 bin ich Design Lead Design System beim DB Design System, davor war ich zwölf Jahre in der Art Direction bei Scholz & Volkmer. Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar.
+      en: I am Lea, a Design Engineer focused on design systems. Since 2022 I have been Design Lead Design System at the DB Design System; before that I spent twelve years in art direction at Scholz & Volkmer. I create structure, think holistically and make complex relationships easy to take in.
     links:
       - { label: { de: Über mich, en: About me }, target: 'home#about' }
     followUps: [focus, skills, ai]
     approved: false
 
   - id: focus
-    question: { de: Zeig mir das DB UX Design System, en: Show me the DB UX Design System }
+    question: { de: Zeig mir das DB Design System, en: Show me the DB Design System }
     variants:
       de:
         [
-          Was ist das DB UX Design System,
+          Was ist das DB Design System,
           Erzähl vom Design System,
           Was machst du bei der Bahn,
           Was ist deine Rolle bei der DB,
@@ -34,18 +34,18 @@ answers:
         ]
       en:
         [
-          What is the DB UX Design System,
+          What is the DB Design System,
           Tell me about the design system,
           What do you do at Deutsche Bahn,
           What is your role at DB,
         ]
     answer:
-      de: Seit 2022 bin ich Design Lead Design System beim DB UX Design System, im Team mit Design und Entwicklung. 2024 habe ich die Figma-Library so aufgebaut, dass Design und Code gleich funktionieren. Außerdem war ich an den Grundentscheidungen beteiligt, vom Adaptive-Konzept über die Token-Struktur bis zur Doku-Plattform.
-      en: Since 2022 I have been Design Lead Design System at the DB UX Design System, in a team with design and development. In 2024 I built the Figma library so that design and code work the same way. I was also part of the core decisions, from the adaptive concept and the token structure to the documentation platform.
+      de: Seit 2022 bin ich Design Lead Design System beim DB Design System, im Team mit Design und Entwicklung. 2024 habe ich die Figma-Library so aufgebaut, dass Design und Entwicklung mit demselben Aufbau arbeiten. Außerdem war ich an den Grundentscheidungen beteiligt, vom Adaptive-Konzept über die Token-Struktur bis zur Dokumentationsplattform.
+      en: Since 2022 I have been Design Lead Design System at the DB Design System, in a team with design and development. In 2024 I built the Figma library so that design and development work with the same structure. I was also part of the core decisions, from the adaptive concept and the token structure to the documentation platform.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
-          target: 'work:db-ux-design-system#decision',
+          target: 'work:db-design-system#summary',
         }
     followUps: [contribution, figma-library, collaboration]
     approved: false
@@ -60,24 +60,24 @@ answers:
       de:
         [
           Was hast du am Design System gemacht,
-          Dein Anteil am DB UX Design System,
+          Dein Anteil am DB Design System,
           Was hast du selbst gebaut,
           Welche Entscheidungen hast du getroffen,
         ]
       en:
         [
           What did you do on the design system,
-          Your part in the DB UX Design System,
+          Your part in the DB Design System,
           What did you build yourself,
           Which decisions did you make,
         ]
     answer:
-      de: Ich war an den Grundentscheidungen beteiligt, vom Adaptive-Konzept und der Token-Struktur bis zum Aufbau der Design Library und vieler Komponenten. Den Design-Review-Prozess und die Doku-Plattform habe ich mitkonzipiert. Die Wissensdatenbank habe ich initiiert, die Figma-Plugins und die Kiro-Power habe ich vollständig selbst gebaut.
+      de: Ich war an den Grundentscheidungen beteiligt, vom Adaptive-Konzept und der Token-Struktur bis zum Aufbau der Design Library und vieler Komponenten. Den Design-Review-Prozess und die Dokumentationsplattform habe ich mitkonzipiert. Die Wissensdatenbank habe ich initiiert, die Figma-Plugins und die Kiro-Power habe ich vollständig selbst gebaut.
       en: I was part of the core decisions, from the adaptive concept and the token structure to the design library and many components. I co-designed the design review process and the documentation platform. I initiated the knowledge database and built the Figma plugins and the Kiro power entirely myself.
     links:
       - {
           label: { de: Rolle und Anteil, en: Role and contribution },
-          target: 'work:db-ux-design-system#contribution',
+          target: 'work:db-design-system#summary',
         }
     followUps: [kdb, plugins, docs]
     approved: false
@@ -104,12 +104,12 @@ answers:
           How do you keep design and code in sync,
         ]
     answer:
-      de: Angefangen haben wir in Sketch, 2024 habe ich die Figma-Library neu aufgebaut. Dabei habe ich eng mit der Entwicklung zusammengearbeitet, damit Komponenten, Properties und Tokens in Design und Code möglichst gleich sind. Code Connect verbindet beide Seiten direkt.
-      en: We started in Sketch; in 2024 I rebuilt the library in Figma. I worked closely with development so that components, properties and tokens are as close as possible in design and code. Code Connect links both sides directly.
+      de: Angefangen haben wir in Sketch, 2024 habe ich die Figma-Library neu aufgebaut. Dabei habe ich eng mit der Entwicklung zusammengearbeitet, damit Komponenten, Properties und Tokens in Design und Entwicklung möglichst gleich sind. Code Connect verbindet beide Seiten direkt.
+      en: We started in Sketch; in 2024 I rebuilt the library in Figma. I worked closely with development so that components, properties and tokens are as close as possible in design and development. Code Connect links both sides directly.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
-          target: 'work:db-ux-design-system#changes',
+          target: 'work:db-design-system#changes',
         }
     followUps: [tokens, collaboration, plugins]
     approved: false
@@ -121,8 +121,8 @@ answers:
         [Design Tokens, Theming, Wie funktioniert das Theming, Farben und Tokens, Adaptive Konzept]
       en: [Design tokens, Theming, How does theming work, Colours and tokens, Adaptive concept]
     answer:
-      de: Ich war an der Grundstruktur der Tokens und am Adaptive-Konzept des DB UX Design System beteiligt. Damit Farben aus dem Theme Builder ohne Handarbeit als Figma-Variablen ankommen, habe ich den Custom Color Importer gebaut.
-      en: I was part of shaping the token structure and the adaptive concept of the DB UX Design System. So that colours from the Theme Builder arrive as Figma variables without manual work, I built the Custom Color Importer.
+      de: Ich war an der Grundstruktur der Tokens und am Adaptive-Konzept des DB Design System beteiligt. Damit Farben aus dem Theme Builder ohne Handarbeit als Figma-Variablen ankommen, habe ich den Custom Color Importer gebaut.
+      en: I was part of shaping the token structure and the adaptive concept of the DB Design System. So that colours from the Theme Builder arrive as Figma variables without manual work, I built the Custom Color Importer.
     links:
       - {
           label: { de: Zu den Plugins, en: Go to the plugins },
@@ -137,8 +137,8 @@ answers:
       de: [Figma Plugins, Plugins, Erzähl von deinen Plugins, Was hast du entwickelt]
       en: [Figma plugins, Plugins, Tell me about your plugins, What have you developed]
     answer:
-      de: Ich habe vier Figma-Plugins vollständig selbst gebaut. Den Custom Color Importer und den Logo Importer gibt es in der Figma Community, DB Figma Release nutzt unser Team für Library-Releases und DB Icon Studio für Icon-Beiträge. Sie nehmen uns wiederkehrende Handarbeit in Figma ab.
-      en: I built four Figma plugins entirely myself. The Custom Color Importer and the Logo Importer are in the Figma Community; our team uses DB Figma Release for library releases and DB Icon Studio for icon contributions. They take repetitive manual work in Figma off our hands.
+      de: Ich habe fünf Figma-Plugins vollständig selbst gebaut. Den Custom Color Importer und den Logo Importer gibt es in der Figma Community, DB Figma Release nutzt unser Team für Library-Releases. Sie nehmen uns wiederkehrende Handarbeit in Figma ab.
+      en: I built five Figma plugins entirely myself. The Custom Color Importer and the Logo Importer are in the Figma Community; our team uses DB Figma Release for library releases. They take repetitive manual work in Figma off our hands.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
@@ -171,8 +171,8 @@ answers:
           Do you develop yourself,
         ]
     answer:
-      de: Ich arbeite mit TypeScript, React, Astro und CSS, etwa an der Doku-Plattform des DB UX Design System und an meinen Figma-Plugins. Design und Code verbinde ich so, dass beide Seiten dieselbe Struktur haben.
-      en: I work with TypeScript, React, Astro and CSS, for example on the documentation platform of the DB UX Design System and on my Figma plugins. I connect design and code so that both sides share the same structure.
+      de: Ich arbeite mit TypeScript, React, Astro und CSS, etwa an der Dokumentationsplattform des DB Design System und an meinen Figma-Plugins. Design und Entwicklung verbinde ich so, dass beide Seiten dieselbe Struktur haben.
+      en: I work with TypeScript, React, Astro and CSS, for example on the documentation platform of the DB Design System and on my Figma plugins. I connect design and development so that both sides share the same structure.
     links:
       - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
     followUps: [plugins, ai, figma-library]
@@ -198,7 +198,7 @@ answers:
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
-          target: 'work:working-with-ai#decision',
+          target: 'work:working-with-ai#summary',
         }
     followUps: [kdb, planning, plugins]
     approved: false
@@ -209,8 +209,8 @@ answers:
       de: [Wissensdatenbank, Knowledge Database, Wissensbasis für Agenten, MCP, agent cli]
       en: [Knowledge database, Knowledge base for agents, MCP, agent cli]
     answer:
-      de: Die KDB ist eine Wissensdatenbank zum DB UX Design System, die KI-Agenten in Produktteams nutzen können. Ich habe sie initiiert und als Erste befüllt, heute enthält sie 39 Komponenten mit Guidelines auf Deutsch und Englisch.
-      en: The KDB is a knowledge database on the DB UX Design System that AI agents in product teams can use. I initiated it and filled it first; today it holds 39 components with guidelines in German and English.
+      de: Die KDB ist eine Wissensdatenbank zum DB Design System, die KI-Agenten in Produktteams nutzen können. Ich habe sie initiiert und als Erste befüllt, heute enthält sie 39 Komponenten mit Guidelines auf Deutsch und Englisch.
+      en: The KDB is a knowledge database on the DB Design System that AI agents in product teams can use. I initiated it and filled it first; today it holds 39 components with guidelines in German and English.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
@@ -223,15 +223,15 @@ answers:
     question:
       { de: Wie dokumentierst du ein Design System?, en: How do you document a design system? }
     variants:
-      de: [Dokumentation, Doku Plattform, Release Notes, Migration Guide, Guidelines]
+      de: [Dokumentation, Dokumentationsplattform, Release Notes, Migration Guide, Guidelines]
       en: [Documentation, Documentation platform, Release notes, Migration guide, Guidelines]
     answer:
-      de: Ich habe das Konzept der Doku-Plattform mitentwickelt und an der Umsetzung mitgearbeitet, mit Komponentenseiten, Release Notes und Migration Guides. Damit die Texte einheitlich bleiben, habe ich einen Content-Styleguide geschrieben.
+      de: Ich habe das Konzept der Dokumentationsplattform mitentwickelt und an der Umsetzung mitgearbeitet, mit Komponentenseiten, Release Notes und Migration Guides. Damit die Texte einheitlich bleiben, habe ich einen Content-Styleguide geschrieben.
       en: I co-developed the concept of the documentation platform and worked on its build, with component pages, release notes and migration guides. To keep the texts consistent I wrote a content style guide.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
-          target: 'work:db-ux-design-system#changes',
+          target: 'work:db-design-system#changes',
         }
     followUps: [kdb, collaboration]
     approved: false
@@ -257,12 +257,12 @@ answers:
           Code Connect,
         ]
     answer:
-      de: Komponenten, Properties und Benennungen stimme ich eng mit der Entwicklung ab, damit Figma und Code übereinstimmen. Regelmäßige Reviews von Design und Dev und Code Connect halten beide Seiten zusammen.
-      en: I align components, properties and naming closely with development so that Figma and code match. Regular design and dev reviews and Code Connect keep both sides together.
+      de: Komponenten, Properties und Benennungen stimme ich eng mit der Entwicklung ab, damit Design und Entwicklung übereinstimmen. Regelmäßige Reviews von Design und Dev und Code Connect halten beide Seiten zusammen.
+      en: I align components, properties and naming closely with development so that design and development match. Regular design and dev reviews and Code Connect keep both sides together.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
-          target: 'work:db-ux-design-system#changes',
+          target: 'work:db-design-system#changes',
         }
     followUps: [planning, figma-library]
     approved: false
@@ -304,8 +304,8 @@ answers:
       de: [Was sind deine Stärken, Deine Skills, Kernkompetenzen, Was zeichnet dich aus]
       en: [What are your strengths, Your skills, Core skills, What sets you apart]
     answer:
-      de: Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar. In der Praxis heißt das Figma-Libraries, Tokens und Komponenten, die Design und Code verbinden. Dazu baue ich eigene Figma-Plugins und KI-Workflows mit Kiro.
-      en: I create structure, think holistically and make complex relationships easy to take in. In practice that means Figma libraries, tokens and components that connect design and code. On top of that I build my own Figma plugins and AI workflows with Kiro.
+      de: Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar. In der Praxis heißt das Figma-Libraries, Tokens und Komponenten, die Design und Entwicklung verbinden. Dazu baue ich eigene Figma-Plugins und KI-Workflows mit Kiro.
+      en: I create structure, think holistically and make complex relationships easy to take in. In practice that means Figma libraries, tokens and components that connect design and development. On top of that I build my own Figma plugins and AI workflows with Kiro.
     links:
       - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
     followUps: [technical, ai, job-match]

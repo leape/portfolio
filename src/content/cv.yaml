@@ -3,22 +3,22 @@
 entries:
   - period: { de: '2022–heute', en: '2022–present' }
     title: { de: Design Lead Design System, en: Design Lead Design System }
-    organisation: Deutsche Bahn, DB UX Design System
+    organisation: Deutsche Bahn, DB Design System
     kind: work
     highlights:
-      - de: Verantwortet als Design Lead das Design des DB UX Design System
-        en: Leads the design of the DB UX Design System
-      - de: 'Prägt die Grundentscheidungen des Systems mit, von Adaptive-Konzept und Token-Struktur über Design Library und Komponenten bis zu Design Review und Doku-Plattform'
+      - de: Verantwortet als Design Lead das Design des DB Design System
+        en: Leads the design of the DB Design System
+      - de: 'Prägt die Grundentscheidungen des Systems mit, von Adaptive-Konzept und Token-Struktur über Design Library und Komponenten bis zu Design Review und Dokumentationsplattform'
         en: 'Shapes the core decisions of the system, from the adaptive concept and token structure to the design library, components, design review and documentation platform'
-      - de: 'Verbindet Design und Code und automatisiert die Arbeit im Team mit Figma-Plugins, einer Kiro-Power und einer Wissensdatenbank für KI-Agenten'
-        en: 'Connects design and code and automates the team’s work with Figma plugins, a Kiro power and a knowledge base for AI agents'
+      - de: 'Verbindet Design und Entwicklung und automatisiert die Arbeit im Team mit Figma-Plugins, einer Kiro-Power und einer Wissensdatenbank für KI-Agenten'
+        en: 'Connects design and development and automates the team’s work with Figma plugins, a Kiro power and a knowledge base for AI agents'
   - period: { de: '2015–2022', en: '2015–2022' }
     title: { de: Senior Art Direction, en: Senior Art Director }
     organisation: Scholz & Volkmer
     kind: work
     highlights:
-      - de: Design Lead in Projekten für digitale Markenplattformen, unter anderem für STIHL, ALDI SÜD und Riese & Müller
-        en: Design lead on projects for digital brand platforms, including STIHL, ALDI SÜD and Riese & Müller
+      - de: Design Lead und Projektleitung in Projekten für digitale Markenplattformen, unter anderem für STIHL, ALDI SÜD und Riese & Müller
+        en: Design lead and project lead on projects for digital brand platforms, including STIHL, ALDI SÜD and Riese & Müller
       - de: Digitale Styleguides und Brand Design über Website, App und Newsletter hinweg
         en: Digital style guides and brand design across website, app and newsletter
       - de: Führung von Junior Art Directors und Praktikant*innen
@@ -98,8 +98,8 @@ talks:
     with: Tobias Oberpaul
   - kind: talk
     title:
-      de: DB-interne Vorträge zum DB UX Design System
-      en: DB internal talks on the DB UX Design System
+      de: DB-interne Vorträge zum DB Design System
+      en: DB internal talks on the DB Design System
     event:
       { de: 'z. B. DB TechCon und Skydeck TechFlash', en: 'e.g. DB TechCon and Skydeck TechFlash' }
     date: { de: seit 2022, en: since 2022 }

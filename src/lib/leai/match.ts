@@ -265,6 +265,8 @@ export function search(input: string, docs: SearchDoc[], lang: Lang, limit = 3):
       .sort((a, b) => b.score - a.score || a.length - b.length)
       // One result per source (e.g. per project), so the links point to different places.
       .filter((r, index, all) => all.findIndex((o) => source(o.doc) === source(r.doc)) === index)
+      // Two sources can share a page (e.g. CV entries and the client list): one link per page.
+      .filter((r, index, all) => all.findIndex((o) => o.doc.href === r.doc.href) === index)
       .slice(0, limit)
       .map((r) => r.doc)
   );

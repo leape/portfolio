@@ -5,6 +5,7 @@
 import type { ContentBundle } from '../content/checks';
 import type { I18n } from '../content/schema';
 import { evidenceHref, projectHref } from '../links';
+import { plain } from '../emphasis';
 import { localizedPath, type Locale } from '../../i18n/ui';
 import type { SearchDoc } from './match';
 
@@ -14,10 +15,10 @@ const clean = (text: string) => text.replace(/\[TODO[^\]]*\]\s*/gi, '').trim();
 const SECTION: Record<Locale, { overview: string; changes: string; contribution: string }> = {
   de: {
     overview: 'Überblick',
-    changes: 'Was ich verändert habe',
-    contribution: 'Rolle und Anteil',
+    changes: 'Umsetzung',
+    contribution: 'Impact & Learnings',
   },
-  en: { overview: 'Overview', changes: 'What I changed', contribution: 'Role and contribution' },
+  en: { overview: 'Overview', changes: 'Implementation', contribution: 'Impact & learnings' },
 };
 
 export function buildSearchIndex(content: ContentBundle, locale: Locale): SearchDoc[] {
@@ -33,13 +34,16 @@ export function buildSearchIndex(content: ContentBundle, locale: Locale): Search
       text: [
         l(p.title),
         l(p.oneLiner),
+        plain(l(p.summary.text)),
         l(p.facts.kind),
+        l(p.facts.agency),
+        l(p.facts.client),
         l(p.facts.role),
         l(p.facts.period),
         l(p.supports),
         l(p.problem.business),
         l(p.problem.user),
-        l(p.impact.text),
+        ...p.takeaways.flatMap((k) => [l(k.thesis), l(k.impact)]),
       ].join(' '),
       href: projectHref(locale, p.slug),
     });
@@ -52,10 +56,10 @@ export function buildSearchIndex(content: ContentBundle, locale: Locale): Search
       });
     });
     docs.push({
-      id: `${p.slug}:contribution`,
+      id: `${p.slug}:takeaways`,
       title: `${name} · ${section.contribution}`,
-      text: p.contribution.map(l).join(' '),
-      href: evidenceHref(locale, `${p.slug}#contribution`),
+      text: p.takeaways.map((k) => `${l(k.thesis)} ${l(k.impact)}`).join(' '),
+      href: evidenceHref(locale, `${p.slug}#takeaways`),
     });
   }
 

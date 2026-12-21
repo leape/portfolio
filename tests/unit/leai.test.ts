@@ -125,7 +125,7 @@ describe('search over all site content', () => {
     const agency = search('Scholz & Volkmer', docs, 'de').map((d) => d.href);
     expect(agency.length).toBe(3);
     expect(new Set(agency).size).toBe(3);
-    expect(search('Icon Studio', docs, 'de')[0]?.href).toMatch(/^\/de\/work\/working-with-ai\//);
+    expect(search('Logo Importer', docs, 'de')[0]?.href).toMatch(/^\/de\/work\/working-with-ai\//);
   });
 
   it('returns nothing for unrelated questions', () => {

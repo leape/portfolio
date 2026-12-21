@@ -7,21 +7,27 @@ import { t, type Locale } from '../i18n/ui';
  * appear in draft builds and carry a visible marker; the release build fails on them.
  * Task 2 replaces this with the design system's Metric component.
  */
-type Props = { metric: Metric; locale: Locale; size?: 'md' | 'lg' };
+/** hideSource: the source is shown once below a group of metrics instead. */
+type Props = { metric: Metric; locale: Locale; size?: 'md' | 'lg'; hideSource?: boolean };
 
-const { metric, locale, size = 'md' } = Astro.props;
+const { metric, locale, size = 'md', hideSource = false } = Astro.props;
 const [year, month] = metric.asOf.split('-');
-const asOf = `${month}/${year}`;
+const asOf = month ? `${month}/${year}` : year;
 ---
 
 <div class:list={['metric', `metric--${size}`]}>
-  <p class="metric__value">{metric.value}</p>
+  <p class="metric__value">
+    {typeof metric.value === 'string' ? metric.value : metric.value[locale]}
+  </p>
   <p class="metric__label">
     {metric.label[locale]}
     {metric.estimate && <span class="metric__flag"> ({t(locale, 'metric.estimate')})</span>}
   </p>
-  <p class="metric__source">
-    {metric.source[locale]}, {asOf}
-    {!metric.approved && <span class="metric__flag"> · {t(locale, 'metric.unapproved')}</span>}
-  </p>
+  {metric.caption && <p class="metric__caption">{metric.caption[locale]}</p>}
+  {!hideSource && (
+    <p class="metric__source">
+      {metric.source[locale]}, {asOf}
+      {!metric.approved && <span class="metric__flag"> · {t(locale, 'metric.unapproved')}</span>}
+    </p>
+  )}
 </div>

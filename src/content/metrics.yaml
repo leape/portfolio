@@ -1,14 +1,52 @@
 # Key figures (Requirement 6). Only approved: true may be published; the release build fails otherwise.
+# DB Design System. All figures from the internal KPI evaluation, 2026, shown like the team’s
+# own case study (Lea, 20.12.2026). Anonymised: no internal links, no product names.
 - id: ds-products
-  value: '50+'
-  label: { de: Produkte nutzen das System, en: products use the system }
-  source: { de: '[TODO: Quelle] DB UX Design System', en: '[TODO: source] DB UX Design System' }
-  asOf: 2026-12
+  value: { de: 50+ Produkte, en: 50+ products }
+  label: { de: nutzen die Standards des Systems, en: use the system’s standards }
+  caption: { de: vollständig oder teilweise, en: fully or in part }
+  source: { de: KPI-Auswertung, en: KPI evaluation }
+  asOf: '2026'
+  approved: true
 - id: ds-users
-  value: '1.200+'
-  label: { de: Designer*innen und Entwickler*innen nutzen es, en: designers and developers use it }
-  source: { de: '[TODO: Quelle] DB UX Design System', en: '[TODO: source] DB UX Design System' }
-  asOf: 2026-12
+  value: { de: 1.200+ Nutzende, en: '1,200+ users' }
+  label: { de: in Design und Entwicklung, en: in design and development }
+  caption: { de: '200+ Designende, 1.000+ Entwickelnde', en: '200+ designers, 1,000+ developers' }
+  source: { de: KPI-Auswertung, en: KPI evaluation }
+  asOf: '2026'
+  approved: true
+- id: ds-figma-components
+  value: { de: '1,4 Mio.+', en: 1.4M+ }
+  label: { de: eingesetzte Komponenten in Figma, en: component instances in Figma }
+  source: { de: KPI-Auswertung, en: KPI evaluation }
+  asOf: '2026'
+# Deliberately without a concrete amount (Lea, 20.12.2026). Basis: model calculation of building
+# and maintaining product-specific design systems instead of using the DB Design System.
+# Label and caption mark it as a projection (Requirement 6.2), so no extra estimate flag.
+- id: ds-savings
+  value: { de: Mehrere Mio. €, en: Millions of € }
+  label: { de: vermiedene Kosten über fünf Jahre, en: avoided costs over five years }
+  caption:
+    { de: 'Hochrechnung, keine realisierte Einsparung', en: 'Projection, not realized savings' }
+  source: { de: KPI-Auswertung, en: KPI evaluation }
+  asOf: '2026'
+  approved: true
+- id: ds-community-members
+  value: '750+'
+  label: { de: aktive Mitglieder in der Community, en: active community members }
+  source: { de: KPI-Auswertung, en: KPI evaluation }
+  asOf: '2026'
+  approved: true
+- id: ds-community-feedback
+  value: '600+'
+  label:
+    {
+      de: Rückmeldungen aus der Community als GitHub Issues seit Q2/2025,
+      en: community feedback items as GitHub issues since Q2/2025,
+    }
+  source: { de: KPI-Auswertung, en: KPI evaluation }
+  asOf: '2026'
+  approved: true
 - id: kdb-components
   value: '39'
   label: { de: Komponenten in der Wissensbasis, en: components in the knowledge base }
@@ -26,17 +64,3 @@
   source: { de: '[TODO] Eigenmessung', en: '[TODO] own measurement' }
   asOf: 2026-12
   estimate: true
-- id: aldi-channels
-  value: '3'
-  label:
-    {
-      de: 'Kanäle in einem Brand Design: Website, App, Newsletter',
-      en: 'channels in one brand design: website, app, newsletter',
-    }
-  source: { de: Projektbeschreibung, en: project description }
-  asOf: 2020-10
-- id: stihl-platforms
-  value: '3'
-  label: { de: Plattformen im neuen Corporate Design, en: platforms in the new corporate design }
-  source: { de: Projektbeschreibung, en: project description }
-  asOf: 2020-12

@@ -1,0 +1,33 @@
+---
+import dbLogo from '../assets/logos/db-logo.svg';
+import type { Project } from '../lib/content/schema';
+import type { Locale } from '../i18n/ui';
+
+/**
+ * Project name for headlines. If the project has a brand logo, the matching word (e.g. "DB")
+ * is shown as the logo, with the word as its alt text, so the headline still reads
+ * "DB Design System". Only for headlines; running text uses the plain name (Input Lea
+ * 20.12.2026).
+ */
+type Props = { project: Project; locale: Locale };
+const { project, locale } = Astro.props;
+const name = project.facts.project[locale];
+const logos = { db: dbLogo };
+const logo = project.facts.logo;
+const rest = logo && name.startsWith(`${logo.replaces} `) ? name.slice(logo.replaces.length) : null;
+---
+
+{logo && rest !== null ? (
+  <span class="project-name">
+    <img
+      class="project-name__logo"
+      src={logos[logo.id].src}
+      alt={logo.replaces}
+      width={logos[logo.id].width}
+      height={logos[logo.id].height}
+    />
+    {rest}
+  </span>
+) : (
+  name
+)}

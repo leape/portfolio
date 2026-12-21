@@ -8,14 +8,17 @@ title:
 oneLiner:
   de: '[TODO] Einzeiler mit Design-System-Bezug'
   en: '[TODO] One line with the design system angle'
-decision:
-  chose: { de: '[TODO] Wir haben X gewählt', en: '[TODO] We chose X' }
-  because: { de: '[TODO] weil Y', en: '[TODO] because Y' }
-  result: { de: '[TODO] Ergebnis Z', en: '[TODO] Result Z' }
-  metric: aldi-channels
+# Project, Lea’s role and task, key figures (Requirement 4.2, Input Lea 20.12.2026).
+summary:
+  text:
+    de: '[TODO: Projekt, Rolle und Aufgabe beschreiben] [TODO] Wir haben X gewählt [TODO] weil Y [TODO] Ergebnis Z'
+    en: '[TODO: describe project, role and task] [TODO] We chose X [TODO] because Y [TODO] Result Z'
+  metrics: []
 facts:
   project: { de: 'ALDI SÜD digital', en: 'ALDI SÜD digital' }
-  kind: { de: 'Agenturprojekt, Scholz & Volkmer', en: 'Agency project, Scholz & Volkmer' }
+  kind: { de: Agenturprojekt, en: Agency project }
+  agency: { de: 'Scholz & Volkmer', en: 'Scholz & Volkmer' }
+  client: { de: 'ALDI SÜD', en: 'ALDI SÜD' }
   role: { de: Senior Art Direction / Design Lead, en: Senior Art Director / Design Lead }
   period: { de: '2020', en: '2020' }
   team: { de: '[TODO]', en: '[TODO]' }
@@ -26,9 +29,15 @@ changes:
   - what: { de: '[TODO] Änderung', en: '[TODO] Change' }
     decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
     constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
-impact:
-  text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
-  metric: aldi-channels
-contribution:
-  - { de: '[TODO] Rolle und eigener Anteil', en: '[TODO] Role and own contribution' }
+# No figures for agency projects; figures only matter for the design system work (Lea, 20.12.2026).
+# Former result, role and learnings, kept as raw material for the new points (Input Lea 20.12.2026):
+# impact:
+#   text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
+#   metric: aldi-channels
+# contribution:
+#   - { de: '[TODO] Rolle und eigener Anteil', en: '[TODO] Role and own contribution' }
+takeaways:
+  - thesis: { de: '[TODO] These auf Meta-Ebene', en: '[TODO] Meta-level thesis' }
+    impact: { de: '[TODO] Wirkung, die die These belegt', en: '[TODO] Impact that backs it' }
+    metrics: []
 skills: [ux-ui-design, brand-systems]

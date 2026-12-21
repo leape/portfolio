@@ -1,29 +1,31 @@
 # Chapter 2 of the focus project (Input Lea 20.12.2026): how AI makes the work on the
-# DB UX Design System easier. Merges the former kiro and figma-plugins case studies.
+# DB Design System easier. Merges the former kiro and figma-plugins case studies.
 # Drafts by Kiro; [TODO] parts follow from the interview, approved: true after review.
 slug: working-with-ai
 tier: chapter
-chapterOf: db-ux-design-system
+chapterOf: db-design-system
 order: 2
-chapterTitle: { de: Mit KI am System arbeiten, en: Working on the system with AI }
+chapterTitle: { de: Die KI-Werkzeuge, en: The AI tools }
 title:
   de: '[TODO] KI, die Design-System-Arbeit nach den Regeln des Teams erledigt'
   en: '[TODO] AI that does design system work by the team’s rules'
 oneLiner:
   de: Eine Wissensdatenbank für Produktteams, eine Design Power für das DS-Team und Werkzeuge, die mit KI wiederkehrende Arbeit abnehmen.
   en: A knowledge base for product teams, a design power for the design system team and tools that use AI to take recurring work off their hands.
-decision:
-  chose: { de: '[TODO] Wir haben X gewählt', en: '[TODO] We chose X' }
-  because: { de: '[TODO] weil Y', en: '[TODO] because Y' }
-  result: { de: '[TODO] Ergebnis Z', en: '[TODO] Result Z' }
-  metric: kdb-components
+# Project, Lea’s role and task, key figures (Requirement 4.2, Input Lea 20.12.2026).
+summary:
+  text:
+    de: '[TODO: Projekt, Rolle und Aufgabe beschreiben] [TODO] Wir haben X gewählt [TODO] weil Y [TODO] Ergebnis Z Mein Anteil: Kiro-Power db-ux-ds-design vollständig selbst gebaut, KDB initiiert und als Erste befüllt, fünf Figma-Plugins vollständig selbst gebaut, darunter Custom Color Importer, Logo Importer und Figma Release.'
+    en: '[TODO: describe project, role and task] [TODO] We chose X [TODO] because Y [TODO] Result Z My part: built the db-ux-ds-design Kiro power entirely, initiated the KDB and filled it first, built five Figma plugins entirely, including Custom Color Importer, Logo Importer and Figma Release.'
+  metrics: [kdb-components]
 facts:
-  project: { de: DB UX Design System, en: DB UX Design System }
-  kind: { de: 'Berufliches Projekt, Deutsche Bahn', en: 'Professional project, Deutsche Bahn' }
+  project: { de: DB Design System, en: DB Design System }
+  kind: { de: Berufliches Projekt, en: Professional project }
+  client: { de: Deutsche Bahn, en: Deutsche Bahn }
   role:
     de: 'Konzept und Umsetzung; Power und Plugins vollständig, KDB initiiert und erstbefüllt'
     en: 'Concept and build; power and plugins entirely, KDB initiated and first filled'
-  period: { de: '2025–heute', en: '2025–present' }
+  period: { de: ab 2025, en: since 2025 }
   team: { de: '[TODO]', en: '[TODO]' }
   links:
     - label: { de: '@db-ux/agent-cli auf GitHub', en: '@db-ux/agent-cli on GitHub' }
@@ -69,19 +71,24 @@ changes:
         en: '[TODO] What AI does, what Lea decides',
       }
     ownWork: true
-impact:
-  text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
-  metric: plugins-time-saved
-contribution:
-  - de: Kiro-Power db-ux-ds-design vollständig selbst gebaut
-    en: Built the db-ux-ds-design Kiro power entirely
-  - de: KDB initiiert und als Erste befüllt
-    en: Initiated the KDB and filled it first
-  - de: 'Vier Figma-Plugins vollständig selbst gebaut: Custom Color Importer, Logo Importer, Figma Release, Icon Studio'
-    en: 'Built four Figma plugins entirely: Custom Color Importer, Logo Importer, Figma Release, Icon Studio'
-learned:
-  de: '[TODO] Was ich gelernt habe oder heute anders machen würde'
-  en: '[TODO] What I learned or would do differently today'
-skills: [ai-workflows, knowledge-bases, figma-plugins, design-tokens, frontend, product-management]
-related: [db-ux-design-system]
+# Former result, role and learnings, kept as raw material for the new points (Input Lea 20.12.2026):
+# impact:
+#   text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
+#   metric: plugins-time-saved
+# contribution:
+#   - de: Kiro-Power db-ux-ds-design vollständig selbst gebaut
+#     en: Built the db-ux-ds-design Kiro power entirely
+#   - de: KDB initiiert und als Erste befüllt
+#     en: Initiated the KDB and filled it first
+#   - de: 'Fünf Figma-Plugins vollständig selbst gebaut, darunter Custom Color Importer, Logo Importer und Figma Release'
+#     en: 'Built five Figma plugins entirely, including Custom Color Importer, Logo Importer and Figma Release'
+# learned:
+#   de: '[TODO] Was ich gelernt habe oder heute anders machen würde'
+#   en: '[TODO] What I learned or would do differently today'
+takeaways:
+  - thesis: { de: '[TODO] These auf Meta-Ebene', en: '[TODO] Meta-level thesis' }
+    impact: { de: '[TODO] Wirkung, die die These belegt', en: '[TODO] Impact that backs it' }
+    metrics: [plugins-time-saved]
+skills: [ai-workflows, knowledge-modelling, automation, design-tokens, frontend, planning]
+related: [db-design-system]
 approved: false

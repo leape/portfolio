@@ -84,7 +84,7 @@ test('typing suggests fitting questions that start the chat', async ({ page }) =
   await expect(dialog.getByText('Meinst du', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Welche Figma-Plugins hast du gebaut?' }).click();
   await expect(dialog.getByRole('log')).toContainText(
-    'Ich habe vier Figma-Plugins vollständig selbst gebaut.',
+    'Ich habe fünf Figma-Plugins vollständig selbst gebaut.',
   );
   await expect(dialog.getByRole('textbox', { name: 'Frag LeAI' })).toHaveValue('');
 });
@@ -94,7 +94,7 @@ test('after an answer LeAI offers related questions', async ({ page }) => {
   await page
     .getByRole('navigation', { name: 'Vorschläge' })
     .first()
-    .getByRole('link', { name: 'Zeig mir das DB UX Design System' })
+    .getByRole('link', { name: 'Zeig mir das DB Design System' })
     .click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await expect(dialog.getByRole('log')).toContainText('Seit 2022 bin ich Design Lead');
@@ -129,11 +129,11 @@ test('a link in an answer closes the dialog and navigates', async ({ page }) => 
   await page
     .getByRole('navigation', { name: 'Vorschläge' })
     .first()
-    .getByRole('link', { name: 'Zeig mir das DB UX Design System' })
+    .getByRole('link', { name: 'Zeig mir das DB Design System' })
     .click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.getByRole('link', { name: /Zur Case Study/ }).click();
-  await expect(page).toHaveURL(/\/de\/work\/db-ux-design-system\/#decision$/);
+  await expect(page).toHaveURL(/\/de\/work\/db-design-system\/#summary$/);
 });
 
 test('a same-page link closes the dialog and jumps to the section', async ({ page }) => {
