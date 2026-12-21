@@ -4,6 +4,7 @@ import { Icon } from '@leape/design-system/ui/icon';
 import { ArrowRight, ChevronDown } from '@leape/design-system/icons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import ProjectName from '../../components/ProjectName.astro';
 import LeAI from '../../components/LeAI.astro';
 import ProjectOverlay from '../../components/case/ProjectOverlay.astro';
 import SkillExplorer from '../../islands/SkillExplorer';
@@ -25,16 +26,42 @@ const chapters = projects.filter((p) => p.tier === 'focus' || p.tier === 'chapte
 const main = projects.filter((p) => p.tier === 'main');
 const earlier = projects.filter((p) => p.tier === 'earlier');
 
-const explorerFields = skills.fields.map((field) => ({
-  id: field.id,
-  label: field.label[locale],
-  skills: field.skills.map((skill) => ({
-    id: skill.id,
-    label: skill.label[locale],
-    context: skill.context?.[locale] ?? '',
-    href: evidenceHref(locale, skill.evidence[0] ?? ''),
-  })),
-}));
+// Only the core skills and tools (featured), as a marked selection; the CV shows all
+// (Input Lea 20.12.2026, Requirement 5.7).
+const explorerFields = skills.fields
+  .map((field) => ({
+    id: field.id,
+    label: field.label[locale],
+    skills: field.skills
+      .filter((skill) => skill.featured)
+      .map((skill) => ({
+        id: skill.id,
+        label: skill.label[locale],
+        context: skill.context?.[locale] ?? '',
+        href: evidenceHref(locale, skill.evidence[0] ?? ''),
+      })),
+  }))
+  .filter((field) => field.skills.length > 0);
+const cvSkillsHref = `${localizedPath(locale, '/cv/')}#skills`;
+// Core tools work like the skills, with context; Soft Skills stay last (Input Lea 20.12.2026).
+const toolField = {
+  id: 'tools',
+  label: t(locale, 'home.toolsTitle'),
+  skills: skills.tools
+    .flatMap((group) => group.items)
+    .filter((tool) => tool.featured !== undefined)
+    .sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0))
+    .map((tool) => ({
+      id: tool.id,
+      label: tool.label,
+      context: tool.context?.[locale] ?? '',
+      href: tool.evidence[0] ? evidenceHref(locale, tool.evidence[0]) : '',
+    })),
+};
+if (toolField.skills.length > 0) {
+  const softSkills = explorerFields.findIndex((field) => field.id === 'soft-skills');
+  explorerFields.splice(softSkills >= 0 ? softSkills : explorerFields.length, 0, toolField);
+}
 
 // Milestones: the DB role, the agency years as one line, and the studies.
 const db = cv.entries.find((e) => e.organisation.startsWith('Deutsche Bahn'));
@@ -58,9 +85,6 @@ const milestones = [
   <section class="site-section hero hero--tool" aria-labelledby="hero-title">
     <div class="site-container">
       <div class="hero__inner">
-        <p class="hero__eyebrow">
-          {profile.name.split(' ')[0]} · {profile.role[locale]}
-        </p>
         <h1 class="hero__title" id="hero-title">
           {profile.hero[locale]}
         </h1>
@@ -78,7 +102,7 @@ const milestones = [
       <header class="block__header">
         <p class="block__eyebrow">{t(locale, 'home.focus')}</p>
         <h2 class="block__title" id="work-title">
-          {focus.facts.project[locale]}
+          <ProjectName project={focus} locale={locale} />
         </h2>
         <p class="block__intro">{focus.oneLiner[locale]}</p>
       </header>
@@ -137,13 +161,14 @@ const milestones = [
           client:visible
           fields={explorerFields}
           labels={{
-            view: t(locale, 'skills.view'),
-            cards: t(locale, 'skills.cards'),
-            tokens: t(locale, 'skills.tokens'),
             evidence: t(locale, 'skills.evidence'),
             pick: t(locale, 'skills.pick'),
           }}
         />
+        <a class="block__action" href={cvSkillsHref}>
+          {t(locale, 'home.skillsAll')}
+          <Icon as={ArrowRight} size="sm" />
+        </a>
       </div>
 
       <div class="block__sub" id="milestones">

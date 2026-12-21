@@ -2,7 +2,6 @@
 import { Picture } from 'astro:assets';
 import portrait from '../assets/leai/lea-avatar.jpg';
 import { getContent } from '../lib/content/load';
-import { evidenceHref } from '../lib/links';
 import { t, type Locale, type UiKey } from '../i18n/ui';
 
 /** CV body (Requirement 1.3), used by the CV page and by the overlay on the home page. */
@@ -112,9 +111,8 @@ const sections = [
           <ul class="skill-summary__skills" role="list">
             {field.skills.map((skill) => (
               <li>
-                <a class="skill-chip" href={evidenceHref(locale, skill.evidence[0] ?? '')}>
-                  {skill.label[locale]}
-                </a>
+                {/* Static label: skills often have evidence in several projects (Input Lea 20.12.2026). */}
+                <span class="skill-chip skill-chip--plain">{skill.label[locale]}</span>
               </li>
             ))}
           </ul>

@@ -5,7 +5,7 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
 
   test('shows name, role, intro line and the prompt with four suggestions', async ({ page }) => {
     await page.goto('/de/');
-    await expect(page.getByText('Lea · Design Engineer · Design Systems')).toBeVisible();
+    await expect(page.getByText('Ich bin Lea. Ich denke systemisch')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Frag LeAI' })).toBeVisible();
     await expect(page.getByText('LeAI ist meine digitale Persona.')).toBeVisible();
@@ -16,9 +16,10 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
   test('suggestions are plain links to their evidence', async ({ page }) => {
     await page.goto('/en/');
     const nav = page.getByRole('navigation', { name: 'Suggestions' });
-    await expect(
-      nav.getByRole('link', { name: 'Show me the DB UX Design System' }),
-    ).toHaveAttribute('href', '/en/work/db-ux-design-system/');
+    await expect(nav.getByRole('link', { name: 'Show me the DB Design System' })).toHaveAttribute(
+      'href',
+      '/en/work/db-design-system/',
+    );
     await expect(nav.getByRole('link', { name: 'What can you do?' })).toHaveAttribute(
       'href',
       '/en/#skills',
@@ -28,8 +29,8 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
       '/en/ask/#job-match',
     );
 
-    await nav.getByRole('link', { name: 'Show me the DB UX Design System' }).click();
-    await expect(page).toHaveURL(/\/en\/work\/db-ux-design-system\/$/);
+    await nav.getByRole('link', { name: 'Show me the DB Design System' }).click();
+    await expect(page).toHaveURL(/\/en\/work\/db-design-system\/$/);
   });
 
   test('a free question leads to the honest /ask/ page', async ({ page }) => {
@@ -61,19 +62,49 @@ test('the home has three blocks: work, about, contact (Requirement 1.4)', async 
 test('the skill explorer shows context and evidence for the picked skill', async ({ page }) => {
   await page.goto('/de/#skills');
   const skills = page.locator('#skills');
-  await skills.getByRole('button', { name: 'Figma-Plugins' }).click();
-  await expect(skills.getByRole('button', { name: 'Figma-Plugins' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  const skill = skills.getByRole('button', { name: 'KI-Orchestrierung' });
+  await skill.click();
+  await expect(skill).toHaveAttribute('aria-pressed', 'true');
   const detail = skills.locator('.skills__detail');
-  await expect(detail).toContainText('vier Figma-Plugins');
-  await expect(detail.getByRole('link', { name: /Zum Beleg/ })).toHaveAttribute(
+  await expect(detail).toContainText('Kiro-Power');
+  await expect(detail.getByRole('link', { name: /Zur Case Study/ })).toHaveAttribute(
     'href',
     /^\/de\/work\/[a-z0-9-]+\/#[a-z0-9-]+$/,
   );
-  await skills.getByRole('radio', { name: 'Als Tokens' }).click();
-  await expect(skills.locator('.skills__tokens')).toContainText('"figma-plugins"');
+  await expect(skills.getByRole('radio')).toHaveCount(0);
+  // Only the core skills are on the home page, marked as a selection with a link to all.
+  await expect(skills.getByRole('button', { name: 'Teamarbeit' })).toHaveCount(0);
+  // Tools work like skills, with context, and Soft Skills come last.
+  await skills.getByRole('button', { name: 'Git und GitHub' }).click();
+  await expect(detail).toContainText('Projektplanung');
+  await expect(skills.locator('.skills__field-title')).toHaveText([
+    'Design Systems',
+    'Design Engineering mit KI',
+    'Tools',
+    'Soft Skills',
+  ]);
+  // Order within the groups (Input Lea 20.12.2026).
+  const chips = (title: string) =>
+    skills.locator('.skills__field', { hasText: title }).getByRole('button');
+  await expect(chips('Design Engineering mit KI')).toHaveText([
+    'KI-Orchestrierung',
+    'Wissensmodellierung',
+    'Design-to-Code',
+    'Frontend-Entwicklung',
+  ]);
+  await expect(chips('Tools')).toHaveText([
+    'Figma',
+    'Figma Code Connect',
+    'Git und GitHub',
+    'Kiro',
+    'MCP',
+    'Storybook',
+    'TypeScript',
+    'React',
+  ]);
+  await expect(
+    page.getByRole('link', { name: 'Alle Skills und Tools im Lebenslauf' }),
+  ).toHaveAttribute('href', '/de/cv/#skills');
 });
 
 test('project cards are reachable by keyboard with a visible focus ring', async ({ page }) => {
