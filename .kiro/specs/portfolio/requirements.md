@@ -107,16 +107,14 @@ Grundlagen:
 #### Acceptance Criteria
 
 1. THE Site SHALL jede Case Study mit einem nutzenorientierten Titel beginnen; die Projektbezeichnung SHALL nur im Steckbrief stehen
-2. THE Site SHALL direkt unter dem Titel die Leitentscheidung im Muster „Wir haben X gewählt, weil Y. Ergebnis: Z.“ zeigen, mit genau einer Entscheidung, einem Ergebnis und einer Kennzahl; bei Projekten ohne KI-Einsatz ist die Kennzahl optional
+2. THE Site SHALL direkt unter dem Titel einen hervorgehobenen Überblick zeigen: was das Projekt ist, Leas Rolle und Aufgabe darin, dazu bis zu drei Kennzahlen; bei Projekten ohne KI-Einsatz sind die Kennzahlen optional. Die Entscheidungen im Muster „Wir haben X gewählt, weil Y“ stehen in den Änderungen (Input Lea 20.12.2026)
 3. THE Site SHALL jede Case Study danach in dieser Reihenfolge aufbauen:
    1. Steckbrief: Projekt, Art, Rolle, Zeitraum, Team, Links
    2. Problem: ein Business- und ein User-Problem
-   3. Änderungen: ein bis drei Änderungen, die Lea gemacht hat, jeweils mit Entscheidung und ausschlaggebendem Constraint
-   4. Key Impact: genau ein Ergebnis, mit Kennzahl (bei Projekten ohne KI-Einsatz optional)
-   5. Rolle und eigener Anteil; zusätzlich je Änderung „Mein Anteil“, wenn die Änderung keine vollständig eigene Arbeit ist
-   5a. Was ich gelernt habe: ein bis zwei Sätze Reflexion
-   6. Eingesetzte Skills und Tools
-4. THE Site SHALL je Case Study höchstens etwa 400 Wörter Fließtext pro Sprachversion verwenden, Bildunterschriften nicht mitgezählt
+   3. Umsetzung: ein bis drei Änderungen, die Lea gemacht hat, jeweils mit Entscheidung, ausschlaggebendem Constraint und „Mein Anteil“, wenn die Änderung keine vollständig eigene Arbeit ist. Die Überschrift lautet standardmäßig „Umsetzung“ und kann je Projekt eigen sein (DB Design System: „Die drei Bausteine“)
+   4. Impact & Learnings: drei bis vier Punkte, jeweils eine Erkenntnis auf Meta-Ebene, die Wirkung, die sie belegt, und optional Kennzahlen. Er ersetzt die früheren Abschnitte Ergebnis, Rolle und „Was ich gelernt habe“ (Input Lea 20.12.2026)
+   5. Eingesetzte Skills und Tools als Liste, ohne Links
+4. THE Site SHOULD je Case Study etwa 400 Wörter Fließtext pro Sprachversion verwenden, Bildunterschriften nicht mitgezählt. Die Zahl dient als Orientierung und ist keine harte Grenze: Der Build warnt ab 380 Wörtern und deutlicher ab 450, bricht aber nicht ab (Input Lea 20.12.2026)
 5. THE Site SHALL je Case Study mindestens ein Bild oder Video mit Bildunterschrift zeigen
 6. THE Site SHALL Abschnitte mit Überschriften gliedern und Listen statt langer Absätze nutzen
 
@@ -126,12 +124,14 @@ Grundlagen:
 
 #### Acceptance Criteria
 
-1. THE Site SHALL ein Skill-Profil mit Kompetenzfeldern anzeigen, mindestens Design Systems, Design Engineering, UX/UI-Design, KI-gestützte Workflows und Produktmanagement/Leadership
+1. THE Site SHALL ein Skill-Profil mit Kompetenzfeldern anzeigen, mindestens Design Systems, Design Engineering mit KI, UX/UI-Design, Leadership und Strategie sowie Soft Skills
+1a. THE Skill-Profil SHALL Kompetenzfelder als Tätigkeitsbereiche und die Einträge darin als Fähigkeiten führen. Aufgaben und Ergebnisse (z. B. Plugins, KDB, Doku) erscheinen als Beleg im Kontexttext, Werkzeuge (z. B. Figma) nur im Toolset
 2. THE Site SHALL ein Toolset nach Kategorien gruppiert anzeigen, mindestens Design, Code, KI und Agenten, Kollaboration und Projektplanung
 3. THE Site SHALL jedem Hauptprojekt die eingesetzten Skills und Tools aus dem Skill-Profil zuordnen
 4. THE Site SHALL das Skill-Profil in der PDF-Fassung vollständig enthalten
 5. THE Site SHALL jeden Skill mit mindestens einem Beleg verknüpfen, sodass Besucher*innen vom Skill zum Projekt springen können
 6. THE Wissensbasis SHALL zu jedem Skill Synonyme auf Deutsch und Englisch führen, die der Stellenabgleich (Requirement 13) nutzt
+7. THE Startseite SHALL nur die zentralen Skills und Tools zeigen (`featured`), sie als Auswahl kennzeichnen und auf das vollständige Skill-Profil im Lebenslauf verlinken. Der Lebenslauf und die PDF-Fassung zeigen alle Skills und Tools
 
 ### Requirement 6: Kennzahlen mit Quelle
 

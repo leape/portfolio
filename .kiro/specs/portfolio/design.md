@@ -101,11 +101,9 @@ tier: focus            # focus | main | earlier
 order: 1
 title: { de: "...", en: "..." }        # nutzenorientiert (Req 4.1)
 oneLiner: { de, en }
-decision:                               # Req 4.2: genau eine
-  chose: { de, en }
-  because: { de, en }
-  result: { de, en }
-  metric: <metric-id>                   # Pflicht bei KI-Einsatz, sonst optional
+summary:                                # Req 4.2: Projekt, Rolle und Aufgabe
+  text: { de, en }
+  metrics: [<metric-id>]                # bis zu 3; Pflicht bei KI-Einsatz, sonst optional
 facts:                                  # Steckbrief
   project: { de, en }
   kind: { de, en }
@@ -121,11 +119,20 @@ changes:                                # 1–3 (Req 4.3)
     constraint: I18n
     aiUse: I18n?                        # Pflicht, wenn KI eingesetzt (Req 2.7)
     ownWork: true|false                 # vollständig eigene Arbeit (Req 2.4)
-impact: { text: I18n, metric: <metric-id> }
-contribution: I18n[]                    # Rolle und eigener Anteil, Abgrenzung zum Team
+    visual:                             # optional (Input Lea 20.12.2026)
+      { kind: playground, id: adaptive-foundation|button-props, caption: I18n }
+      | { kind: image, src, alt: I18n, caption: I18n, internal: false }
+      | { kind: images, images: [{ src, alt: I18n, caption: I18n, internal: false }] (2–6), caption: I18n? }   # Slideshow (Input Lea 21.12.2026)
+takeaways:                              # Req 4.3: 3–4 Punkte
+  - thesis: I18n
+    impact: I18n
+    metrics: [<metric-id>]              # optional, bis zu 2
+changesTitle: I18n?                     # eigene Überschrift der Umsetzung
 skills: [<skill-id>]
-media: [{ src, alt: I18n, caption: I18n, internal: false }]
+media: [{ src, alt: I18n, caption: I18n, internal: false }]   # src: string | { de, en }, relativ zu src/assets/work/<slug>/
 ```
+
+Die DB-UX-Playgrounds nutzen `DBButton` aus `@db-ux/react-core-components` und Tokens, die auf `.db-playground` begrenzt sind (`src/styles/db-ux/tokens.generated.css`, siehe `licenses/DB-UX-NOTICE.md`). Die Tokens sind das Whitelabel-Theme von `@db-ux/core-foundations` mit eigenem Marken-Rot (`#dc0a1e`), keine Werte des DB Themes. Einzige Steuerung ist das gemeinsame Code-Panel (`src/islands/playground/CodePanel.tsx`): dunkler Codeblock wie in der DB-UX-Doku, Attributwerte öffnen ein Listbox-Popover mit den anderen Werten (Input Lea 21.12.2026). `kind: images` zeigt `Slideshow.astro`: ohne JavaScript alle Bilder untereinander, mit JavaScript ein Bild mit Zurück/Weiter, ohne Autoplay.
 
 ### `skills.yaml`
 
@@ -134,7 +141,7 @@ fields:                                 # Kompetenzfelder (Req 5.1)
   - id: design-systems
     label: I18n
     skills:
-      - id: figma-libraries
+      - id: design-system-architecture
         label: I18n
         synonyms: { de: [...], en: [...] }    # für den Stellenabgleich (Req 5.6)
         evidence: [<project-slug>#<anchor>]   # mind. ein Beleg (Req 5.5)
@@ -204,7 +211,7 @@ Jeder Abschnitt hat einen Anker (`#work`, `#skills`, `#about`, `#contact`). Die 
 ### Case Study `/[lang]/work/[slug]/` (Req 4)
 
 Komponenten, alle portfolio-spezifisch:
-- `CaseTitle`: Titel und Leitentscheidung
+- `CaseTitle`: Titel und Überblick (Projekt, Rolle, Kennzahlen)
 - `FactSheet`: Steckbrief als `<dl>`
 - `ProblemBlock`
 - `ChangeList`: Änderungen mit Entscheidung und Constraint. Eigene Arbeit (`ownWork`) bekommt ein Badge „vollständig eigene Arbeit“, KI-Einsatz einen eigenen Absatz.
@@ -310,8 +317,8 @@ Umgesetzt ist `style-src 'self' <hashes>` zusammen mit `style-src-attr 'unsafe-i
 | Prüfung | Requirement |
 |---|---|
 | Beide Sprachen in jedem `I18n`-Feld | 7.5 |
-| Genau 1 Leitentscheidung, 1–3 Änderungen, 1 Impact je Case Study; Kennzahl Pflicht bei Projekten mit KI-Einsatz (Skill `ai-workflows`) | 4.2, 4.3 |
-| Höchstens etwa 400 Wörter Fließtext je Case Study und Sprache (Warnung ab 380, Fehler ab 430) | 4.4 |
+| Genau 1 Überblick mit bis zu 3 Kennzahlen, 1–3 Änderungen, 1 Impact je Case Study; Kennzahl Pflicht bei Projekten mit KI-Einsatz (Skill `ai-workflows`) | 4.2, 4.3 |
+| Höchstens etwa 400 Wörter Fließtext je Case Study und Sprache (nur Warnungen: ab 380, deutlicher ab 450) | 4.4 |
 | „Mein Anteil“ je Änderung ohne `ownWork`, „Was ich gelernt habe“ je Case Study (Release: Fehler) | 4.3 |
 | Buzzwords und Superlative (Warnung in jedem Modus) | Leitlinien |
 | `supports` gesetzt bei `tier: main` | 2.2 |

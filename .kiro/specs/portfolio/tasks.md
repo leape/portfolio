@@ -85,6 +85,8 @@ Jeder Schritt endet in lauffähigem Code. Unteraufgaben mit `*` sind optionale T
 
   - [x] 5.6 Navigation-Rail (Input Lea 20.12.2026): schwebende Navigation mit Logo, Sprungmarken, LeAI-Button und Einstellungs-Icon für Sprache und Farbschema, auch über dem Overlay. Dafür öffnet das Overlay nicht modal, und der Rest der Seite ist `inert`. LeAI hat einen einzigen Dialog in der Rail, den der Prompt auf der Startseite per Event öffnet. Der Abschnitt Projekte beginnt direkt mit dem Fokusprojekt. Tests in `tests/e2e/rail.spec.ts`
     - _Requirements: 1.1_
+  - [x] 5.7 Visuals je Änderung (Input Lea 20.12.2026): optionales Feld `visual` an `changes` (Playground oder Bild, `media.src` auch je Sprache). Im DB Design System zwei Playgrounds (adaptive Foundation: Farbmodus, Farbkontext, Dichte; Button mit Properties, Whitelabel-Button mit DB-Theme-Tokens, Schrift und Icons Whitelabel) und ein Screenshot der Button-Doku (de/en). Überarbeitet (Input Lea 21.12.2026): Whitelabel-Tokens mit eigenem Marken-Rot statt DB-Theme-Werten, Farbkontext `informational` statt `brand`, ein gemeinsames interaktives Code-Panel als einzige Steuerung (Werte per Popover, Button mit fünf Whitelabel-Icons), Layout Beispiel | Code, und eine Slideshow (`kind: images`) mit Doku-Screenshots zu Farb-Tokens, Button und Templates je Sprache. Tests in `tests/e2e/case-visuals.spec.ts`
+    - _Requirements: 4.3, 7.5, 11.3_
 
 - [ ] 6. Skills, CV, About, Kontakt
   - [ ] 6.1 `skills.yaml` mit Kompetenzfeldern, Tools nach Kategorie, Synonymen auf Deutsch und Englisch und Belegen; dazu `uncovered`

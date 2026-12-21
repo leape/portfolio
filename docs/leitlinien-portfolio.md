@@ -46,7 +46,7 @@ Sammlung von Leas Inputs für den Aufbau. Neue Inputs kommen in die passende Rub
 
 - **Hero:** nicht generisch, sondern konkret, welchen Nutzen ich bringe
 - **Titel der Case Studies:** den Nutzen stärker reinbringen statt generischer Bezeichnungen
-- **Kern jeder Case Study:** „We chose X because Y. Result Z.“ Eine Entscheidung, ein Ergebnis, eine Zahl.
+- **Kern jeder Änderung:** „We chose X because Y. Result Z.“ Eine Entscheidung, ein Ergebnis, eine Zahl. Oben in der Case Study steht statt einer Leitentscheidung ein Überblick: was das Projekt ist, meine Rolle und Aufgabe, dazu die Kennzahlen (Entscheidung 20.12.2026).
 - **Muster für das About**, als Beispiel: „I design onboarding flows for early-stage fintech. 8 shipped. 2 acquired. Currently open to senior product roles.“ Also: Was ich für wen tue, Zahlen als Beleg, wofür ich offen bin.
 
 ## Zielrollen
@@ -61,6 +61,15 @@ Sammlung von Leas Inputs für den Aufbau. Neue Inputs kommen in die passende Rub
 - Begriffe Knowledge Codification und Grounding für Kapitel 2 und als Skill-Synonyme
 - Sprachregel: keine Buzzwords und Superlative, nur belegbare Behauptungen (Prüfung im Build als Warnung)
 - Nicht übernommen: Positionierung „Schnittstelle UX und KI“; die Zielrolle bleibt Design Engineer in Design Systems
+
+## 7c. Übernommen aus einem 3-Wochen-Plan für Portfolios (20.12.2026)
+
+- **Vergleich mit 5 Portfolios:** Portfolios von Design Engineers in Design-System-Teams ansehen und notieren, was dort above the fold steht. Danach die eigene Startseite vergleichen: Was fehlt, was ist zu viel?
+- **Thumbnails:** Jedes Projekt-Thumbnail zeigt das Endergebnis, kein Prozessbild und keine Post-it-Wand.
+- **Case Studies kürzen:** Jede Case Study um etwa 30 % kürzen. Jeder Schritt, der keine Entscheidung zeigt, fällt weg. Das stützt den Kern „We chose X because Y. Result Z.“
+- **Mobile-Check:** Jede Seite auf dem Smartphone prüfen: Umbrüche, Bildausschnitte, Ladezeit. Die Playwright-Tests können einen Teil davon abdecken.
+- **LinkedIn:** Headline und Banner auf LinkedIn passen zur Hero-Zeile.
+- **Entscheidungen:** Die Hero-Zeile bleibt vorerst unverändert. Die Projektanzahl kann noch angepasst werden (siehe Offene Fragen).
 
 ## 8. Gewichtung der Projekte
 
@@ -136,3 +145,5 @@ Schätzungen sind erlaubt, wenn sie als Schätzung gekennzeichnet sind (Requirem
 
 1. Welcher Vorgang eignet sich je internem Plugin für eine Vorher-nachher-Messung? Lea kann für die internen Plugins Aussagen treffen.
 2. Welche Werte aus Figma Library Analytics sind verfügbar? Lea hat teilweise Zugriff.
+3. Wie viele Projekte zeigt das Portfolio? Empfohlen sind 2–3. Aktuell gibt es 5, Tides kommt dazu. Die Agenturprojekte (ALDI, STIHL, Riese & Müller, alle 2020) zahlen am wenigsten auf die Zielrolle ein und könnten unter „Weitere Arbeiten“ oder auf eine Archiv-Seite wandern.
+4. Icons: Werden die DB Theme Icons im Skill „Figma“ erwähnt, etwa als Teil der Library-Arbeit? Ein eigener Skill sind sie nicht. Lea entscheidet noch.
