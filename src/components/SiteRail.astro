@@ -73,7 +73,7 @@ const items = [
     .filter((el): el is HTMLElement => el !== null);
   // The section crossing a line at 45 % of the viewport is current. Above the first
   // section (the hero) none is, so the rail shows no stale state at the top.
-  const update = () => {
+  const update = (sync = true) => {
     const line = window.innerHeight * 0.45;
     const atBottom =
       window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
@@ -89,18 +89,52 @@ const items = [
         link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
+    if (sync) syncHash(current);
+  };
+
+  // The hash follows the section in view (Input Lea 20.12.2026). replaceState adds no
+  // history entries, so Back still leaves the page. Not while the project overlay owns
+  // the URL, and a hash pointing into the current section (e.g. #skills in #about) stays.
+  const homePath = location.pathname;
+  const syncHash = (current: HTMLElement | undefined) => {
+    if (location.pathname !== homePath) return;
+    const hashId = decodeURIComponent(location.hash.slice(1));
+    const hashTarget = hashId ? document.getElementById(hashId) : null;
+    if (current && hashTarget && current.contains(hashTarget)) return;
+    const next = current ? `#${current.id}` : '';
+    if (location.hash === next) return;
+    history.replaceState(history.state, '', `${location.pathname}${location.search}${next}`);
   };
   if (sections.length > 0) {
     let frame = 0;
+    // After a jump to a #hash (link, LeAI answer, deep link on load) the page glides past
+    // other sections. The hash sync waits until the scrolling settles, so the jump target
+    // stays in the URL.
+    let jumping = location.hash !== '';
+    let settle = 0;
+    const settleLater = () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        jumping = false;
+        update();
+      }, 150);
+    };
+    window.addEventListener('hashchange', () => {
+      jumping = true;
+      settleLater();
+    });
     const schedule = () => {
+      if (jumping) settleLater();
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        update();
+        update(!jumping);
       });
     };
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
-    update();
+    // No hash sync on load: the browser has not jumped to an initial #hash yet.
+    update(false);
+    if (jumping) settleLater();
   }
 </script>
