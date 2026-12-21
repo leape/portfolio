@@ -13,6 +13,7 @@ export default defineConfig(
       'export-portfolio-alt/',
       'test-results/',
       'playwright-report/',
+      '.agents/',
     ],
   },
   js.configs.recommended,

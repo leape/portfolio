@@ -1,0 +1,57 @@
+/*
+ * Preview area of the DB UX playgrounds in the DB Design System case study.
+ * Everything here is scoped to .db-playground and uses only --db-* tokens from
+ * tokens.generated.css (whitelabel theme with the portfolio's own brand red).
+ * Font: Open Sans from @db-ux/core-foundations (OFL, see licenses/OPEN-SANS-LICENSE).
+ */
+@font-face {
+  font-family: OpenSans;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@db-ux/core-foundations/assets/fonts/OpenSans-Regular-EU.woff2') format('woff2');
+}
+@font-face {
+  font-family: OpenSans;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@db-ux/core-foundations/assets/fonts/OpenSans-Bold-EU.woff2') format('woff2');
+}
+.db-playground {
+  color-scheme: light;
+  font-family: var(--db-font-family-sans);
+}
+.db-playground__surface {
+  display: grid;
+  align-content: center;
+  gap: var(--db-spacing-fixed-sm);
+  padding: var(--db-spacing-fixed-md);
+  border-radius: var(--db-border-radius-sm);
+  background: var(--db-adaptive-bg-basic-level-1-default);
+  color: var(--db-adaptive-on-bg-basic-emphasis-100-default);
+  font: var(--db-type-body-md);
+}
+.db-playground__surface--center {
+  min-block-size: calc(var(--db-sizing-md) + 2 * var(--db-spacing-fixed-md));
+  place-items: center;
+}
+.db-playground__title {
+  margin: 0;
+  font: var(--db-type-body-lg);
+  font-weight: 700;
+}
+.db-playground__text {
+  margin: 0;
+  color: var(--db-adaptive-on-bg-basic-emphasis-80-default);
+}
+.db-playground__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--db-spacing-fixed-sm);
+}
+.db-playground .db-button > svg {
+  flex: none;
+  inline-size: var(--db-icon-font-size);
+  block-size: var(--db-icon-font-size);
+}

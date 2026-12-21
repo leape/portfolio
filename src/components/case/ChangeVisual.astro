@@ -1,0 +1,76 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import ButtonPlayground from '../../islands/ButtonPlayground';
+import FoundationPlayground from '../../islands/FoundationPlayground';
+import Slideshow from './Slideshow.astro';
+import { visualMedia, type ChangeVisual } from '../../lib/content/schema';
+import { t, type Locale } from '../../i18n/ui';
+
+/**
+ * Visual of one change in a case study (Input Lea 20./21.12.2026): an interactive
+ * playground, an image or a slideshow of images from src/assets/work/<slug>/, with a
+ * caption.
+ */
+/** `index`: 1-based position of the change, passed by CaseStudy.astro. */
+type Props = { visual: ChangeVisual; slug: string; locale: Locale; index: number };
+const { visual, slug, locale } = Astro.props;
+
+const images = import.meta.glob<ImageMetadata>('../../assets/work/**/*.{png,jpg,jpeg,webp}', {
+  eager: true,
+  import: 'default',
+});
+const slides = visualMedia(visual).map((m) => {
+  const file = typeof m.src === 'string' ? m.src : m.src[locale];
+  const image = images[`../../assets/work/${slug}/${file}`];
+  if (!image) throw new Error(`Missing media "${slug}/${file}" in src/assets/work`);
+  return { image, alt: m.alt[locale], caption: m.caption[locale] };
+});
+const single = visual.kind === 'image' ? slides[0] : undefined;
+const caption = visual.caption?.[locale];
+
+const common = {
+  preview: t(locale, 'playground.preview'),
+  code: t(locale, 'playground.code'),
+  codeHint: t(locale, 'playground.codeHint'),
+};
+---
+
+<figure class={`case__visual case__visual--${visual.kind}`}>
+  {single && (
+    <Picture
+      class="case__visual-image"
+      src={single.image}
+      widths={[480, 960, 1440, 1920]}
+      sizes="(min-width: 48rem) 40rem, 100vw"
+      formats={['avif', 'webp']}
+      alt={single.alt}
+      loading="lazy"
+    />
+  )}
+  {visual.kind === 'images' && (
+    <Slideshow slides={slides} locale={locale} label={t(locale, 'slideshow.label')} />
+  )}
+  {visual.kind === 'playground' && visual.id === 'adaptive-foundation' && (
+    <FoundationPlayground
+      client:visible
+      labels={{
+        ...common,
+        sampleTitle: t(locale, 'playground.sampleTitle'),
+        sampleText: t(locale, 'playground.sampleText'),
+        samplePrimary: t(locale, 'playground.samplePrimary'),
+        sampleSecondary: t(locale, 'playground.sampleSecondary'),
+      }}
+    />
+  )}
+  {visual.kind === 'playground' && visual.id === 'button-props' && (
+    <ButtonPlayground
+      client:visible
+      labels={{
+        ...common,
+        buttonLabel: t(locale, 'playground.buttonLabel'),
+      }}
+    />
+  )}
+  {caption && <figcaption class="case__visual-caption">{caption}</figcaption>}
+</figure>
