@@ -21,16 +21,14 @@ const id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lower-case kebab-
 
 /** Anchors a case study page offers as evidence targets. */
 export const caseAnchors = [
-  'decision',
+  'summary',
   'facts',
   'problem',
   'changes',
   'change-1',
   'change-2',
   'change-3',
-  'impact',
-  'contribution',
-  'learned',
+  'takeaways',
   'skills-used',
   'related',
 ] as const;
@@ -45,14 +43,39 @@ const link = z.strictObject({
   href: z.url({ protocol: /^https$/, error: 'Links must be https URLs' }),
 });
 
+/** One file for both languages, or one per language (e.g. a German and an English screenshot). */
+const mediaSrc = z.union([z.string().min(1), i18n]);
+
 const media = z.strictObject({
-  /** Path relative to src/assets/work/<slug>/. */
-  src: z.string().min(1),
+  /** Path relative to src/assets/work/<slug>/: one file, or one per language. */
+  src: mediaSrc,
   alt: i18n,
   caption: i18n,
   /** Non-public material (e.g. internal Figma screenshot); needs approval (Requirement 11.3). */
   internal: z.boolean().default(false),
 });
+
+/** Interactive playgrounds a change can show (src/components/case/ChangeVisual.astro). */
+export const playgroundIds = ['adaptive-foundation', 'button-props'] as const;
+
+/**
+ * Visual next to a change: an interactive playground, an image, or several images shown
+ * as a slideshow, each with its own alt text and caption (Input Lea 20./21.12.2026).
+ */
+const changeVisual = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('playground'), id: z.enum(playgroundIds), caption: i18n }),
+  media.extend({ kind: z.literal('image') }),
+  z.strictObject({
+    kind: z.literal('images'),
+    images: z.array(media).min(2).max(6),
+    /** Caption for the whole set, below the slideshow. */
+    caption: i18n.optional(),
+  }),
+]);
+export type ChangeVisual = z.infer<typeof changeVisual>;
+/** All media items of a visual, e.g. for asset and approval checks. */
+export const visualMedia = (visual: ChangeVisual | undefined) =>
+  visual?.kind === 'image' ? [visual] : visual?.kind === 'images' ? visual.images : [];
 
 const change = z.strictObject({
   what: i18n,
@@ -64,12 +87,14 @@ const change = z.strictObject({
   myPart: i18n.optional(),
   /** Entirely Lea's own work (Requirement 2.4). */
   ownWork: z.boolean().default(false),
+  /** Optional playground or image shown with the change (Input Lea 20.12.2026). */
+  visual: changeVisual.optional(),
 });
 
 export const project = z
   .object({
     slug: id,
-    /** focus: the DB UX Design System (chapter 1); chapter: further chapters of it. */
+    /** focus: the DB Design System (chapter 1); chapter: further chapters of it. */
     tier: z.enum(['focus', 'chapter', 'main', 'earlier']),
     order: z.number().int().positive(),
     /** For tier chapter: slug of the focus project it belongs to. */
@@ -81,33 +106,50 @@ export const project = z
     /** Benefit-oriented title (Requirement 4.1). */
     title: i18n,
     oneLiner: i18n,
-    /** Exactly one guiding decision (Requirement 4.2). */
-    decision: z.strictObject({
-      chose: i18n,
-      because: i18n,
-      result: i18n,
+    /** Highlighted box under the title: what the project is, Lea’s role and task, and up to
+     *  three key figures (Requirement 4.2, Input Lea 20.12.2026). Decisions sit in the changes. */
+    summary: z.strictObject({
+      text: i18n,
       /** Required for projects with AI use, optional otherwise (checked in checks.ts). */
-      metric: id.optional(),
+      metrics: z.array(id).max(3).default([]),
     }),
     facts: z.strictObject({
       project: i18n,
+      /** Brand logo that replaces the matching word of the project name, in headlines only
+       *  (Input Lea 20.12.2026); running text keeps the plain name. */
+      logo: z.strictObject({ id: z.enum(['db']), replaces: z.string().min(1) }).optional(),
       kind: i18n,
+      /** Company the work was for, shown apart from the kind of project (Input Lea 20.12.2026). */
+      client: i18n.optional(),
+      /** Agency projects: the agency, shown apart from the client (Input Lea 20.12.2026). */
+      agency: i18n.optional(),
       role: i18n,
       period: i18n,
-      team: i18n,
+      team: i18n.optional(),
       links: z.array(link).default([]),
     }),
     /** How the project supports the focus project (Requirement 2.2). */
     supports: i18n.optional(),
     problem: z.strictObject({ business: i18n, user: i18n }),
+    /** Own heading for the changes section; default "Umsetzung" (Input Lea 20.12.2026). */
+    changesTitle: i18n.optional(),
     changes: z
       .array(change)
       .min(1, 'A case study needs 1 to 3 changes')
       .max(3, 'A case study needs 1 to 3 changes'),
-    impact: z.strictObject({ text: i18n, metric: id.optional() }),
-    contribution: z.array(i18n).min(1, 'Name Lea’s role and own contribution'),
-    /** One or two sentences: what Lea learned or would do differently (Requirement 4.3). */
-    learned: i18n.optional(),
+    /** "Impact & Learnings" (Requirement 4.3, Input Lea 20.12.2026): three to four points, each a
+     *  meta-level learning (bold thesis) with the impact that backs it and optional figures.
+     *  Replaces the former separate result, role and "what I learned" sections. */
+    takeaways: z
+      .array(
+        z.strictObject({
+          thesis: i18n,
+          impact: i18n,
+          metrics: z.array(id).max(2).default([]),
+        }),
+      )
+      .min(1)
+      .max(4),
     skills: z.array(id).min(1),
     media: z.array(media).default([]),
     /** Cross-links to other case studies, shown at the end (Input Lea 20.12.2026). */
@@ -144,6 +186,8 @@ const skill = z.strictObject({
   synonyms: z.strictObject({ de: z.array(z.string()), en: z.array(z.string()) }),
   /** At least one evidence link (Requirement 5.5). */
   evidence: z.array(evidenceRef).min(1, 'Every skill needs at least one piece of evidence'),
+  /** Shown on the home page as one of the core skills; the CV always shows all (Req 5.7). */
+  featured: z.boolean().optional(),
 });
 
 export const skills = z.strictObject({
@@ -153,7 +197,15 @@ export const skills = z.strictObject({
       z.strictObject({
         category: z.enum(['design', 'code', 'ai-agents', 'collaboration', 'planning']),
         items: z.array(
-          z.strictObject({ id, label: z.string().min(1), evidence: z.array(evidenceRef) }),
+          z.strictObject({
+            id,
+            label: z.string().min(1),
+            evidence: z.array(evidenceRef),
+            /** Shown on the home page as a core tool (Req 5.7); the number sets the order. */
+            featured: z.number().int().positive().optional(),
+            /** Like a skill's context: how Lea uses the tool (home page, featured tools). */
+            context: i18n.optional(),
+          }),
         ),
       }),
     )
@@ -173,10 +225,13 @@ export type Skills = z.infer<typeof skills>;
 
 export const metric = z.strictObject({
   id,
-  value: z.string().min(1),
+  /** One value for both languages, or one per language (e.g. "Millionen €" / "€ millions"). */
+  value: z.union([z.string().min(1), i18n]),
   label: i18n,
+  /** Small note under the label, e.g. "Projection, not realized savings" (Input Lea 20.12.2026). */
+  caption: i18n.optional(),
   source: i18n,
-  asOf: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'asOf must be "YYYY-MM"'),
+  asOf: z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, 'asOf must be "YYYY-MM" or "YYYY"'),
   /** Estimated or extrapolated (Requirement 6.2). */
   estimate: z.boolean().default(false),
   /** Only approved metrics may be published (Requirement 6.3). */
@@ -190,7 +245,7 @@ export const profile = z.strictObject({
   role: i18n,
   /** Intro line with Lea's concrete benefit, at most two sentences (Requirement 1.2). */
   hero: i18n,
-  /** One sentence under the hero headline. */
+  /** Under the hero headline: Lea's name and what she does, at most two short sentences. */
   subline: i18n,
   /** Three to four sentences: what for whom, evidence with numbers, open to which role. */
   about: i18n,

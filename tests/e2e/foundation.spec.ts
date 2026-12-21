@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const locales = ['de', 'en'] as const;
-const routes = ['/', '/cv/', '/ask/', '/imprint/', '/privacy/', '/work/db-ux-design-system/'];
+const routes = ['/', '/cv/', '/ask/', '/imprint/', '/privacy/', '/work/db-design-system/'];
 
 /** Collects CSP violations and console errors while a page loads. */
 function watchErrors(page: Page) {

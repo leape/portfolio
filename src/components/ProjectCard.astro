@@ -1,4 +1,5 @@
 ---
+import { plain } from '../lib/emphasis';
 import MetricValue from './MetricValue.astro';
 import { getContent } from '../lib/content/load';
 import type { Project } from '../lib/content/schema';
@@ -20,7 +21,7 @@ type Props = {
 
 const { project, locale, variant = 'main', headingLevel = 'h3', chapter } = Astro.props;
 const Heading = headingLevel;
-const metricId = project.decision.metric ?? project.impact.metric;
+const metricId = project.summary.metrics[0] ?? project.takeaways.flatMap((k) => k.metrics)[0];
 const metric = metricId ? getContent().metrics.find((m) => m.id === metricId) : undefined;
 const href = projectHref(locale, project.slug);
 ---
@@ -29,9 +30,14 @@ const href = projectHref(locale, project.slug);
   <div class="project-card__body">
     {variant === 'focus' && <p class="project-card__eyebrow">{t(locale, 'home.focus')}</p>}
     <p class="project-card__project">
-      {variant === 'chapter' && project.chapterTitle
-        ? `${t(locale, 'case.chapter')} ${chapter ?? ''} · ${project.chapterTitle[locale]}`
-        : project.facts.project[locale]}
+      {variant === 'chapter' && project.chapterTitle ? (
+        <>
+          <span class="case__chapter-number project-card__chapter-number">{chapter ?? ''}</span>
+          {project.chapterTitle[locale]}
+        </>
+      ) : (
+        project.facts.project[locale]
+      )}
     </p>
     <Heading class="project-card__title">
       <a class="project-card__link" href={href}>
@@ -46,9 +52,7 @@ const href = projectHref(locale, project.slug);
       }
     </p>
     {variant === 'focus' && (
-      <p class="project-card__decision">
-        {`${project.decision.chose[locale]} ${project.decision.because[locale]} ${project.decision.result[locale]}`}
-      </p>
+      <p class="project-card__decision">{plain(project.summary.text[locale])}</p>
     )}
   </div>
   {metric && (

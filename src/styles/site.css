@@ -14,12 +14,16 @@
   --site-accent: 262 72% 52%;
   --site-accent-foreground: 0 0% 100%;
   --site-accent-soft: 262 90% 96%;
+  /* Quiet helper text (Input Lea 20.12.2026): lighter than muted, still at least 4.5:1
+     against the page background (light about 4.8:1, dark about 5.5:1). */
+  --site-hint: var(--ds-gray-500);
 }
 
 :root[data-theme='dark'] {
   --site-accent: 262 90% 76%;
   --site-accent-foreground: 262 60% 12%;
   --site-accent-soft: 262 40% 18%;
+  --site-hint: 240 5% 55%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,6 +31,7 @@
     --site-accent: 262 90% 76%;
     --site-accent-foreground: 262 60% 12%;
     --site-accent-soft: 262 40% 18%;
+    --site-hint: 240 5% 55%;
   }
 }
 
@@ -43,6 +48,20 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Same-page links (scroll cue, rail sections) glide instead of jumping (Input Lea
+     20.12.2026). Off for reduced or no motion. */
+  scroll-behavior: smooth;
+}
+
+:root[data-motion='off'],
+:root[data-motion='reduced'] {
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -627,6 +646,13 @@ body.has-rail {
   color: hsl(var(--muted-foreground));
 }
 
+/* Chapter number as a badge in front of the chapter name (Input Lea 20.12.2026). */
+.project-card__chapter-number {
+  margin-right: var(--ds-space-2);
+  letter-spacing: 0;
+  color: hsl(var(--foreground));
+}
+
 .project-card__title {
   font-size: var(--ds-text-lg);
   margin-bottom: var(--ds-space-2);
@@ -1116,7 +1142,7 @@ body.has-rail {
 }
 
 .case__header {
-  padding-bottom: var(--ds-space-8);
+  padding-bottom: var(--ds-space-12);
 }
 
 .case__title {
@@ -1137,64 +1163,163 @@ body.has-rail {
   color: hsl(var(--muted-foreground));
 }
 
-.case__decision {
+/* Header: description and fact sheet side by side (2:1), then the key figures as three
+   cards with one shared source below (Input Lea 20.12.2026). */
+.case__intro {
   display: grid;
-  gap: var(--ds-space-4) var(--ds-space-8);
+  gap: var(--ds-space-10);
+}
+
+@media (min-width: 48rem) {
+  .case__intro {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.case__summary-text {
+  margin: 0;
+  font-size: var(--ds-text-xl);
+  line-height: var(--ds-leading-normal);
+}
+
+.case__summary-text strong {
+  font-weight: var(--ds-weight-semibold);
+}
+
+/* Fact sheet: small label above each value. */
+.case__facts {
+  display: grid;
+  gap: var(--ds-space-4);
+  margin: 0;
+}
+
+.case__facts dt {
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: hsl(var(--muted-foreground));
+}
+
+.case__facts dd {
+  margin: var(--ds-space-1) 0 0;
+}
+
+.case__facts .link-list {
+  margin: 0;
+}
+
+.case__figures {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-12);
+}
+
+/* One grey, non-interactive card for all figures (Input Lea 20.12.2026). */
+.case__metric-cards {
+  display: grid;
+  gap: var(--ds-space-6) var(--ds-space-8);
+  margin: 0;
   padding: var(--ds-space-6);
+  list-style: none;
   border-radius: var(--ds-radius-lg);
   background: hsl(var(--muted));
 }
 
 @media (min-width: 48rem) {
-  .case__decision {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    align-items: end;
-  }
-
-  .case__decision .case__label {
-    grid-column: 1 / -1;
+  .case__metric-cards {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   }
 }
 
-.case__decision-text {
+.case__summary-source {
+  max-width: none;
   margin: 0;
-  font-size: var(--ds-text-lg);
-  line-height: var(--ds-leading-normal);
-}
-
-.case__decision-text strong {
-  font-weight: var(--ds-weight-semibold);
-}
-
-.case__section {
-  padding-block: var(--ds-space-8);
-  border-top: var(--ds-border-width) solid hsl(var(--border));
-  scroll-margin-top: var(--ds-space-16, 4rem);
-}
-
-.case__facts {
-  display: grid;
-  gap: var(--ds-space-3);
-  margin: 0;
-}
-
-.case__facts > div {
-  display: grid;
-  gap: 0 var(--ds-space-6);
-}
-
-@media (min-width: 48rem) {
-  .case__facts > div {
-    grid-template-columns: 10rem minmax(0, 1fr);
-  }
-}
-
-.case__facts dt {
+  text-align: right;
+  font-size: var(--ds-text-xs);
   color: hsl(var(--muted-foreground));
 }
 
-.case__facts dd {
+/* Small note under a metric label, e.g. that a figure is a projection. */
+.metric__caption {
+  font-size: var(--ds-text-xs);
+  color: hsl(var(--muted-foreground));
+}
+
+/* No dividers between sections (Input Lea 20.12.2026): spacing separates them, and selected
+   sections are set apart with a tinted background instead. */
+/* Impact & Learnings: thesis in bold, the backing impact below, optional figures. */
+.case__takeaways {
+  display: grid;
+  gap: var(--ds-space-6);
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .case__takeaways {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+}
+
+.case__takeaway {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-2);
+}
+
+.case__takeaway p {
+  margin: 0;
+}
+
+.case__takeaway-thesis {
+  font-weight: var(--ds-weight-semibold);
+}
+
+.case__takeaway-impact {
+  color: hsl(var(--muted-foreground));
+}
+
+/* Figures in a row under the three columns, one shared source below (as in the summary). */
+.case__takeaway-metrics {
+  display: grid;
+  gap: var(--ds-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .case__takeaway-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Skills in a case study: plain labels, not linked (Input Lea 20.12.2026). */
+/* Pattern (Input Lea 20.12.2026): outlined = interactive, filled = static. Skills in a case
+   study are static labels, so they are filled grey without a border. */
+.skill-chip--plain {
+  border-color: transparent;
+  background: hsl(var(--muted));
+}
+
+.skill-chip--plain:hover {
+  background: hsl(var(--muted));
+}
+
+.case__section {
+  /* Airier, closer to the home blocks (Input Lea 20.12.2026). */
+  padding-block: clamp(var(--ds-space-12), 6vw, 6rem);
+  scroll-margin-top: var(--ds-space-16, 4rem);
+}
+
+.case__section--tinted {
+  margin-block: var(--ds-space-6);
+  padding: var(--ds-space-8);
+  border-radius: var(--ds-radius-lg);
+  background: hsl(var(--site-accent) / 0.08);
 }
 
 .case__supports {
@@ -1214,7 +1339,7 @@ body.has-rail {
 
 .case__changes {
   display: grid;
-  gap: var(--ds-space-8);
+  gap: var(--ds-space-16, 4rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1222,15 +1347,32 @@ body.has-rail {
 
 .case__change {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
   gap: var(--ds-space-4);
   scroll-margin-top: 4rem;
 }
 
-.case__change-number {
+.case__change-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+}
+
+.case__change-head .case__change-title {
   margin: 0;
+}
+
+/* Number as a round badge, same type size as before (Input Lea 20.12.2026). */
+.case__change-number {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0;
+  border-radius: var(--ds-radius-full);
+  background: hsl(var(--site-accent) / 0.1);
   font-size: var(--ds-text-2xl);
   font-weight: var(--ds-weight-heading);
+  line-height: 1;
   color: hsl(var(--muted-foreground));
   font-variant-numeric: tabular-nums;
 }
@@ -1242,7 +1384,7 @@ body.has-rail {
 
 .case__change-details {
   display: grid;
-  gap: var(--ds-space-3);
+  gap: var(--ds-space-5, 1.25rem);
   margin: 0;
 }
 
@@ -1256,6 +1398,238 @@ body.has-rail {
 
 .case__change-details dd {
   margin: var(--ds-space-1) 0 0;
+}
+/* Visual per change: playground or image as a grey card, no border (Input Lea 20.12.2026). */
+.case__visual {
+  min-width: 0;
+  margin: var(--ds-space-2) 0 0;
+}
+.case__visual-caption {
+  margin-top: var(--ds-space-3);
+  font-size: var(--ds-text-sm);
+  color: hsl(var(--muted-foreground));
+}
+.case__visual--image .case__visual-image,
+.case__visual--image picture {
+  display: block;
+}
+.case__visual--image picture {
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-lg);
+  background: hsl(var(--muted));
+}
+.case__visual-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--ds-radius-md);
+}
+.playground {
+  display: grid;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-6);
+  border-radius: var(--ds-radius-lg);
+  background: hsl(var(--muted));
+}
+/* Two columns, example | code (Input Lea 21.12.2026); stacked on narrow screens. The code
+   panel is the only control. */
+@media (min-width: 48rem) {
+  .playground {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+.playground__preview {
+  display: grid;
+}
+/* Code panel of the playgrounds: dark in both site themes, colours of the github-dark theme
+   the DB UX docs use for their code blocks (Input Lea 21.12.2026). Values in the code are
+   outlined because they are interactive. */
+.code-panel {
+  /* Near black with a border, so it stands out in dark mode too (Input Lea 20.12.2026). */
+  --code-bg: #0d1117;
+  --code-bg-raised: #161b22;
+  --code-fg: #e1e4e8;
+  --code-muted: #b1bac4;
+  --code-tag: #85e89d;
+  --code-attr: #b392f0;
+  --code-string: #9ecbff;
+  --code-keyword: #79b8ff;
+  --code-line: #586069;
+  border: var(--ds-border-width) solid hsl(var(--border));
+  border-radius: var(--ds-radius-md);
+  background: var(--code-bg);
+  color: var(--code-fg);
+  color-scheme: dark;
+}
+.code-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ds-space-1) var(--ds-space-4);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  border-radius: var(--ds-radius-md) var(--ds-radius-md) 0 0;
+  background: var(--code-bg-raised);
+  font-size: var(--ds-text-xs);
+}
+.code-panel__title,
+.code-panel__hint {
+  margin: 0;
+}
+.code-panel__title {
+  font-weight: var(--ds-weight-medium);
+}
+.code-panel__hint {
+  color: var(--code-muted);
+}
+.code-panel__pre {
+  margin: 0;
+  padding: var(--ds-space-4);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--ds-text-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.code-panel__text,
+.code-panel__punct {
+  color: var(--code-fg);
+}
+.code-panel__tag {
+  color: var(--code-tag);
+}
+.code-panel__attr {
+  color: var(--code-attr);
+}
+.code-panel__string {
+  color: var(--code-string);
+}
+.code-panel__keyword {
+  color: var(--code-keyword);
+}
+.code-value {
+  position: relative;
+  display: inline-block;
+}
+.code-value__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0 0.125rem 0 0.25rem;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.code-value__trigger:hover:not(:disabled),
+.code-value__trigger[aria-expanded='true'] {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.code-value__trigger:disabled {
+  border-color: transparent;
+  cursor: default;
+}
+.code-value__trigger:focus-visible,
+.code-value__option:focus-visible {
+  outline: 2px solid var(--code-keyword);
+  outline-offset: 2px;
+}
+.code-value__chevron {
+  inline-size: 0.875em;
+  block-size: 0.875em;
+}
+.code-value__list {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-start: 0;
+  z-index: 10;
+  display: grid;
+  min-inline-size: 100%;
+  padding: 0.25rem;
+  border: 1px solid var(--code-line);
+  border-radius: var(--ds-radius-sm);
+  background: var(--code-bg-raised);
+  color: var(--code-fg);
+  white-space: nowrap;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.35);
+}
+.code-value__option {
+  display: block;
+  padding: 0.125rem 0.5rem 0.125rem 1.5rem;
+  border-radius: calc(var(--ds-radius-sm) - 1px);
+  cursor: pointer;
+}
+.code-value__option:hover {
+  background: color-mix(in srgb, var(--code-fg) 12%, transparent);
+}
+.code-value__option[aria-selected='true'] {
+  font-weight: 700;
+  background-image: linear-gradient(var(--code-keyword), var(--code-keyword));
+  background-repeat: no-repeat;
+  background-size: 0.375rem 0.375rem;
+  background-position: 0.5rem center;
+}
+.code-value__option:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Slideshow of several images per change (Input Lea 21.12.2026). Without JavaScript all
+   slides show one below the other; the controls stay hidden. */
+.slideshow {
+  display: block;
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-lg);
+  background: hsl(var(--muted));
+}
+.slideshow__slides {
+  display: grid;
+  gap: var(--ds-space-6);
+}
+.slideshow__slide {
+  margin: 0;
+}
+.slideshow__slide[hidden] {
+  display: none;
+}
+.slideshow__slide picture {
+  display: block;
+}
+.slideshow__caption {
+  margin-top: var(--ds-space-3);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+}
+.slideshow__controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-4);
+}
+.slideshow__controls[hidden] {
+  display: none;
+}
+.slideshow__status {
+  margin: 0;
+  min-inline-size: 4.5em;
+  font-size: var(--ds-text-sm);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off'], [data-motion='reduced']) .slideshow[data-ready] .slideshow__slide {
+    animation: slideshow-fade 0.2s ease-out;
+  }
+}
+@keyframes slideshow-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Provisional until the design system's Badge component (task 2.3) */
@@ -1490,68 +1864,77 @@ body.has-rail {
   justify-content: center;
 }
 
+/* Three text sizes only (Input Lea 20.12.2026): display for the headline, one body size
+   shared by subline and prompt, one small size for the note and suggestions. All
+   parts share one column width, so they read as one block. */
+.hero--tool {
+  --hero-body: clamp(var(--ds-text-base), 0.9rem + 0.4vw, var(--ds-text-lg));
+  --hero-small: var(--ds-text-sm);
+  --hero-column: 46rem;
+}
+
 .hero--tool .hero__inner {
   width: 100%;
-  max-width: 60rem;
+  max-width: 56rem;
   text-align: center;
 }
 
 .hero--tool .hero__title {
   max-width: none;
   margin-inline: auto;
-  margin-bottom: var(--ds-space-4);
-  font-size: clamp(2.25rem, 1rem + 5vw, 5rem);
-  font-weight: 750;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  margin-bottom: var(--ds-space-5);
+  font-size: clamp(2.25rem, 1.1rem + 4vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .hero__subline {
-  margin: 0 auto var(--ds-space-10);
-  font-size: clamp(var(--ds-text-lg), 1rem + 0.6vw, var(--ds-text-xl));
+  max-width: 36rem;
+  margin: 0 auto var(--ds-space-8);
+  font-size: var(--hero-body);
   color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+
+/* The field keeps the column width; the suggestions may run wider, so they stay on one
+   line on desktop. */
+.hero--tool .prompt__form {
+  max-width: var(--hero-column);
+  margin-inline: auto;
 }
 
 .hero--tool .prompt__form {
-  min-height: 5rem;
-  padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-3) var(--ds-space-4);
+  min-height: 4rem;
+  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-3);
   gap: var(--ds-space-3);
-  border: 2px solid hsl(var(--foreground));
+  /* 0.55 keeps the field boundary above 3:1 (WCAG 1.4.11) in both schemes. */
+  border: var(--ds-border-width) solid hsl(var(--foreground) / 0.55);
   border-radius: var(--ds-radius-lg);
   text-align: start;
 }
 
-@media (min-width: 48rem) {
-  .hero--tool .prompt__form {
-    min-height: 6rem;
-    padding-inline-start: var(--ds-space-5);
-  }
+.hero--tool .prompt__trigger:hover {
+  border-color: hsl(var(--foreground) / 0.7);
 }
 
 .hero--tool .prompt__placeholder,
 .hero--tool .prompt__input {
-  font-size: var(--ds-text-lg);
-}
-
-@media (min-width: 48rem) {
-  .hero--tool .prompt__placeholder,
-  .hero--tool .prompt__input {
-    font-size: var(--ds-text-xl);
-  }
+  font-size: var(--hero-body);
 }
 
 .hero--tool .prompt__send,
 .hero--tool .prompt__submit {
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: var(--ds-radius-md);
 }
 
 .prompt__avatar {
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: var(--ds-radius-full);
   object-fit: cover;
 }
@@ -1561,7 +1944,9 @@ body.has-rail {
 }
 
 .hero--tool .prompt__note {
-  margin-top: var(--ds-space-3);
+  margin: var(--ds-space-3) auto var(--ds-space-4);
+  font-size: var(--hero-small);
+  color: hsl(var(--site-hint));
   text-align: center;
 }
 
@@ -1571,10 +1956,18 @@ body.has-rail {
 
 .hero--tool .prompt__suggestions .ds-button {
   height: auto;
-  min-height: var(--ds-control-md);
-  padding-inline: var(--ds-space-4);
+  min-height: var(--ds-control-sm);
+  padding-inline: var(--ds-space-3);
+  border-color: hsl(var(--foreground) / 0.15);
   border-radius: var(--ds-radius-full);
-  font-size: var(--ds-text-sm);
+  font-size: var(--hero-small);
+  font-weight: var(--ds-weight-regular);
+  color: hsl(var(--muted-foreground));
+}
+
+.hero--tool .prompt__suggestions .ds-button:hover {
+  border-color: hsl(var(--foreground) / 0.4);
+  color: hsl(var(--foreground));
 }
 
 .hero--tool .hero__inner > p,
@@ -1792,14 +2185,10 @@ body.has-rail {
 
 /* Skill explorer */
 
-.skills__view {
-  max-width: 18rem;
-  margin: var(--ds-space-6) 0;
-}
-
 .skills__explorer {
   display: grid;
   gap: var(--ds-space-8);
+  margin-top: var(--ds-space-6);
 }
 
 @media (min-width: 64rem) {
@@ -1885,24 +2274,6 @@ button.skill-chip[aria-pressed='true'] {
   display: inline-block;
   margin-top: var(--ds-space-4);
   font-weight: var(--ds-weight-semibold);
-}
-
-.skills__tokens {
-  max-height: 32rem;
-  margin: 0;
-  padding: var(--ds-space-6);
-  overflow: auto;
-  border-radius: var(--ds-radius-lg);
-  background: hsl(var(--foreground));
-  color: hsl(var(--background));
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: var(--ds-text-sm);
-  line-height: 1.6;
-}
-
-.skills__tokens:focus-visible {
-  outline: var(--ds-focus-outline);
-  outline-offset: var(--ds-focus-ring-offset);
 }
 
 .skills-static {
@@ -2005,4 +2376,300 @@ button.skill-chip[aria-pressed='true'] {
 /* The cue sits in reserved space at the bottom, so it never covers the suggestions. */
 .hero--tool {
   padding-bottom: calc(var(--ds-space-8) + 3rem);
+}
+
+/* Brand logo in headlines, e.g. the DB logo in "DB Design System" (Input Lea 20.12.2026). */
+.project-name__logo {
+  display: inline-block;
+  height: 0.78em;
+  width: auto;
+  vertical-align: -0.04em;
+}
+
+/* Case study: headline badges, takeaways and the figures toggletip (Input Lea 20.12.2026). */
+
+/* Change heading: filled, static pill with number and name, then the rest of the title. */
+.case__change-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  margin: 0;
+  font-size: var(--ds-text-lg);
+}
+
+/* Headline badge: filled in the accent colour, static (Input Lea 20.12.2026). */
+.case__change-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding: 0 var(--ds-space-4) 0 0;
+  border-radius: var(--ds-radius-full);
+  background: hsl(var(--site-accent) / 0.14);
+  color: hsl(var(--site-accent));
+  /* Same size and weight as the title text next to it (Input Lea 20.12.2026). */
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.case__change-pill-number {
+  /* Larger number, flush with the badge edge (Input Lea 20.12.2026). */
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: var(--ds-text-lg);
+  background: hsl(var(--site-accent));
+  color: hsl(var(--site-accent-foreground));
+}
+
+.case__change-head .case__change-title {
+  margin: 0;
+}
+
+/* Toggletip for the figures behind a takeaway. */
+/* Info button as a small filled badge. */
+.case__toggletip-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: var(--ds-space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  /* Neutral, not accent-coloured (Input Lea 20.12.2026). */
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font: var(--ds-weight-semibold) var(--ds-text-xs) / 1 var(--site-font-display, inherit);
+  vertical-align: text-bottom;
+  cursor: pointer;
+}
+
+.case__toggletip-button:focus-visible {
+  outline: var(--ds-focus-outline);
+  outline-offset: var(--ds-focus-ring-offset);
+}
+
+/* Opens above the info button; below if there is no room (positioned by the script). */
+.case__toggletip {
+  position: fixed;
+  z-index: 50;
+  width: min(18rem, calc(100vw - 2rem));
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  /* Same border as the rail navigation (Input Lea 20.12.2026). */
+  border: var(--ds-border-width) solid hsl(var(--border));
+  border-radius: var(--ds-radius-lg);
+  box-shadow: 0 8px 24px hsl(var(--foreground) / 0.12);
+  border-radius: var(--ds-radius-md, var(--ds-radius-lg));
+  background: hsl(var(--background));
+}
+
+.case__toggletip[hidden] {
+  display: none;
+}
+
+.case__toggletip-figures {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case__toggletip-source {
+  margin: 0;
+  font-size: var(--ds-text-xs);
+  color: hsl(var(--muted-foreground));
+}
+
+/* Chapter navigation: the number sits flush in the pill, without padding around it. */
+.case__chapter {
+  padding: 0 var(--ds-space-3) 0 0;
+}
+
+.case__chapter .case__chapter-number {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: calc(-1 * var(--ds-border-width)) 0 calc(-1 * var(--ds-border-width))
+    calc(-1 * var(--ds-border-width));
+}
+
+/* Impact & Learnings: a number badge at the start of each column. */
+.case__takeaway-number {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: var(--ds-space-2);
+  font-size: var(--ds-text-lg);
+  background: hsl(var(--site-accent));
+  color: hsl(var(--site-accent-foreground));
+}
+
+/* Impact & Learnings: number centred in its column; card neutral grey like the figures card
+   at the top (Input Lea 20.12.2026). */
+.case__takeaway-number {
+  justify-self: center;
+}
+
+#takeaways.case__section--tinted {
+  background: hsl(var(--muted));
+}
+
+/* More room below the change heading, about half the gap above it (Input Lea 20.12.2026). */
+.case__change > .case__change-head {
+  margin-bottom: var(--ds-space-4);
+}
+
+/* Section headings keep clear of the first item, so the item reads as part of the content
+   below, not of the heading (Input Lea 20.12.2026). */
+.case__section > h2 {
+  margin-bottom: var(--ds-space-12);
+}
+
+/* Anchor navigation on the right (Input Lea 20.12.2026): progress dots without a line.
+   Sections already passed are filled, the current one is filled with a ring, the ones ahead
+   are outlined. Labels right-aligned, dots on the right edge, so nothing moves when the current
+   label turns bold. Animated unless reduced motion. Only where there is room next to the case. */
+.case-toc {
+  display: none;
+}
+
+@media (min-width: 85rem) {
+  .case-toc {
+    position: fixed;
+    top: 50%;
+    /* Clear of the content on every width; on very wide screens not too far out. */
+    right: max(var(--ds-space-8), calc((100vw - var(--site-container)) / 2 - 8rem));
+    z-index: 1;
+    display: block;
+    transform: translateY(-50%);
+  }
+}
+
+.case-toc__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-toc__link {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding-block: 0.3rem;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--ds-text-sm);
+  text-align: right;
+  text-decoration: none;
+}
+
+.case-toc__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+}
+
+.case-toc__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid hsl(var(--muted-foreground) / 0.6);
+  border-radius: var(--ds-radius-full);
+  background: transparent;
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    transform 240ms ease;
+}
+
+.case-toc__link[data-state='past'] .case-toc__dot {
+  border-color: hsl(var(--site-accent));
+  background: hsl(var(--site-accent));
+}
+
+.case-toc__link[aria-current='location'] {
+  color: hsl(var(--foreground));
+  font-weight: var(--ds-weight-semibold);
+}
+
+.case-toc__link[aria-current='location'] .case-toc__dot {
+  border-color: hsl(var(--site-accent));
+  background: hsl(var(--site-accent));
+  box-shadow: 0 0 0 4px hsl(var(--site-accent) / 0.2);
+  transform: scale(1.25);
+}
+
+.case-toc__link:hover {
+  color: hsl(var(--foreground));
+}
+
+.case-toc__link:focus-visible {
+  outline: var(--ds-focus-outline);
+  outline-offset: var(--ds-focus-ring-offset);
+  border-radius: var(--ds-radius-sm, 0.25rem);
+}
+
+/* Sub-headings expand below the current section (Input Lea 20.12.2026). */
+.case-toc__sub {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 280ms ease,
+    opacity 200ms ease,
+    visibility 0s linear 280ms;
+}
+
+.case-toc__sub[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.case-toc__sub-list {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.case-toc__link--sub {
+  padding-block: 0.2rem;
+  font-size: var(--ds-text-xs);
+}
+
+.case-toc__link--sub .case-toc__dot {
+  width: 0.375rem;
+  height: 0.375rem;
+}
+
+.case-toc__link--sub[aria-current='location'] .case-toc__dot {
+  box-shadow: 0 0 0 3px hsl(var(--site-accent) / 0.2);
+}
+
+:root[data-motion='off'] .case-toc__sub {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .case-toc__sub {
+    transition: none;
+  }
+}
+
+:root[data-motion='off'] .case-toc__dot {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .case-toc__dot {
+    transition: none;
+  }
 }

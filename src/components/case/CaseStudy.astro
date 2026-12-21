@@ -1,12 +1,14 @@
 ---
+import { emphasis } from '../../lib/emphasis';
 import MetricValue from '../MetricValue.astro';
+import ChangeVisual from './ChangeVisual.astro';
 import { getContent } from '../../lib/content/load';
 import type { Project } from '../../lib/content/schema';
 import { projectHref } from '../../lib/links';
 import { localizedPath, t, type Locale } from '../../i18n/ui';
 
 /**
- * Case-study body (Requirement 4): benefit title, key decision, fact sheet, problem,
+ * Case-study body (Requirement 4): benefit title, summary (project, role, key figures), fact sheet, problem,
  * changes, result, role, skills and cross-links. Used by the standalone page and by the
  * full-screen overlay on the home page, so both always show the same content.
  * Section ids are the evidence anchors of the content model (schema.caseAnchors).
@@ -36,15 +38,83 @@ const chapters = focusSlug
 const chapterIndex = chapters.findIndex((x) => x.slug === p.slug);
 const cardLabel = (other: Project) => {
   const i = chapters.findIndex((x) => x.slug === other.slug);
+  // Chapters show their number as a badge instead of the word "Kapitel" (Input Lea 20.12.2026).
   return i >= 0 && other.chapterTitle
-    ? `${t(locale, 'case.chapter')} ${i + 1} · ${other.chapterTitle[locale]}`
-    : other.facts.project[locale];
+    ? { number: i + 1, text: other.chapterTitle[locale] }
+    : { number: undefined, text: other.facts.project[locale] };
 };
-const decisionMetric = metric(p.decision.metric);
-const impactMetric = metric(p.impact.metric);
+// One shared source is shown once below the figures, as a footnote (Input Lea 20.12.2026).
+const asOfText = (asOf: string) => {
+  const [year, month] = asOf.split('-');
+  return month ? `${month}/${year}` : year;
+};
+const sameSource = (list: NonNullable<ReturnType<typeof metric>>[]) =>
+  list.length > 1 &&
+  list.every((m) => m.source[locale] === list[0]!.source[locale] && m.asOf === list[0]!.asOf);
+// Anchor navigation on the right (Input Lea 20.12.2026): the sections with a heading.
+type TocItem = { id: string; label: string; children?: { id: string; label: string }[] };
+const toc: TocItem[] = [
+  { id: 'summary', label: t(locale, 'case.summary') },
+  { id: 'problem', label: t(locale, 'case.problem') },
+  {
+    id: 'changes',
+    label: p.changesTitle?.[locale] ?? t(locale, 'case.changes'),
+    // Sub-headings: the building block names (before the colon), expanded while current.
+    children: p.changes.map((change, index) => {
+      const what = change.what[locale];
+      const cut = what.indexOf(': ');
+      return { id: `change-${index + 1}`, label: cut > 0 ? what.slice(0, cut) : what };
+    }),
+  },
+  { id: 'takeaways', label: t(locale, 'case.takeaways') },
+  { id: 'skills-used', label: t(locale, 'case.skills') },
+];
+const summaryMetrics = p.summary.metrics
+  .map((id) => metric(id))
+  .filter((m): m is NonNullable<typeof m> => Boolean(m));
+const sharedSource =
+  summaryMetrics.length > 1 &&
+  summaryMetrics.every(
+    (m) =>
+      m.source[locale] === summaryMetrics[0]!.source[locale] && m.asOf === summaryMetrics[0]!.asOf,
+  );
 ---
 
 <article class="case" data-case-slug={p.slug}>
+  <nav class="case-toc" aria-label={t(locale, 'case.toc')} data-case-toc>
+    <ol class="case-toc__list" role="list">
+      {toc.map((item) => (
+        <li>
+          <a class="case-toc__link" href={`#${item.id}`} data-toc-target={item.id}>
+            <span class="case-toc__mark" aria-hidden="true">
+              <span class="case-toc__dot" />
+            </span>
+            <span class="case-toc__label">{item.label}</span>
+          </a>
+          {item.children && item.children.length > 1 && (
+            <div class="case-toc__sub" data-toc-sub>
+              <ol class="case-toc__sub-list" role="list">
+                {item.children.map((child) => (
+                  <li>
+                    <a
+                      class="case-toc__link case-toc__link--sub"
+                      href={`#${child.id}`}
+                      data-toc-child={child.id}
+                    >
+                      <span class="case-toc__mark" aria-hidden="true">
+                        <span class="case-toc__dot" />
+                      </span>
+                      <span class="case-toc__label">{child.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
   <header class="case__header">
     <p class="hero__eyebrow case__eyebrow">{p.facts.project[locale]}</p>
     {chapters.length > 1 && (
@@ -68,67 +138,101 @@ const impactMetric = metric(p.impact.metric);
     <h1 class="case__title" id="case-title">
       {p.title[locale]}
     </h1>
-    <section class="case__decision" id="decision" aria-labelledby="decision-title">
-      <h2 class="case__label" id="decision-title">
-        {t(locale, 'case.decision')}
-      </h2>
-      <p class="case__decision-text">
-        {`${p.decision.chose[locale]} ${p.decision.because[locale]} `}
-        <strong>{p.decision.result[locale]}</strong>
-      </p>
-      {decisionMetric && <MetricValue metric={decisionMetric} locale={locale} size="lg" />}
-    </section>
-  </header>
-
-  <section class="case__section" id="facts" aria-labelledby="facts-title">
-    <h2 class="case__label" id="facts-title">
-      {t(locale, 'case.facts')}
-    </h2>
-    <dl class="case__facts">
-      <div>
-        <dt>{t(locale, 'case.project')}</dt>
-        <dd>{p.facts.project[locale]}</dd>
+    {/* Description and fact sheet side by side (2:1), then the key figures as cards with one
+        shared source below them (Input Lea 20.12.2026). */}
+    <div class="case__intro">
+      <section class="case__summary" id="summary" aria-labelledby="summary-title">
+        <h2 class="visually-hidden" id="summary-title">
+          {t(locale, 'case.summary')}
+        </h2>
+        <p class="case__summary-text">
+          {emphasis(p.summary.text[locale]).map((s) =>
+            s.strong ? <strong>{s.text}</strong> : s.text,
+          )}
+        </p>
+      </section>
+      <section class="case__fact-sheet" id="facts" aria-labelledby="facts-title">
+        <h2 class="visually-hidden" id="facts-title">
+          {t(locale, 'case.facts')}
+        </h2>
+        <dl class="case__facts">
+          {/* No project row: the name stands above the title (Input Lea 20.12.2026). */}
+          <div>
+            <dt>{t(locale, 'case.kind')}</dt>
+            <dd>{p.facts.kind[locale]}</dd>
+          </div>
+          {p.facts.agency && (
+            <div>
+              <dt>{t(locale, 'case.agency')}</dt>
+              <dd>{p.facts.agency[locale]}</dd>
+            </div>
+          )}
+          {p.facts.client && (
+            <div>
+              <dt>{t(locale, p.facts.agency ? 'case.customer' : 'case.client')}</dt>
+              <dd>{p.facts.client[locale]}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{t(locale, 'case.role')}</dt>
+            <dd>{p.facts.role[locale]}</dd>
+          </div>
+          <div>
+            <dt>{t(locale, 'case.period')}</dt>
+            <dd>{p.facts.period[locale]}</dd>
+          </div>
+          {p.facts.team && (
+            <div>
+              <dt>{t(locale, 'case.team')}</dt>
+              <dd>{p.facts.team[locale]}</dd>
+            </div>
+          )}
+          {p.facts.links.length > 0 && (
+            <div>
+              <dt>{t(locale, 'case.links')}</dt>
+              <dd>
+                <ul class="link-list" role="list">
+                  {p.facts.links.map((link) => (
+                    <li>
+                      <a href={link.href} rel="noopener">
+                        {link.label[locale]}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )}
+        </dl>
+      </section>
+    </div>
+    {summaryMetrics.length > 0 && (
+      <div class="case__figures">
+        <ul class="case__metric-cards" role="list">
+          {summaryMetrics.map((m) => (
+            <li>
+              <MetricValue metric={m} locale={locale} size="lg" hideSource={sharedSource} />
+            </li>
+          ))}
+        </ul>
+        {sharedSource && summaryMetrics[0] && (
+          <p class="case__summary-source">
+            {t(locale, 'metric.source')}: {summaryMetrics[0].source[locale]},{' '}
+            {asOfText(summaryMetrics[0].asOf)}
+            {summaryMetrics.some((m) => !m.approved) && (
+              <span class="metric__flag"> · {t(locale, 'metric.unapproved')}</span>
+            )}
+          </p>
+        )}
       </div>
-      <div>
-        <dt>{t(locale, 'case.kind')}</dt>
-        <dd>{p.facts.kind[locale]}</dd>
-      </div>
-      <div>
-        <dt>{t(locale, 'case.role')}</dt>
-        <dd>{p.facts.role[locale]}</dd>
-      </div>
-      <div>
-        <dt>{t(locale, 'case.period')}</dt>
-        <dd>{p.facts.period[locale]}</dd>
-      </div>
-      <div>
-        <dt>{t(locale, 'case.team')}</dt>
-        <dd>{p.facts.team[locale]}</dd>
-      </div>
-      {p.facts.links.length > 0 && (
-        <div>
-          <dt>{t(locale, 'case.links')}</dt>
-          <dd>
-            <ul class="link-list" role="list">
-              {p.facts.links.map((link) => (
-                <li>
-                  <a href={link.href} rel="noopener">
-                    {link.label[locale]}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </dd>
-        </div>
-      )}
-    </dl>
+    )}
     {p.supports && (
       <p class="case__supports">
         <span class="case__label">{t(locale, 'case.supports')}</span>
         {p.supports[locale]}
       </p>
     )}
-  </section>
+  </header>
 
   <section class="case__section" id="problem" aria-labelledby="problem-title">
     <h2 id="problem-title">{t(locale, 'case.problem')}</h2>
@@ -145,15 +249,30 @@ const impactMetric = metric(p.impact.metric);
   </section>
 
   <section class="case__section" id="changes" aria-labelledby="changes-title">
-    <h2 id="changes-title">{t(locale, 'case.changes')}</h2>
+    <h2 id="changes-title">{p.changesTitle?.[locale] ?? t(locale, 'case.changes')}</h2>
     <ol class="case__changes" role="list">
       {p.changes.map((change, index) => (
         <li class="case__change" id={`change-${index + 1}`}>
-          <p class="case__change-number" aria-hidden="true">
-            {String(index + 1).padStart(2, '0')}
-          </p>
+          {/* Number and title in one row, content below without indent (Input Lea 20.12.2026). */}
+          {(() => {
+            // Filled pill (static): number and the part of the title before the first colon,
+            // the rest of the title follows (Input Lea 20.12.2026).
+            const what = change.what[locale];
+            const cut = what.indexOf(': ');
+            const name = cut > 0 ? what.slice(0, cut) : '';
+            const rest = cut > 0 ? what.slice(cut + 2) : what;
+            return (
+              <h3 class="case__change-head">
+                <span class="case__change-pill">
+                  <span class="case__chapter-number case__change-pill-number">{index + 1}</span>
+                  {name && <span class="case__change-pill-name">{name}</span>}
+                </span>
+                {name && <span class="visually-hidden">: </span>}
+                <span class="case__change-title">{rest}</span>
+              </h3>
+            );
+          })()}
           <div>
-            <h3 class="case__change-title">{change.what[locale]}</h3>
             {change.ownWork && <p class="case-badge">{t(locale, 'case.ownWork')}</p>}
             <dl class="case__change-details">
               <div>
@@ -178,34 +297,76 @@ const impactMetric = metric(p.impact.metric);
               )}
             </dl>
           </div>
+          {change.visual && (
+            <ChangeVisual visual={change.visual} slug={p.slug} locale={locale} index={index + 1} />
+          )}
         </li>
       ))}
     </ol>
   </section>
 
-  <section class="case__section" id="impact" aria-labelledby="impact-title">
-    <h2 id="impact-title">{t(locale, 'case.impact')}</h2>
-    <div class="case__impact">
-      <p class="case__impact-text">{p.impact.text[locale]}</p>
-      {impactMetric && <MetricValue metric={impactMetric} locale={locale} size="lg" />}
-    </div>
-  </section>
-
-  <section class="case__section" id="contribution" aria-labelledby="contribution-title">
-    <h2 id="contribution-title">{t(locale, 'case.contribution')}</h2>
-    <ul class="case__contribution">
-      {p.contribution.map((item) => (
-        <li>{item[locale]}</li>
-      ))}
+  {/* One closing section instead of result, role and learnings (Input Lea 20.12.2026). */}
+  <section
+    class="case__section case__section--tinted"
+    id="takeaways"
+    aria-labelledby="takeaways-title"
+  >
+    <h2 id="takeaways-title">{t(locale, 'case.takeaways')}</h2>
+    {/* Equal columns; figures hide behind an info toggletip at the end of the point they back
+        (Input Lea 20.12.2026). Without JS the figures stay visible below the text. */}
+    <ul class="case__takeaways" role="list">
+      {p.takeaways.map((k, i) => {
+        const figures = k.metrics
+          .map((id) => metric(id))
+          .filter((m): m is NonNullable<typeof m> => Boolean(m));
+        const tipId = `takeaway-tip-${i + 1}`;
+        return (
+          <li class="case__takeaway">
+            <span class="case__chapter-number case__takeaway-number" aria-hidden="true">
+              {i + 1}
+            </span>
+            <p class="case__takeaway-thesis">{k.thesis[locale]}</p>
+            <p class="case__takeaway-impact">
+              {k.impact[locale]}
+              {figures.length > 0 && (
+                <button
+                  type="button"
+                  class="case__toggletip-button"
+                  aria-expanded="false"
+                  aria-controls={tipId}
+                  aria-label={t(locale, 'case.figures')}
+                  hidden
+                  data-toggletip
+                >
+                  i
+                </button>
+              )}
+            </p>
+            {figures.length > 0 && (
+              <div class="case__toggletip" id={tipId} data-toggletip-panel>
+                <ul class="case__toggletip-figures" role="list">
+                  {figures.map((m) => (
+                    <li>
+                      <MetricValue metric={m} locale={locale} hideSource={sameSource(figures)} />
+                    </li>
+                  ))}
+                </ul>
+                {sameSource(figures) && figures[0] && (
+                  <p class="case__toggletip-source">
+                    {t(locale, 'metric.source')}: {figures[0].source[locale]},{' '}
+                    {asOfText(figures[0].asOf)}
+                    {figures.some((m) => !m.approved) && (
+                      <span class="metric__flag"> · {t(locale, 'metric.unapproved')}</span>
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   </section>
-
-  {p.learned && (
-    <section class="case__section" id="learned" aria-labelledby="learned-title">
-      <h2 id="learned-title">{t(locale, 'case.learned')}</h2>
-      <p class="case__learned">{p.learned[locale]}</p>
-    </section>
-  )}
 
   <section class="case__section" id="skills-used" aria-labelledby="skills-used-title">
     <h2 id="skills-used-title">{t(locale, 'case.skills')}</h2>
@@ -214,9 +375,8 @@ const impactMetric = metric(p.impact.metric);
         const skill = skillLabels.get(id);
         return skill ? (
           <li>
-            <a class="skill-chip" href={`${localizedPath(locale, '/cv/')}#skills`}>
-              {skill.label}
-            </a>
+            {/* Plain list, not linked or interactive (Input Lea 20.12.2026). */}
+            <span class="skill-chip skill-chip--plain">{skill.label}</span>
           </li>
         ) : null;
       })}
@@ -229,7 +389,14 @@ const impactMetric = metric(p.impact.metric);
       {related.map((other) => (
         <li>
           <a class="ds-card case__related-card" href={projectHref(locale, other.slug)}>
-            <span class="project-card__project">{cardLabel(other)}</span>
+            <span class="project-card__project">
+              {cardLabel(other).number !== undefined && (
+                <span class="case__chapter-number project-card__chapter-number">
+                  {cardLabel(other).number}
+                </span>
+              )}
+              {cardLabel(other).text}
+            </span>
             <span class="case__related-title">{other.title[locale]}</span>
             <span class="project-card__line">{other.oneLiner[locale]}</span>
           </a>
@@ -251,3 +418,124 @@ const impactMetric = metric(p.impact.metric);
     </ul>
   </section>
 </article>
+
+<script>
+  // Toggletip for figures: opens on hover (mouse) or click/tap, above the info button, or
+  // below it if there is no room at the top. Escape or a click outside closes it.
+  const GAP = 8;
+  const place = (button: HTMLElement, panel: HTMLElement) => {
+    const b = button.getBoundingClientRect();
+    const width = panel.offsetWidth;
+    const left = Math.min(Math.max(8, b.left + b.width / 2 - width / 2), innerWidth - width - 8);
+    const above = b.top - panel.offsetHeight - GAP;
+    panel.style.left = `${left}px`;
+    panel.style.top = `${above >= 8 ? above : b.bottom + GAP}px`;
+  };
+  const setup = (root: ParentNode) => {
+    for (const button of root.querySelectorAll<HTMLButtonElement>(
+      '[data-toggletip]:not([data-toggletip-ready])',
+    )) {
+      const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+      if (!panel) continue;
+      button.dataset.toggletipReady = '';
+      button.hidden = false;
+      panel.hidden = true;
+      let pinned = false;
+      const show = () => {
+        panel.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        place(button, panel);
+      };
+      const hide = () => {
+        pinned = false;
+        panel.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+      };
+      const hover = matchMedia('(hover: hover) and (pointer: fine)');
+      button.addEventListener('mouseenter', () => hover.matches && show());
+      button.addEventListener('mouseleave', () => hover.matches && !pinned && hide());
+      button.addEventListener('click', () => {
+        if (pinned) hide();
+        else {
+          pinned = true;
+          show();
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !panel.hidden) {
+          hide();
+          button.focus();
+        }
+      });
+      document.addEventListener('click', (event) => {
+        const target = event.target as Node;
+        if (!panel.hidden && !panel.contains(target) && !button.contains(target)) hide();
+      });
+      addEventListener('scroll', () => !panel.hidden && place(button, panel), true);
+      addEventListener('resize', () => !panel.hidden && place(button, panel));
+    }
+  };
+  setup(document);
+  new MutationObserver(() => setup(document)).observe(document.body, {
+    childList: true,
+    subtree: true,
+  });
+</script>
+
+<script>
+  // Anchor navigation (with sub-headings for the building blocks): the section in view is the current one; dots before it are filled
+  // (progress), the current one has a ring, the ones after it are outlined. Works on the page and in the overlay, which
+  // scrolls its own dialog (scroll events are caught in the capture phase).
+  const initToc = (nav: HTMLElement) => {
+    if (nav.dataset.tocReady !== undefined) return;
+    nav.dataset.tocReady = '';
+    const article = nav.closest('article');
+    if (!article) return;
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-toc-target]')];
+    const sections = links.map((link) =>
+      article.querySelector<HTMLElement>(`#${CSS.escape(link.dataset.tocTarget ?? '')}`),
+    );
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!nav.isConnected) return;
+      const line = innerHeight * 0.35;
+      let current = 0;
+      sections.forEach((section, i) => {
+        if (section && section.getBoundingClientRect().top <= line) current = i;
+      });
+      const mark = (link: HTMLElement, i: number, at: number) => {
+        link.dataset.state = i < at ? 'past' : i === at ? 'current' : 'next';
+        if (i === at) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      };
+      links.forEach((link, i) => {
+        mark(link, i, current);
+        // Sub-headings open while their section is current; hidden ones are inert.
+        const sub = link.parentElement?.querySelector<HTMLElement>('[data-toc-sub]');
+        if (!sub) return;
+        const open = i === current;
+        sub.dataset.open = String(open);
+        sub.inert = !open;
+        const children = [...sub.querySelectorAll<HTMLAnchorElement>('[data-toc-child]')];
+        let at = -1;
+        children.forEach((child, j) => {
+          const target = article.querySelector<HTMLElement>(
+            `#${CSS.escape(child.dataset.tocChild ?? '')}`,
+          );
+          if (target && target.getBoundingClientRect().top <= line) at = j;
+        });
+        children.forEach((child, j) => mark(child, j, open ? at : -1));
+      });
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    addEventListener('scroll', schedule, { capture: true, passive: true });
+    addEventListener('resize', schedule);
+    update();
+  };
+  const setupToc = () => document.querySelectorAll<HTMLElement>('[data-case-toc]').forEach(initToc);
+  setupToc();
+  new MutationObserver(setupToc).observe(document.body, { childList: true, subtree: true });
+</script>

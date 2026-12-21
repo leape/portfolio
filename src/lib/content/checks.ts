@@ -15,6 +15,7 @@ import {
   type Profile,
   type Project,
   type Skills,
+  visualMedia,
 } from './schema';
 
 export type ContentBundle = {
@@ -39,9 +40,10 @@ export type Issue = {
   message: string;
 };
 
-/** Case-study prose limits per language (Requirement 4.4). */
+/** Case-study prose guide per language (Requirement 4.4). Orientation only, never a build
+ *  error (Input Lea 20.12.2026): a note from WORDS_WARN, a clearer one above WORDS_MAX. */
 export const WORDS_WARN = 380;
-export const WORDS_MAX = 430;
+export const WORDS_MAX = 450;
 
 /** Skill that marks projects with AI use (Requirement 2.7). */
 export const AI_SKILL = 'ai-workflows';
@@ -136,16 +138,12 @@ export function proseWords(project: Project, lang: 'de' | 'en'): number {
   const texts = [
     project.oneLiner,
     project.chapterLine,
-    project.decision.chose,
-    project.decision.because,
-    project.decision.result,
+    project.summary.text,
     project.supports,
     project.problem.business,
     project.problem.user,
     ...project.changes.flatMap((c) => [c.what, c.decision, c.constraint, c.aiUse, c.myPart]),
-    project.impact.text,
-    ...project.contribution,
-    project.learned,
+    ...project.takeaways.flatMap((k) => [k.thesis, k.impact]),
   ];
   return texts.reduce((sum, text) => sum + (text ? countWords(text[lang]) : 0), 0);
 }
@@ -237,22 +235,28 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
     const file = `projects/${p.slug}.yaml`;
     // Metrics are required for projects with AI use, optional otherwise (Requirement 4.2).
     const usesAi = p.skills.includes(AI_SKILL);
-    for (const [path, metricId] of [
-      ['decision.metric', p.decision.metric],
-      ['impact.metric', p.impact.metric],
-    ] as const) {
-      if (metricId) usedMetric(`${file} › ${path}`, metricId);
-      else if (usesAi) {
-        add('error', `${file} › ${path}`, `Projects with AI use need a metric (Requirement 4.2)`);
-      }
+    p.summary.metrics.forEach((metricId, i) =>
+      usedMetric(`${file} › summary.metrics[${i}]`, metricId),
+    );
+    if (p.summary.metrics.length === 0 && usesAi) {
+      add(
+        'error',
+        `${file} › summary.metrics`,
+        `Projects with AI use need a metric (Requirement 4.2)`,
+      );
     }
+    p.takeaways.forEach((k, i) =>
+      k.metrics.forEach((metricId, j) =>
+        usedMetric(`${file} › takeaways[${i}].metrics[${j}]`, metricId),
+      ),
+    );
 
     if (!p.approved) add(strict, file, 'Case study texts are not approved by Lea yet');
-    if (!p.learned)
+    if (p.takeaways.length < 3)
       add(
         strict,
-        `${file} › learned`,
-        'Add one or two sentences on what Lea learned (Requirement 4.3)',
+        `${file} › takeaways`,
+        'Name three to four points under Impact & Learnings (Requirement 4.3)',
       );
     p.changes.forEach((c, index) => {
       if (!c.ownWork && !c.myPart) {
@@ -284,22 +288,36 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
       const words = proseWords(p, lang);
       if (words > WORDS_MAX) {
         add(
-          'error',
+          'warning',
           file,
-          `${words} words of prose in "${lang}", maximum is ${WORDS_MAX} (Requirement 4.4)`,
+          `${words} words of prose in "${lang}", well above the guide of ~400 (more than ${WORDS_MAX}, Requirement 4.4)`,
         );
       } else if (words > WORDS_WARN) {
         add('warning', file, `${words} words of prose in "${lang}", aim for at most ~400`);
       }
     }
 
-    for (const [index, m] of p.media.entries()) {
-      if (m.internal && !approvedInternal.has(`${p.slug}/${m.src}`)) {
-        add(
-          strict,
-          `${file} › media[${index}]`,
-          `Internal media "${p.slug}/${m.src}" is not approved in internal-assets.yaml (Requirement 11.3)`,
-        );
+    // Project media and image visuals of the changes; each distinct file once.
+    const mediaItems = [
+      ...p.media.map((m, index) => ({ m, where: `${file} › media[${index}]` })),
+      ...p.changes.flatMap((c, index) =>
+        visualMedia(c.visual).map((m, i) => ({
+          m,
+          where: `${file} › changes[${index}].visual${c.visual?.kind === 'images' ? `.images[${i}]` : ''}`,
+        })),
+      ),
+    ];
+    for (const { m, where } of mediaItems) {
+      if (!m.internal) continue;
+      const files = typeof m.src === 'string' ? [m.src] : [...new Set([m.src.de, m.src.en])];
+      for (const media of files) {
+        if (!approvedInternal.has(`${p.slug}/${media}`)) {
+          add(
+            strict,
+            where,
+            `Internal media "${p.slug}/${media}" is not approved in internal-assets.yaml (Requirement 11.3)`,
+          );
+        }
       }
     }
   }
