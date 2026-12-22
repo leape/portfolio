@@ -117,8 +117,6 @@ export const project = z
     chapterOf: id.optional(),
     /** Chapter name for focus and chapter, e.g. "Das System". */
     chapterTitle: i18n.optional(),
-    /** One line for the chapter card when it differs from the project's oneLiner. */
-    chapterLine: i18n.optional(),
     /** Benefit-oriented title (Requirement 4.1). */
     title: i18n,
     oneLiner: i18n,
@@ -168,6 +166,15 @@ export const project = z
       .max(4),
     skills: z.array(id).min(1),
     media: z.array(media).default([]),
+    /** Decorative image on the home card, light and optional dark (Input Lea 21.12.2026),
+     *  with an optional portrait version for narrow cards (Input Lea 22.12.2026). */
+    cardImage: z
+      .strictObject({
+        src: mediaSrc,
+        srcDark: mediaSrc.optional(),
+        mobile: z.strictObject({ src: mediaSrc, srcDark: mediaSrc.optional() }).optional(),
+      })
+      .optional(),
     /** Cross-links to other case studies, shown at the end (Input Lea 20.12.2026). */
     related: z.array(id).max(3).default([]),
     /** Only texts Lea has approved may be published. */

@@ -106,7 +106,8 @@ const milestones = [
         </h2>
         <p class="block__intro">{focus.oneLiner[locale]}</p>
       </header>
-      <div class="project-grid">
+      {/* Chapters 2:1; hovering or focusing the second one swaps the widths (site.css). */}
+      <div class="chapter-grid">
         {chapters.map((project, index) => (
           <ProjectCard
             project={project}
@@ -116,10 +117,14 @@ const milestones = [
             headingLevel="h3"
           />
         ))}
-        {main.map((project) => (
-          <ProjectCard project={project} locale={locale} variant="main" />
-        ))}
       </div>
+      {main.length > 0 && (
+        <div class="project-grid">
+          {main.map((project) => (
+            <ProjectCard project={project} locale={locale} variant="main" />
+          ))}
+        </div>
+      )}
 
       <div class="block__sub" id="earlier">
         <p class="block__eyebrow">{t(locale, 'home.earlierEyebrow')}</p>

@@ -138,7 +138,6 @@ function countWords(text: string): number {
 export function proseWords(project: Project, lang: 'de' | 'en'): number {
   const texts = [
     project.oneLiner,
-    project.chapterLine,
     project.summary.text,
     project.supports,
     project.problem.business,

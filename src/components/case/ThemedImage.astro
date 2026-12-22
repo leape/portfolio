@@ -12,12 +12,23 @@ export type ThemedSlide = {
   imageDark?: ImageMetadata | undefined;
   alt: string;
 };
-type Props = { slide: ThemedSlide };
-const { slide } = Astro.props;
+type Props = {
+  slide: ThemedSlide;
+  /** Class of the img; default: the case study image. */
+  class?: string;
+  sizes?: string;
+  widths?: number[];
+};
+const {
+  slide,
+  class: imageClass = 'case__visual-image',
+  sizes = '(min-width: 48rem) 40rem, 100vw',
+  widths = [480, 960, 1440, 1920],
+} = Astro.props;
 
 const common = {
-  widths: [480, 960, 1440, 1920],
-  sizes: '(min-width: 48rem) 40rem, 100vw',
+  widths,
+  sizes,
   formats: ['avif', 'webp'] as ('avif' | 'webp')[],
   alt: slide.alt,
   loading: 'lazy' as const,
@@ -27,18 +38,18 @@ const common = {
 {slide.imageDark ? (
   <>
     <Picture
-      class="case__visual-image"
+      class={imageClass}
       pictureAttributes={{ class: 'case__visual-picture--light' }}
       src={slide.image}
       {...common}
     />
     <Picture
-      class="case__visual-image"
+      class={imageClass}
       pictureAttributes={{ class: 'case__visual-picture--dark' }}
       src={slide.imageDark}
       {...common}
     />
   </>
 ) : (
-  <Picture class="case__visual-image" src={slide.image} {...common} />
+  <Picture class={imageClass} src={slide.image} {...common} />
 )}

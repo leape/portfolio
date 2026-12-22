@@ -689,6 +689,239 @@ body.has-rail {
   font-weight: var(--ds-weight-medium);
 }
 
+/* Chapters of the focus project (Input Lea 21./22.12.2026). Small screens stack both cards
+   with all content; wide screens below. */
+.chapter-grid {
+  display: grid;
+  gap: var(--ds-space-4);
+  margin-bottom: var(--ds-space-4);
+}
+
+.chapter-grid .project-card {
+  overflow: hidden;
+}
+
+/* Chapter cards kept simple (Input Lea 22.12.2026): the badge of the case page teasers, the
+   title in the display font as the largest text, one line, then the key figures, each a
+   value with a short label below. No sources (they are on the case page), no link text:
+   the whole card is the link. */
+.chapter-grid .project-card__badge {
+  margin-bottom: var(--ds-space-3);
+}
+
+.chapter-grid .project-card__title {
+  font-family: var(--site-font-display, inherit);
+  font-size: var(--ds-text-2xl);
+  font-weight: var(--ds-weight-heading);
+  letter-spacing: var(--ds-tracking-tight);
+  line-height: var(--ds-leading-tight);
+  text-wrap: balance;
+}
+
+.project-card__metrics {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card__metrics li {
+  display: grid;
+}
+
+.project-card__metric-value {
+  font-weight: var(--ds-weight-semibold);
+}
+
+.project-card__metric-label {
+  font-size: var(--ds-text-sm);
+  color: hsl(var(--muted-foreground));
+}
+
+/* Arrow at the bottom left; it nudges right on hover, like the teasers on the case pages. */
+.project-card__arrow {
+  display: grid;
+  justify-self: start;
+  margin-top: auto;
+  transition: transform 200ms ease;
+}
+
+.project-card:hover .project-card__arrow {
+  transform: translateX(0.25rem);
+}
+
+:root[data-motion='off'] .project-card__arrow {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .project-card__arrow {
+    transition: none;
+  }
+}
+
+/* Decorative image: positioned, so it fills the card height without setting it. The wide
+   screenshot is captured in the ratio of this area at full width (436 × 430 px, so 1200 × 1183),
+   so it shows uncropped there; the ratio follows the card content, so recapture after content
+   changes. When the area gets narrower than 9:10, the mobile view of the platform
+   replaces it (Input Lea 22.12.2026). */
+.project-card__media {
+  position: relative;
+  container-type: size;
+  aspect-ratio: 1200 / 1183;
+  overflow: hidden;
+  border: var(--ds-border-width) solid hsl(var(--border));
+  border-radius: var(--ds-radius-md);
+  pointer-events: none;
+}
+
+.project-card__shot,
+.project-card__shot picture {
+  position: absolute;
+  inset: 0;
+}
+
+.project-card__shot--narrow {
+  display: none;
+}
+
+@container (max-aspect-ratio: 9 / 10) {
+  .project-card__shot--wide:has(+ .project-card__shot--narrow) {
+    display: none;
+  }
+
+  .project-card__shot--narrow {
+    display: block;
+  }
+}
+
+.project-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Centred, and from the top: the head of the page stays in view. */
+  object-position: center top;
+}
+
+/* Phones: a portrait area for the mobile view. */
+@media (max-width: 39.99rem) {
+  .project-card__media {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* From 1024 px (Input Lea 22.12.2026; other grids switch at 768 px): the open card takes three quarters and shows its image and figure, the other
+   one only title and line. The first card is open; hovering or focusing the second opens it
+   instead (Input Lea 22.12.2026). Every card can carry an image; the parts fold the same way. */
+@media (min-width: 64rem) {
+  .chapter-grid {
+    --chapter-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --chapter-time: 450ms;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    /* Same height in both states, so the page below does not jump on hover. */
+    grid-auto-rows: minmax(30rem, auto);
+    transition: grid-template-columns var(--chapter-time) var(--chapter-ease);
+  }
+
+  .chapter-grid:has(> .project-card:nth-child(2):is(:hover, :focus-within)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+
+  /* Closed card: the figure folds away (rows 1fr → 0fr), the image column shrinks to 0. */
+  .chapter-grid .project-card__extra {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--chapter-time) var(--chapter-ease),
+      opacity 150ms ease;
+  }
+
+  .chapter-grid .project-card__extra-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* With an image: text on the left, the wider image on the right in the whole card height. */
+  .chapter-grid .project-card--media {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'body media'
+      'extra media'
+      'arrow media';
+    column-gap: 0;
+    transition:
+      grid-template-columns var(--chapter-time) var(--chapter-ease),
+      column-gap var(--chapter-time) var(--chapter-ease);
+  }
+
+  .chapter-grid .project-card--media .project-card__body {
+    grid-area: body;
+  }
+
+  .chapter-grid .project-card--media .project-card__extra {
+    grid-area: extra;
+  }
+
+  .chapter-grid .project-card--media .project-card__arrow {
+    grid-area: arrow;
+    align-self: end;
+  }
+
+  .chapter-grid .project-card__media {
+    grid-area: media;
+    aspect-ratio: auto;
+    min-height: 12rem;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  /* Open card: the first one by default, the second one while hovered or focused. */
+  .chapter-grid:not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
+    > .project-card:nth-child(1)
+    .project-card__extra,
+  .chapter-grid:has(> .project-card:nth-child(2):is(:hover, :focus-within))
+    > .project-card:nth-child(2)
+    .project-card__extra {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-delay: 0ms, 150ms;
+  }
+
+  .chapter-grid:not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
+    > .project-card--media:nth-child(1),
+  .chapter-grid:has(> .project-card:nth-child(2):is(:hover, :focus-within))
+    > .project-card--media:nth-child(2) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    column-gap: var(--ds-space-6);
+  }
+
+  .chapter-grid:not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
+    > .project-card:nth-child(1)
+    .project-card__media,
+  .chapter-grid:has(> .project-card:nth-child(2):is(:hover, :focus-within))
+    > .project-card:nth-child(2)
+    .project-card__media {
+    opacity: 1;
+    transition: opacity 250ms ease 150ms;
+  }
+}
+
+:root[data-motion='off'] .chapter-grid,
+:root[data-motion='off'] .chapter-grid * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .chapter-grid,
+  :root:not([data-motion='full']) .chapter-grid * {
+    transition: none !important;
+  }
+}
+
 /* Metric (provisional until the design system's Metric component, task 2.3) */
 
 .metric p {

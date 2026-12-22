@@ -127,6 +127,12 @@ describe('real content in src/content', () => {
           }
         }
       }
+      const card = p.cardImage
+        ? [p.cardImage, ...(p.cardImage.mobile ? [p.cardImage.mobile] : [])]
+        : [];
+      for (const file of card.flatMap((m) => schema.mediaFiles(m))) {
+        expect(existsSync(`src/assets/work/${p.slug}/${file}`), `${p.slug}/${file}`).toBe(true);
+      }
     }
   });
 });

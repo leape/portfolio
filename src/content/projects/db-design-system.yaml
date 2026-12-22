@@ -11,9 +11,15 @@ oneLiner:
   de: 'Flexibel im Einsatz, konsistent im Ergebnis: ein System, das sich jedem digitalen Produkt der Bahn anpasst.'
   en: 'Flexible in use, consistent in result: one system that adapts to every digital Deutsche Bahn product.'
 changesTitle: { de: Die drei Bausteine, en: The three building blocks }
-chapterLine:
-  de: Eine gemeinsame Grundlage für Design und Entwicklung, von der Foundation über die Komponenten bis zur Dokumentation.
-  en: One shared base for design and development, from foundation and components to documentation.
+# Decorative image on the home card (Input Lea 21.12.2026).
+# Start page of the platform (Input Lea 22.12.2026): at 1200 px width in the ratio of the
+# image area at full width, and the mobile view for narrow cards.
+cardImage:
+  src: { de: docs-home-de-light.png, en: docs-home-en-light.png }
+  srcDark: { de: docs-home-de-dark.png, en: docs-home-en-dark.png }
+  mobile:
+    src: { de: docs-home-mobile-de-light.png, en: docs-home-mobile-en-light.png }
+    srcDark: { de: docs-home-mobile-de-dark.png, en: docs-home-mobile-en-dark.png }
 # Project, Lea’s role and task, key figures (Requirement 4.2, Input Lea 20.12.2026).
 summary:
   text:

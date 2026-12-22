@@ -1,6 +1,10 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Icon } from '@leape/design-system/ui/icon';
+import { ArrowRight } from '@leape/design-system/icons';
 import { plain } from '../lib/emphasis';
 import MetricValue from './MetricValue.astro';
+import ThemedImage from './case/ThemedImage.astro';
 import { getContent } from '../lib/content/load';
 import type { Project } from '../lib/content/schema';
 import { projectHref } from '../lib/links';
@@ -9,6 +13,8 @@ import { t, type Locale } from '../i18n/ui';
 /**
  * Project in the home overview: benefit title, one line, at most one metric
  * (Requirement 1.5). The title is the link; the whole card is clickable through it.
+ * Chapter cards of the focus project also carry an optional decorative image; which parts
+ * show depends on the width of the card (chapter grid, Input Lea 21.12.2026).
  */
 type Props = {
   project: Project;
@@ -21,44 +27,131 @@ type Props = {
 
 const { project, locale, variant = 'main', headingLevel = 'h3', chapter } = Astro.props;
 const Heading = headingLevel;
+const allMetrics = getContent().metrics;
 const metricId = project.summary.metrics[0] ?? project.takeaways.flatMap((k) => k.metrics)[0];
-const metric = metricId ? getContent().metrics.find((m) => m.id === metricId) : undefined;
+const metric = metricId ? allMetrics.find((m) => m.id === metricId) : undefined;
+// Chapter cards name all key figures, each with value and label only (Input Lea 22.12.2026);
+// sources and captions stay on the case page.
+const chapterMetrics =
+  variant === 'chapter'
+    ? (project.summary.metrics.length ? project.summary.metrics : metricId ? [metricId] : [])
+        .map((id) => allMetrics.find((m) => m.id === id))
+        .filter((m) => m !== undefined)
+    : [];
+const unapproved = chapterMetrics.some((m) => !m.approved);
+const value = (m: (typeof allMetrics)[number]) =>
+  typeof m.value === 'string' ? m.value : m.value[locale];
 const href = projectHref(locale, project.slug);
+
+const images = import.meta.glob<ImageMetadata>('../assets/work/**/*.{png,jpg,jpeg,webp}', {
+  eager: true,
+  import: 'default',
+});
+const load = (src: string | Record<Locale, string>) => {
+  const file = typeof src === 'string' ? src : src[locale];
+  const image = images[`../assets/work/${project.slug}/${file}`];
+  if (!image) throw new Error(`Missing card image "${project.slug}/${file}" in src/assets/work`);
+  return image;
+};
+// Decorative: the title link names the card.
+const themed = (m: {
+  src: string | Record<Locale, string>;
+  srcDark?: string | Record<Locale, string> | undefined;
+}) => ({
+  image: load(m.src),
+  imageDark: m.srcDark ? load(m.srcDark) : undefined,
+  alt: '',
+});
+const cardImage =
+  variant === 'chapter' && project.cardImage ? themed(project.cardImage) : undefined;
+const cardImageMobile =
+  variant === 'chapter' && project.cardImage?.mobile ? themed(project.cardImage.mobile) : undefined;
 ---
 
-<article class:list={['ds-card', 'project-card', `project-card--${variant}`]}>
+<article
+  class:list={[
+    'ds-card',
+    'project-card',
+    `project-card--${variant}`,
+    cardImage && 'project-card--media',
+  ]}
+>
   <div class="project-card__body">
     {variant === 'focus' && <p class="project-card__eyebrow">{t(locale, 'home.focus')}</p>}
-    <p class="project-card__project">
-      {variant === 'chapter' && project.chapterTitle ? (
-        <>
-          <span class="case__chapter-number project-card__chapter-number">{chapter ?? ''}</span>
+    {variant === 'chapter' && project.chapterTitle ? (
+      /* Same badge as the teasers on the case pages (Input Lea 22.12.2026). */
+      <p class="project-card__badge">
+        <span class="case__teaser-pill">
+          <span class="case__chapter-number case__teaser-pill-number">{chapter ?? ''}</span>
           {project.chapterTitle[locale]}
-        </>
-      ) : (
-        project.facts.project[locale]
-      )}
-    </p>
+        </span>
+      </p>
+    ) : (
+      <p class="project-card__project">{project.facts.project[locale]}</p>
+    )}
     <Heading class="project-card__title">
       <a class="project-card__link" href={href}>
         {project.title[locale]}
       </a>
     </Heading>
-    <p class="project-card__line">
-      {
-        (variant === 'chapter' && project.chapterLine ? project.chapterLine : project.oneLiner)[
-          locale
-        ]
-      }
-    </p>
+    {/* Chapter cards: title and figures only; the block intro above carries the promise
+        (Input Lea 22.12.2026). */}
+    {variant !== 'chapter' && <p class="project-card__line">{project.oneLiner[locale]}</p>}
     {variant === 'focus' && (
       <p class="project-card__decision">{plain(project.summary.text[locale])}</p>
     )}
   </div>
-  {metric && (
+  {cardImage && (
+    <div class="project-card__media" aria-hidden="true">
+      {/* Wide screenshot; the mobile one replaces it when the area gets narrow (site.css). */}
+      <div class="project-card__shot project-card__shot--wide">
+        <ThemedImage
+          slide={cardImage}
+          class="project-card__image"
+          sizes="(min-width: 64rem) 28rem, 100vw"
+          widths={[480, 960, 1440]}
+        />
+      </div>
+      {cardImageMobile && (
+        <div class="project-card__shot project-card__shot--narrow">
+          <ThemedImage
+            slide={cardImageMobile}
+            class="project-card__image"
+            sizes="(min-width: 64rem) 16rem, 60vw"
+            widths={[390, 780, 1170]}
+          />
+        </div>
+      )}
+    </div>
+  )}
+  {chapterMetrics.length > 0 && (
+    <div class="project-card__extra">
+      <div class="project-card__extra-inner">
+        <ul class="project-card__metrics" role="list">
+          {chapterMetrics.map((m) => (
+            <li>
+              <span class="project-card__metric-value">{value(m)}</span>
+              <span class="project-card__metric-label">{m.label[locale]}</span>
+            </li>
+          ))}
+        </ul>
+        {/* Draft builds only: the release build fails on unapproved figures. */}
+        {unapproved && <p class="metric__flag">{t(locale, 'metric.unapproved')}</p>}
+      </div>
+    </div>
+  )}
+  {variant !== 'chapter' && metric && (
     <MetricValue metric={metric} locale={locale} size={variant === 'earlier' ? 'md' : 'lg'} />
   )}
-  <p class="project-card__more" aria-hidden="true">
-    {t(locale, 'project.open')} →
-  </p>
+  {/* Chapter cards: the arrow of the case page teasers, bottom left (Input Lea 22.12.2026). */}
+  {variant === 'chapter' && (
+    <span class="project-card__arrow" aria-hidden="true">
+      <Icon as={ArrowRight} size="md" />
+    </span>
+  )}
+  {variant !== 'chapter' && (
+    <p class="project-card__more" aria-hidden="true">
+      {t(locale, 'project.open')} →
+    </p>
+  )}
 </article>

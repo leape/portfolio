@@ -108,7 +108,11 @@ async function box(locator, what) {
   return b;
 }
 
+// ONLY=<name> captures a single screenshot set, e.g. ONLY=docs-home.
+const only = process.env.ONLY;
+
 for (const shot of shots) {
+  if (only && shot.name !== only) continue;
   for (const lang of ['de', 'en']) {
     for (const mode of MODES) {
       page = pages[mode];
@@ -216,6 +220,40 @@ for (const shot of shots) {
         clip: { x, y: top, width, height: bottom - top },
       });
       await frame(shotBuffer, path, true, background);
+    }
+  }
+}
+
+// Start page of the platform for the focus card on the home page (Input Lea 22.12.2026):
+// at 1200 CSS px width in the ratio of the card's image area at full width (436 × 430 px,
+// about 1200 × 1183), so it shows uncropped there; and the mobile view for narrow cards,
+// at 480 × 900 (narrower, the headline breaks inside words). Saved at 2×.
+const HOME = [
+  { name: 'docs-home', viewport: { width: 1200, height: 1183 } },
+  { name: 'docs-home-mobile', viewport: { width: 480, height: 900 } },
+];
+if (!only || only === 'docs-home') {
+  for (const { name, viewport } of HOME) {
+    for (const lang of ['de', 'en']) {
+      for (const mode of MODES) {
+        page = pages[mode];
+        await page.setViewportSize(viewport);
+        await page.goto(BASE + (lang === 'de' ? '/de/' : '/'), { waitUntil: 'networkidle' });
+        await page.addStyleTag({ content: NO_FOCUS });
+        // Less room above and below the hero, so more of the demo below shows
+        // (Input Lea 22.12.2026): no full-height hero, no overlap of the next section.
+        await page.addStyleTag({
+          content: `.home-page-hero { min-height: 0 !important; padding-block: 48px 0 !important; }
+            .home-page-hero + .db-section { margin-top: 0 !important; padding-top: 48px !important; }`,
+        });
+        await blur();
+        await page.mouse.move(0, viewport.height - 1);
+        await page.waitForTimeout(600);
+        await sharp(await page.screenshot())
+          .resize({ width: viewport.width * 2 })
+          .png()
+          .toFile(new URL(`${name}-${lang}-${mode}.png`, OUT).pathname);
+      }
     }
   }
 }
