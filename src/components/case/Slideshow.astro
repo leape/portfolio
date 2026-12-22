@@ -226,11 +226,18 @@ const position = (n: number) =>
       const target = this.querySelector<HTMLElement>('[data-slideshow-caption]');
       const source = this.#slides[this.#index]?.querySelector('figcaption');
       if (!target || !source) return;
-      target.hidden = false;
+      const copy = () =>
+        target.replaceChildren(...[...source.childNodes].map((node) => node.cloneNode(true)));
+      // The first caption shows at once; only a change of slide fades.
+      if (target.hidden) {
+        copy();
+        target.hidden = false;
+        return;
+      }
       target.dataset['fading'] = '';
       clearTimeout(this.#fade);
       this.#fade = setTimeout(() => {
-        target.replaceChildren(...[...source.childNodes].map((node) => node.cloneNode(true)));
+        copy();
         delete target.dataset['fading'];
       }, 160);
     }
