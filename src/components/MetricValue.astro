@@ -26,7 +26,7 @@ const asOf = month ? `${month}/${year}` : year;
   {metric.caption && <p class="metric__caption">{metric.caption[locale]}</p>}
   {!hideSource && (
     <p class="metric__source">
-      {metric.source[locale]}, {asOf}
+      {metric.source ? `${metric.source[locale]}, ${asOf}` : `${t(locale, 'metric.asOf')} ${asOf}`}
       {!metric.approved && <span class="metric__flag"> · {t(locale, 'metric.unapproved')}</span>}
     </p>
   )}

@@ -237,7 +237,7 @@ fields:
         synonyms:
           de: [typescript, javascript, react, astro, css, html, mdx, frontend]
           en: [typescript, javascript, react, astro, css, html, mdx, frontend]
-        evidence: [db-design-system#changes, working-with-ai#change-3]
+        evidence: [db-design-system#changes, working-with-ai#change-2]
       # Source: figma-hub. Lea (20.12.2026): five plugins built, two public in the Community.
       - id: automation
         label: { de: Automatisierung und Tool-Entwicklung, en: Automation and tool building }
@@ -247,7 +247,7 @@ fields:
         synonyms:
           de: [automatisierung, tooling, figma-plugin, plugin, figma api, werkzeuge]
           en: [automation, tooling, figma plugin, plugin, figma api, tools]
-        evidence: [working-with-ai#change-3]
+        evidence: [working-with-ai#change-2]
   - id: ux-ui
     label: { de: UX/UI-Design, en: UX/UI design }
     skills:
@@ -467,7 +467,7 @@ tools:
         context:
           de: '[TODO: abstimmen] In TypeScript schreibe ich Werkzeuge und Oberflächen, etwa meine Figma-Plugins und dieses Portfolio.'
           en: '[TODO: approve] I write tools and interfaces in TypeScript, such as my Figma plugins and this portfolio.'
-        evidence: [working-with-ai#change-3]
+        evidence: [working-with-ai#change-2]
       - id: react
         label: React
         featured: 8
@@ -501,7 +501,7 @@ tools:
           de: '[TODO: abstimmen] Kiro ist mein zentrales KI-Werkzeug. Damit habe ich eine Power für das Design-System-Team gebaut und Schritte der Sprintplanung automatisiert.'
           en: '[TODO: approve] Kiro is my main AI tool. With it I built a power for the design system team and automated sprint planning steps.'
         evidence: [working-with-ai#changes]
-      - { id: amazon-q, label: Amazon Q, evidence: [working-with-ai#change-3] }
+      - { id: amazon-q, label: Amazon Q, evidence: [working-with-ai#change-2] }
       - id: mcp
         label: MCP
         featured: 5

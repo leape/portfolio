@@ -52,7 +52,7 @@ const asOfText = (asOf: string) => {
 };
 const sameSource = (list: NonNullable<ReturnType<typeof metric>>[]) =>
   list.length > 1 &&
-  list.every((m) => m.source[locale] === list[0]!.source[locale] && m.asOf === list[0]!.asOf);
+  list.every((m) => m.source?.[locale] === list[0]!.source?.[locale] && m.asOf === list[0]!.asOf);
 // Anchor navigation on the right (Input Lea 20.12.2026): the sections with a heading.
 type TocItem = { id: string; label: string; children?: { id: string; label: string }[] };
 const toc: TocItem[] = [
@@ -78,7 +78,8 @@ const sharedSource =
   summaryMetrics.length > 1 &&
   summaryMetrics.every(
     (m) =>
-      m.source[locale] === summaryMetrics[0]!.source[locale] && m.asOf === summaryMetrics[0]!.asOf,
+      m.source?.[locale] === summaryMetrics[0]!.source?.[locale] &&
+      m.asOf === summaryMetrics[0]!.asOf,
   );
 ---
 
@@ -219,8 +220,9 @@ const sharedSource =
         </ul>
         {sharedSource && summaryMetrics[0] && (
           <p class="case__summary-source">
-            {t(locale, 'metric.source')}: {summaryMetrics[0].source[locale]},{' '}
-            {asOfText(summaryMetrics[0].asOf)}
+            {summaryMetrics[0].source
+              ? `${t(locale, 'metric.source')}: ${summaryMetrics[0].source[locale]}, ${asOfText(summaryMetrics[0].asOf)}`
+              : `${t(locale, 'metric.asOf')}: ${asOfText(summaryMetrics[0].asOf)}`}
             {summaryMetrics.some((m) => !m.approved) && (
               <span class="metric__flag"> · {t(locale, 'metric.unapproved')}</span>
             )}
@@ -355,8 +357,9 @@ const sharedSource =
                 </ul>
                 {sameSource(figures) && figures[0] && (
                   <p class="case__toggletip-source">
-                    {t(locale, 'metric.source')}: {figures[0].source[locale]},{' '}
-                    {asOfText(figures[0].asOf)}
+                    {figures[0].source
+                      ? `${t(locale, 'metric.source')}: ${figures[0].source[locale]}, ${asOfText(figures[0].asOf)}`
+                      : `${t(locale, 'metric.asOf')}: ${asOfText(figures[0].asOf)}`}
                     {figures.some((m) => !m.approved) && (
                       <span class="metric__flag"> · {t(locale, 'metric.unapproved')}</span>
                     )}

@@ -209,8 +209,8 @@ answers:
       de: [Wissensdatenbank, Knowledge Database, Wissensbasis für Agenten, MCP, agent cli]
       en: [Knowledge database, Knowledge base for agents, MCP, agent cli]
     answer:
-      de: Die KDB ist eine Wissensdatenbank zum DB Design System, die KI-Agenten in Produktteams nutzen können. Ich habe sie initiiert und als Erste befüllt, heute enthält sie 39 Komponenten mit Guidelines auf Deutsch und Englisch.
-      en: The KDB is a knowledge database on the DB Design System that AI agents in product teams can use. I initiated it and filled it first; today it holds 39 components with guidelines in German and English.
+      de: Die KDB ist eine Wissensdatenbank zum DB Design System, die KI-Agenten in Produktteams nutzen können. Den Aufbau und die erste Befüllung habe ich übernommen, sie wird weiter ausgebaut. Heute enthält sie 39 Komponenten mit Guidelines auf Deutsch und Englisch.
+      en: The KDB is a knowledge database on the DB Design System that AI agents in product teams can use. I set it up and did the initial filling, and it keeps growing. Today it holds 39 components with guidelines in German and English.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },

@@ -253,7 +253,9 @@ export const metric = z.strictObject({
   label: i18n,
   /** Small note under the label, e.g. "Projection, not realized savings" (Input Lea 20.12.2026). */
   caption: i18n.optional(),
-  source: i18n,
+  /** Where the figure comes from. Left out for counts of Lea's own work, which show only
+   *  the as-of date (Input Lea 22.12.2026). */
+  source: i18n.optional(),
   asOf: z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, 'asOf must be "YYYY-MM" or "YYYY"'),
   /** Estimated or extrapolated (Requirement 6.2). */
   estimate: z.boolean().default(false),

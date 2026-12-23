@@ -2887,7 +2887,9 @@ button.skill-chip[aria-pressed='true'] {
 /* Impact & Learnings: number centred in its column; card neutral grey like the figures card
    at the top (Input Lea 20.12.2026). */
 .case__takeaway-number {
-  justify-self: center;
+  justify-self: left;
+  font-family: var(--site-font-display);
+  font-weight: var(--ds-weight-heading);
 }
 
 #takeaways.case__section--tinted {
@@ -3078,8 +3080,10 @@ button.skill-chip[aria-pressed='true'] {
 /* Overview: more room between description and fact sheet, with a thin vertical rule. */
 @media (min-width: 48rem) {
   .case__intro {
-    /* The fact sheet is at least as wide as its longest entry (e.g. the domain link). */
-    grid-template-columns: minmax(0, 2fr) minmax(max-content, 1fr);
+    /* The fact sheet takes a third and at least its widest unbreakable entry (the domain
+       link); long text such as the role wraps. max-content let a long role squeeze the
+       summary (Input Lea 22.12.2026). */
+    grid-template-columns: minmax(0, 2fr) minmax(min-content, 1fr);
     gap: var(--ds-space-10);
   }
 

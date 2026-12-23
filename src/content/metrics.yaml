@@ -47,16 +47,39 @@
   source: { de: KPI-Auswertung, en: KPI evaluation }
   asOf: '2026'
   approved: true
+# Counted on 22.12.2026 on the branch feat--knowledge-database (in progress): 148 numbered
+# rules under "Regeln" in the guidelines.md of the 39 core components. Counts of Lea's own
+# work carry no source, only the as-of date (Input Lea 22.12.2026).
 - id: kdb-components
-  value: '39'
-  label: { de: Komponenten in der Wissensbasis, en: components in the knowledge base }
-  source: { de: 'GitHub, db-ux-design-system/core-web', en: 'GitHub, db-ux-design-system/core-web' }
+  value: { de: 148 Einsatzregeln, en: 148 usage rules }
+  label:
+    de: für 39 Komponenten in der Wissensdatenbank
+    en: for 39 components in the knowledge base
   asOf: 2026-12
-- id: kiro-workflows
-  value: '[TODO]'
-  label: { de: Workflows in der Kiro-Power, en: workflows in the Kiro power }
-  source:
-    { de: 'GitHub, db-ux-design-system/core-team', en: 'GitHub, db-ux-design-system/core-team' }
+# Projection from Lea's estimates (22.12.2026), deliberately conservative:
+# - Design reviews of new components: 1 h by hand, 15 min with the design power. All three
+#   designers use the power, but reviews do not grow in proportion: 20 a year instead of 10
+#   for one person -> 20 x 45 min = 15 h.
+# - Release notes, changelog and Teams post: 2 h by hand, 5 min with the power, for every
+#   minor and major release, 28 in 2026 in core-web -> 28 x 115 min = 53.7 h.
+# - Creating and first filling a sprint: 15 min by hand, 1 min with Kiro, every two weeks
+#   -> 26 x 14 min = 6.1 h.
+# Together about 75 h from these counted steps. On top (Lea, 22.12.2026): the whole design
+# team edits, extends and creates components with the power, and the PO saves time on
+# subtasks and refinement. 25 h more means about 40 min a month per designer, so 100+ h a
+# year is a cautious total.
+- id: power-hours
+  value: { de: 100+ h, en: 100+ h }
+  label:
+    de: weniger Routinearbeit am Design System pro Jahr, durch eigene KI-Workflows
+    en: less routine work on the design system a year, through own AI workflows
+  estimate: true
+  asOf: 2026-12
+# Lea's estimate (22.12.2026): without the plugin, designers outside the design system team
+# would have to rebuild the foundation; about 10 products use it.
+- id: theme-import
+  value: { de: 1 Minute, en: 1 minute }
+  label: { de: für einen Theme-Import per Plugin, en: for a theme import with the plugin }
   asOf: 2026-12
 - id: plugins-time-saved
   value: '[TODO] ~50 %'

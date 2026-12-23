@@ -1,94 +1,92 @@
 # Chapter 2 of the focus project (Input Lea 20.12.2026): how AI makes the work on the
 # DB Design System easier. Merges the former kiro and figma-plugins case studies.
-# Drafts by Kiro; [TODO] parts follow from the interview, approved: true after review.
+# Drafts by Kiro from Lea's answers of 22.12.2026; approved: true only after her review.
 slug: working-with-ai
 tier: chapter
 chapterOf: db-design-system
 order: 2
 chapterTitle: { de: Die KI-Werkzeuge, en: The AI tools }
 title:
-  de: '[TODO] KI, die Design-System-Arbeit nach den Regeln des Teams erledigt'
-  en: '[TODO] AI that does design system work by the team’s rules'
+  de: Gemeinsames Wissen für Menschen und KI
+  en: Shared knowledge for people and AI
 oneLiner:
-  de: Eine Wissensdatenbank für Produktteams, eine Design Power für das DS-Team und Werkzeuge, die mit KI wiederkehrende Arbeit abnehmen.
-  en: A knowledge base for product teams, a design power for the design system team and tools that use AI to take recurring work off their hands.
-# Project, Lea’s role and task, key figures (Requirement 4.2, Input Lea 20.12.2026).
+  de: Eine Wissensdatenbank für Menschen und KI und Werkzeuge, mit denen das Team wiederkehrende Arbeit einheitlich und schneller erledigt.
+  en: A knowledge base for people and AI, and tools that let the team do recurring work the same way and faster.
+# Project, Lea’s role and task, key figures (Requirement 4.2, Input Lea 22.12.2026).
 summary:
   text:
-    de: '[TODO: Projekt, Rolle und Aufgabe beschreiben] [TODO] Wir haben X gewählt [TODO] weil Y [TODO] Ergebnis Z Mein Anteil: Kiro-Power db-ux-ds-design vollständig selbst gebaut, KDB initiiert und als Erste befüllt, fünf Figma-Plugins vollständig selbst gebaut, darunter Custom Color Importer, Logo Importer und Figma Release.'
-    en: '[TODO: describe project, role and task] [TODO] We chose X [TODO] because Y [TODO] Result Z My part: built the db-ux-ds-design Kiro power entirely, initiated the KDB and filled it first, built five Figma plugins entirely, including Custom Color Importer, Logo Importer and Figma Release.'
-  metrics: [kdb-components]
+    de: 'Die KI-Werkzeuge sind die **gemeinsame Arbeitsgrundlage** des Design-System-Teams: Sie machen das DB Design System für **Menschen und KI** gleichermaßen nutzbar und sorgen für **gleichbleibende Qualität**, egal wer im Team eine Aufgabe übernimmt. Sie umfassen die **Wissensdatenbank**, die das Wissen über das System für **Produktteams und KI-Agenten** aufbereitet, dazu die **Design Power** für Kiro und **Figma-Plugins**, die wiederkehrende Abläufe vereinheitlichen, sowie **Steering-Dateien**, mit denen das **Projektmanagement auf GitHub** über Kiro läuft. Als **Design Lead** habe ich die Wissensdatenbank aufgebaut und initial befüllt, die das Team seitdem weiter ausbaut, und die **Power**, **fünf Plugins** und die **Steering-Dateien** entwickelt.'
+    en: 'The AI tools are the design system team’s **shared working base**: they make the DB Design System usable for **people and AI** alike and keep the **quality consistent**, whoever on the team takes on a task. They include the **knowledge base**, which prepares the knowledge about the system for **product teams and AI agents**, plus the **design power** for Kiro and **Figma plugins** that standardise recurring steps, and **steering files** that let **project management on GitHub** run through Kiro. As **design lead** I set up the knowledge base and did its initial filling, which the team has kept extending since, and developed the **power**, **five plugins** and the **steering files**.'
+  metrics: [kdb-components, power-hours, theme-import]
+# Same project facts as chapter 1, without team and links (Input Lea 22.12.2026).
 facts:
   project: { de: DB Design System, en: DB Design System }
+  logo: { id: db, replaces: DB }
   kind: { de: Berufliches Projekt, en: Professional project }
   client: { de: Deutsche Bahn, en: Deutsche Bahn }
-  role:
-    de: 'Konzept und Umsetzung; Power und Plugins vollständig, KDB initiiert und erstbefüllt'
-    en: 'Concept and build; power and plugins entirely, KDB initiated and first filled'
-  period: { de: ab 2025, en: since 2025 }
-  team: { de: '[TODO]', en: '[TODO]' }
-  links:
-    - label: { de: '@db-ux/agent-cli auf GitHub', en: '@db-ux/agent-cli on GitHub' }
-      href: https://github.com/db-ux-design-system/core-web/tree/main/packages/agent-cli
-    - label: { de: figma-hub auf GitHub, en: figma-hub on GitHub }
-      href: https://github.com/db-ux-design-system/figma-hub
+  role: { de: Design Lead, en: Design Lead }
+  period: { de: ab 2022, en: since 2022 }
 problem:
-  business: { de: '[TODO] Business-Problem', en: '[TODO] Business problem' }
-  user: { de: '[TODO] User-Problem', en: '[TODO] User problem' }
+  business:
+    de: KI war nicht in die Prozesse eingebunden, und es gab keine zentrale Wissenslogik. Wissen über das System steckte in Figma, im Code, in der Dokumentation und in den Köpfen des Teams, nichts davon war für KI aufbereitet.
+    en: AI was not part of the processes, and there was no central knowledge logic. Knowledge about the system sat in Figma, in code, in the documentation and in the team's heads, none of it prepared for AI.
+  user:
+    de: Das Design-System-Team erledigte wiederkehrende Aufgaben von Hand und jede Person ein wenig anders. Anwender*innen fanden Antworten nur verstreut, und KI-Assistenten rieten, statt das System zu kennen.
+    en: The design system team did recurring tasks by hand, each person a little differently. Users found answers only in scattered places, and AI assistants guessed instead of knowing the system.
+changesTitle: { de: Die zwei Bausteine, en: The two building blocks }
 changes:
   - what:
-      de: 'Wissensdatenbank (KDB): wie man das Design System nutzt'
-      en: 'Knowledge database (KDB): how to use the design system'
+      de: 'Wissensdatenbank: Wissen für Menschen und KI'
+      en: 'Knowledge base: knowledge for people and AI'
+    decision:
+      de: Statt das Wissen verstreut in Figma, Code und Köpfen zu lassen, legt eine feste Struktur für jede Komponente und Foundation fest, welche Informationen es gibt, wie sie dargestellt werden und für wen sie gedacht sind. Weil Menschen und KI-Agenten aus derselben Quelle lesen, stimmen Dokumentation und KI-Antworten überein.
+      en: Instead of leaving the knowledge scattered across Figma, code and people’s heads, a fixed structure defines for every component and foundation which information exists, how it is presented and who it is for. Because people and AI agents read from the same source, the documentation and AI answers agree.
+    constraint:
+      de: Es gibt sehr viele Daten, aber nicht alle sind für alle relevant. Die Inhalte mussten nach Zielgruppe und Nutzen priorisiert werden.
+      en: There is a lot of data, but not all of it matters to everyone. The content had to be prioritised by audience and use.
+    aiUse:
+      de: Die KI analysiert, welche Daten in Figma, Code und Dokumentation vorhanden sind und wie sie aufbereitet werden müssen, und erstellt die Einträge nach festen Regeln. Ich orchestriere den Ablauf, prüfe die Ergebnisse, sichere die Qualität und gebe frei.
+      en: AI analyses which data exists in Figma, code and documentation and how it has to be prepared, and creates the entries by fixed rules. I orchestrate the process, check the results, assure the quality and approve.
     myPart:
-      de: KDB initiiert und als Erste befüllt
-      en: Initiated the KDB and filled it first
-    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
-    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
-    aiUse:
-      {
-        de: '[TODO] Was die KI tut, was Lea entscheidet',
-        en: '[TODO] What AI does, what Lea decides',
-      }
+      de: Wissensdatenbank initiiert, Struktur erarbeitet und initial befüllt. Seitdem wird sie im Team weiter ausgebaut.
+      en: Initiated the knowledge base, worked out its structure and did the initial filling. The team has kept extending it since.
   - what:
-      de: 'Design Power: schnellere Arbeit für die Designer*innen des Design Systems'
-      en: 'Design power: faster work for the design system’s designers'
-    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
-    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
+      de: 'KI-Werkzeuge: Power, Plugins und Projektmanagement'
+      en: 'AI tools: power, plugins and project management'
+    decision:
+      de: Statt dass jede Person wiederkehrende Aufgaben anders erledigt, laufen sie über standardisierte Workflows. Die Design Power übernimmt Design Review, Komponentenseiten, Release Notes und Theme-Import, und mit Steering-Dateien bereitet Kiro das Projektmanagement auf GitHub vor, von Sprint Planning über Refinement bis Sprint Review. Für Anwender*innen ohne KI übernehmen Figma-Plugins einzelne Schritte, etwa der Custom Color Importer für eigene Farben oder der Logo Importer.
+      en: Instead of everyone doing recurring tasks a little differently, they run through standardised workflows. The design power covers design review, component pages, release notes and theme import, and with steering files Kiro prepares the project management on GitHub, from sprint planning and refinement to sprint review. For users without AI, Figma plugins take over single steps, such as the Custom Color Importer for custom colours or the Logo Importer.
+    constraint:
+      de: Nicht alle Anwender*innen nutzen bereits KI, und Plugins können weniger als ein Agent. Deshalb gibt es zwei Wege, die auf denselben Regeln beruhen.
+      en: Not all users work with AI yet, and plugins can do less than an agent. So there are two paths that rest on the same rules.
     aiUse:
-      {
-        de: '[TODO] Was die KI tut, was Lea entscheidet',
-        en: '[TODO] What AI does, what Lea decides',
-      }
+      de: Die KI führt die Workflows aus, prüft etwa Komponenten gegen die Konventionen der Library, bereitet Sprints vor und hat beim Bau der Plugins geholfen. Ich lege die Regeln fest, prüfe die Ergebnisse, dokumentiere und gebe die Releases frei.
+      en: AI runs the workflows, for example checking components against the library's conventions, prepares sprints and helped build the plugins. I set the rules, check the results, document and approve the releases.
+    myPart:
+      de: Design Power, fünf Figma-Plugins und die Steering-Dateien vollständig entwickelt, GitHub als Projektmanagement-Umgebung aufgebaut
+      en: Developed the design power, five Figma plugins and the steering files entirely, set up GitHub as the project management environment
     ownWork: true
-  - what:
-      de: '[TODO: Projektmanagement mit Kiro und Figma-Plugins, mit KI gebaut]'
-      en: '[TODO: project management with Kiro and Figma plugins, built with AI]'
-    decision: { de: '[TODO] Entscheidung', en: '[TODO] Decision' }
-    constraint: { de: '[TODO] Constraint', en: '[TODO] Constraint' }
-    aiUse:
-      {
-        de: '[TODO] Was die KI tut, was Lea entscheidet',
-        en: '[TODO] What AI does, what Lea decides',
-      }
-    ownWork: true
-# Former result, role and learnings, kept as raw material for the new points (Input Lea 20.12.2026):
-# impact:
-#   text: { de: '[TODO] Key Impact', en: '[TODO] Key impact' }
-#   metric: plugins-time-saved
-# contribution:
-#   - de: Kiro-Power db-ux-ds-design vollständig selbst gebaut
-#     en: Built the db-ux-ds-design Kiro power entirely
-#   - de: KDB initiiert und als Erste befüllt
-#     en: Initiated the KDB and filled it first
-#   - de: 'Fünf Figma-Plugins vollständig selbst gebaut, darunter Custom Color Importer, Logo Importer und Figma Release'
-#     en: 'Built five Figma plugins entirely, including Custom Color Importer, Logo Importer and Figma Release'
-# learned:
-#   de: '[TODO] Was ich gelernt habe oder heute anders machen würde'
-#   en: '[TODO] What I learned or would do differently today'
+# Impact & Learnings (Input Lea 22.12.2026): drafts from research on AI-ready design systems
+# and context engineering; Lea picks and rewrites.
 takeaways:
-  - thesis: { de: '[TODO] These auf Meta-Ebene', en: '[TODO] Meta-level thesis' }
-    impact: { de: '[TODO] Wirkung, die die These belegt', en: '[TODO] Impact that backs it' }
-    metrics: [plugins-time-saved]
+  - thesis:
+      de: 'KI ist nur so gut wie die Struktur, die sie bekommt. Wissen muss für sie aufbereitet sein, sonst rät sie.'
+      en: 'AI is only as good as the structure it gets. Knowledge has to be prepared for it, otherwise it guesses.'
+    impact:
+      de: 'Feste Schemata für jede Komponente und Foundation sorgen dafür, dass KI-Agenten das System kennen, statt allgemeine Lösungen zu erfinden.'
+      en: 'Fixed schemas for every component and foundation make AI agents know the system instead of inventing generic solutions.'
+  - thesis:
+      de: 'Erst standardisieren, dann automatisieren. KI verstärkt den Prozess, den sie vorfindet.'
+      en: 'Standardise first, then automate. AI amplifies the process it finds.'
+    impact:
+      de: 'Eine Design Review dauert 15 Minuten statt einer Stunde, Release Notes mit Changelog und Teams-Post 5 Minuten statt zwei Stunden. 68 Prüfregeln sorgen dafür, dass jede Review gleich gründlich ist.'
+      en: 'A design review takes 15 minutes instead of an hour, release notes with changelog and Teams post 5 minutes instead of two hours. 68 checks make every review equally thorough.'
+  - thesis:
+      de: 'Die KI führt aus, die Verantwortung bleibt beim Menschen.'
+      en: 'AI does the work, people keep the responsibility.'
+    impact:
+      de: 'Jedes Ergebnis wird geprüft und freigegeben, bevor es in Dokumentation, Library oder Release geht.'
+      en: 'Every result is checked and approved before it goes into the documentation, the library or a release.'
 skills: [ai-workflows, knowledge-modelling, automation, design-tokens, frontend, planning]
 related: [db-design-system]
 approved: false
