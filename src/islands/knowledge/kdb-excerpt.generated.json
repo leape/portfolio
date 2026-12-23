@@ -1,0 +1,256 @@
+{
+  "source": {
+    "repo": "db-ux-design-system/core-web",
+    "branch": "feat--knowledge-database",
+    "commit": "aa219c44104b"
+  },
+  "components": [
+    {
+      "id": "button",
+      "name": "Button",
+      "status": "stable",
+      "human": {
+        "de": {
+          "description": "Löst Aktionen aus und bestätigt Entscheidungen, um Nutzer:innen durch Aufgaben zu leiten.",
+          "guidelines": [
+            {
+              "headline": "Hierarchie und primärer CTA",
+              "text": "Setze pro Viewport nur einen Brand-Button als stärksten CTA ein. Sekundäre Aktionen erhalten eine schwächere Variante, damit Nutzer:innen sofort erkennen, welche Aktion am wichtigsten ist.",
+              "do": "Verwende einen primären Button für die Hauptaktion. Platziere sekundäre Aktionen daneben mit geringerer Betonung.",
+              "dont": "Setze nicht zwei primäre Buttons nebeneinander oder im selben Viewport ein. Konkurrierende CTAs erschweren die Entscheidung."
+            },
+            {
+              "headline": "Labels",
+              "text": "Halte Labels kurz, einzeilig und aktionsbeschreibend. Verwende konkrete Verben wie \"Speichern\" statt generischer Begriffe wie \"Daten\".",
+              "do": "Verwende knappe, einzeilige Labels mit klarem Aktionsbezug.",
+              "dont": "Verwende keine generischen oder mehrzeiligen Labels. Sie erschweren das Scannen und verzögern Entscheidungen."
+            },
+            {
+              "headline": "Icons",
+              "text": "Verwende maximal ein Icon pro Button. Icon-Only-Buttons benötigen immer einen Tooltip und ein aria-label, damit sie barrierefrei bleiben.",
+              "do": "Verwende ein klares Icon mit Hover-Tooltip für Icon-Only-Buttons.",
+              "dont": "Platziere nicht zwei Icons in einem Button. Mehrere Icons konkurrieren um Aufmerksamkeit und verwässern die Aussage."
+            }
+          ]
+        },
+        "en": {
+          "description": "Initiates actions and confirms decisions to guide users through key tasks.",
+          "guidelines": [
+            {
+              "headline": "Hierarchy and primary CTA",
+              "text": "Use only one Brand Button per viewport as the strongest CTA. Give secondary actions a weaker variant so users can immediately identify the most important action.",
+              "do": "Use one primary button to highlight the main action. Place secondary actions next to it with lower emphasis.",
+              "dont": "Don't place two primary buttons next to each other or in the same viewport. Competing CTAs make it harder to decide what to do."
+            },
+            {
+              "headline": "Labels",
+              "text": "Keep labels short, single-line, and action-oriented. Use specific verbs like \"Save\" instead of generic terms like \"Data\".",
+              "do": "Use concise, single-line labels with a clear action reference.",
+              "dont": "Don't use generic or multi-line labels. They slow down scanning and delay decisions."
+            },
+            {
+              "headline": "Icons",
+              "text": "Use at most one icon per button. Icon-only buttons always need a tooltip and an aria-label to remain accessible.",
+              "do": "Use a clear icon with a hover tooltip for icon-only buttons.",
+              "dont": "Don't place two icons inside one button. Multiple icons compete for attention and dilute the message."
+            }
+          ]
+        }
+      },
+      "ai": {
+        "meta": { "id": "button", "status": "stable" },
+        "properties": [
+          {
+            "name": "variant",
+            "code": "variant",
+            "figma": "⚙️ Variant",
+            "values": ["outlined", "brand", "filled", "ghost"],
+            "default": "outlined"
+          },
+          { "name": "noText", "code": "noText", "figma": "⚙️ No Text", "default": "false" },
+          {
+            "name": "showIconLeading",
+            "code": "showIconLeading",
+            "figma": "👁️ Show Icon Leading",
+            "default": "false"
+          },
+          {
+            "name": "showIconTrailing",
+            "code": "showIconTrailing",
+            "figma": "👁️ Show Icon Trailing",
+            "default": "false"
+          },
+          { "name": "disabled", "code": "disabled", "figma": "🔀 Disabled" }
+        ],
+        "rules": [
+          "Button = Aktion (Zustand ändern), Link = Navigation. Nie verwechseln.",
+          "Pro Viewport maximal einen Brand-Button als stärksten CTA einsetzen, sekundäre Aktionen mit einer schwächeren Variante.",
+          "sollte Labels kurz, einzeilig, aktionsbeschreibend (z. B. „Speichern\", nicht „Daten\").",
+          "sollte Horizontal nebeneinander ausrichten, wenn Platz reicht.",
+          "Mindest-Trefferzone 24×24 px sicherstellen. Benachbarte interaktive Elemente dürfen nicht überlappen.",
+          "Maximal ein Icon pro Button. Icon-Only-Buttons immer mit Tooltip und `aria-label` versehen."
+        ]
+      }
+    },
+    {
+      "id": "accordion",
+      "name": "Accordion",
+      "status": "beta",
+      "human": {
+        "de": {
+          "description": "Ausklappbare Abschnitte für optionale Details.",
+          "guidelines": [
+            {
+              "headline": "Verwendung",
+              "text": "Das Accordion blendet Inhalte erst auf Anfrage ein. Es eignet sich deshalb für Inhalte, die nicht alle Nutzer:innen brauchen.",
+              "do": "Setze das Accordion für FAQs oder Details ein, die Nutzer:innen bei Bedarf öffnen.",
+              "dont": "Setze das Accordion nicht ein, wenn alle Abschnitte gleichzeitig sichtbar sein oder verglichen werden müssen. Eingeklappte Inhalte werden leicht übersehen, nutze stattdessen Sections oder Cards."
+            },
+            {
+              "headline": "Überschrift",
+              "text": "Das Accordion ist ein kompaktes Muster zum Ein- und Ausklappen und kein Element der Seitenstruktur. Der Header eines Items wird als Button ausgegeben und erscheint nicht in der Überschriftenstruktur der Seite. Darüber lässt er sich deshalb nicht anspringen.",
+              "do": "Setze das Accordion unter eine Überschrift, die den Abschnitt benennt.",
+              "dont": "Gliedere die Seite nicht mit Accordion Items. Ihre Header fehlen in der Überschriftenstruktur und lassen sich darüber nicht anspringen."
+            },
+            {
+              "headline": "Verschachtelung",
+              "text": "Ein Accordion innerhalb eines anderen verbirgt Inhalte zusätzlich. Mit jeder Ebene wird es schwerer, Inhalte zu finden und sich zu orientieren.",
+              "do": "Halte die Struktur flach, mit einer Ebene von Items.",
+              "dont": "Verschachtle Accordions nicht ineinander. Mehrere Ebenen verbergen wichtige Informationen und erschweren die Orientierung."
+            }
+          ]
+        },
+        "en": {
+          "description": "Collapsible sections for optional details.",
+          "guidelines": [
+            {
+              "headline": "Usage",
+              "text": "The accordion reveals content only on request. It therefore suits content that not every user needs.",
+              "do": "Use the accordion for FAQs or details that users open on demand.",
+              "dont": "Don't use the accordion when all sections need to be visible or compared at the same time. Collapsed content is easily missed, so use sections or cards instead."
+            },
+            {
+              "headline": "Heading",
+              "text": "The accordion is a compact pattern for expanding and collapsing, not an element of the page structure. The header of an item is exposed as a button and does not appear in the heading structure of the page, so it cannot be reached through it.",
+              "do": "Place the accordion below a heading that names the section.",
+              "dont": "Don't structure the page with accordion items. Their headers are missing from the heading structure and cannot be reached through it."
+            },
+            {
+              "headline": "Nesting",
+              "text": "An accordion inside another one hides content further. Each level makes content harder to find and the structure harder to follow.",
+              "do": "Keep the structure flat, with a single level of items.",
+              "dont": "Don't nest accordions inside each other. Several levels hide important information and make orientation harder."
+            }
+          ]
+        }
+      },
+      "ai": {
+        "meta": { "id": "accordion", "status": "beta" },
+        "properties": [
+          {
+            "name": "behavior",
+            "code": "behavior",
+            "figma": "⚙ Behavior",
+            "values": ["multiple", "single"],
+            "default": "multiple"
+          },
+          {
+            "name": "variant",
+            "code": "variant",
+            "figma": "🔀 Variant",
+            "values": ["divider", "card"],
+            "default": "divider"
+          },
+          {
+            "name": "chevronPosition",
+            "code": "chevronPosition",
+            "figma": "🔀 Chevron Position",
+            "values": ["start", "end"],
+            "default": "end"
+          }
+        ],
+        "rules": [
+          "Accordion nur für optionale Inhalte verwenden. Müssen Inhalte gleichzeitig sichtbar sein oder verglichen werden, stattdessen Section oder Card nutzen. Eingeklappte Inhalte werden leicht übersehen.",
+          "Accordion nicht zur Gliederung der Seite einsetzen, stattdessen unter eine Überschrift setzen, die den Abschnitt benennt. Die Header der Items erscheinen nicht in der Überschriftenstruktur und lassen sich darüber nicht anspringen.",
+          "Accordions nicht ineinander verschachteln. Jede weitere Ebene verbirgt Inhalte zusätzlich und erschwert die Orientierung.",
+          "Innerhalb eines Seitenbereichs nur eine `variant` verwenden, `divider` oder `card`. Gemischte Varianten erschweren das Scannen und schwächen die Hierarchie.",
+          "sollte `behavior` mit dem Wert `single` nur wählen, wenn immer nur ein Item gebraucht wird. Schließt das Öffnen ein anderes Item, springt der Inhalt aus dem Sichtbereich, bei Bildschirmlupen besonders weit."
+        ]
+      }
+    },
+    {
+      "id": "dialog",
+      "name": "Dialog",
+      "status": "beta",
+      "human": {
+        "de": {
+          "description": "Modales Overlay für eine Aufgabe, die vor dem Weiterarbeiten erledigt werden muss.",
+          "guidelines": [
+            {
+              "headline": "Zwingende Aufgaben",
+              "text": "Ein Dialog blockiert die Weiterarbeit. Er ist deshalb nur für Aufgaben gedacht, die abgeschlossen oder verworfen werden müssen: eine Bestätigung mit Konsequenz, eine erforderliche Eingabe, eine in sich geschlossene Teilaufgabe, oder eine blockierende Systemmeldung.",
+              "do": "Setze den Dialog ein, wenn die Aufgabe abgeschlossen oder verworfen werden muss, bevor es weitergeht.",
+              "dont": "Setze den Dialog für nicht-blockierendes Feedback nicht ein, dafür ist die Notification vorgesehen. Ein Dialog stoppt die Arbeit für eine Nachricht, die niemand beantworten muss."
+            },
+            {
+              "headline": "Popover oder Dialog",
+              "text": "Popover und Dialog unterscheiden sich im Bezug: Das Popover wird an einem Element verankert, der Dialog erscheint zentriert. Erfordert der Inhalt keinen Abschluss, entscheidet dieser Bezug darüber, welche Komponente passt.",
+              "do": "Zeige Inhalte, die zu einem bestimmten Auslöser gehören, im Popover direkt an diesem Auslöser."
+            },
+            {
+              "headline": "Erforderlicher Header",
+              "text": "Der Dialog Header liefert den zugänglichen Namen des Dialogs. Er wird automatisch mit dem Dialog verknüpft, dafür ist keine Konfiguration nötig.",
+              "do": "Verwende jeden Dialog mit einem Dialog Header.",
+              "dont": "Baue den Dialog nicht ohne Dialog Header. Assistenztechnologien geben dann nur „Dialog“ aus, ohne zu nennen, worum es geht."
+            }
+          ]
+        },
+        "en": {
+          "description": "Modal overlay for a task that has to be resolved before moving on.",
+          "guidelines": [
+            {
+              "headline": "Mandatory Tasks",
+              "text": "A dialog blocks further work. It is therefore meant only for tasks that have to be completed or discarded: a confirmation with consequences, a required input, a self-contained sub-task, or a blocking system message.",
+              "do": "Use the dialog when the task has to be completed or discarded before moving on.",
+              "dont": "Don't use the dialog for non-blocking feedback, that is what the notification is for. A dialog stops the work for a message that nobody has to answer."
+            },
+            {
+              "headline": "Popover or Dialog",
+              "text": "Popover and dialog differ in their reference: the popover is anchored to an element, the dialog appears centered. When the content requires no completion, that reference decides which component fits.",
+              "do": "Show content that belongs to a specific trigger in a popover anchored directly to that trigger."
+            },
+            {
+              "headline": "Required Header",
+              "text": "The dialog header supplies the accessible name of the dialog. It is linked to the dialog automatically, no configuration is needed.",
+              "do": "Use every dialog with a dialog header.",
+              "dont": "Don't build the dialog without a dialog header. Assistive technologies then only announce “dialog” without saying what it is about."
+            }
+          ]
+        }
+      },
+      "ai": {
+        "meta": { "id": "dialog", "status": "beta" },
+        "properties": [
+          {
+            "name": "containerSize",
+            "code": "containerSize",
+            "figma": "🔀 Container Size",
+            "values": ["small", "medium", "large", "full"],
+            "default": "medium"
+          },
+          { "name": "header", "code": "header", "figma": "📦 Start Slot" },
+          { "name": "footer", "code": "footer", "figma": "📦 End Slot" }
+        ],
+        "rules": [
+          "Dialog nur einsetzen, wenn die Aufgabe abgeschlossen oder verworfen werden muss, bevor es weitergeht: eine Bestätigung mit Konsequenz, eine erforderliche Eingabe, eine in sich geschlossene Teilaufgabe oder eine blockierende Systemmeldung. Für nicht-blockierendes Feedback stattdessen Notification nutzen, für ergänzende Inhalte Drawer.",
+          "sollte Für Inhalte, die sich auf ein bestimmtes Element beziehen und keinen Abschluss erfordern, Popover statt Dialog verwenden. Das Popover wird am Element verankert, der Dialog erscheint zentriert und lässt den Bezug zum Auslöser nicht erkennen.",
+          "Dialog immer mit einem Dialog Header verwenden. Ohne Header hat der Dialog keinen zugänglichen Namen, Assistenztechnologien geben dann nur „Dialog\" aus.",
+          "Umkehrbare Aktionen nicht mit einem Dialog bestätigen lassen. Stattdessen die Aktion ausführen und über Notification das Rückgängigmachen anbieten. Die Rückfrage verhindert hier keinen Fehler, senkt aber die Aufmerksamkeit für die Rückfragen, die wirklich schützen.",
+          "Bei einer irreversiblen Aktion die Konsequenz und den betroffenen Gegenstand im Inhalt benennen. Eine Rückfrage wie „Sind Sie sicher?\" lässt nicht erkennen, ob der richtige Gegenstand gewählt wurde.",
+          "sollte Nur einen Dialog gleichzeitig öffnen. Bei gestapelten Dialogen schließt Escape nur den obersten.",
+          "Bei `backdrop` `none` den Dialog nicht für Aufgaben einsetzen, die abgeschlossen oder verworfen werden müssen. Ohne Backdrop bleibt der Hintergrund bedienbar und der Fokus nicht im Dialog, die Aufgabe ist damit nicht erzwingbar."
+        ]
+      }
+    }
+  ]
+}

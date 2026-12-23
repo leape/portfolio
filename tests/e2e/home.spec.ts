@@ -107,6 +107,37 @@ test('the skill explorer shows context and evidence for the picked skill', async
   ).toHaveAttribute('href', '/de/cv/#skills');
 });
 
+// Chapter 2 card: the knowledge base next to the documentation (Input Lea 22.12.2026).
+for (const locale of ['de', 'en'] as const) {
+  test(`the chapter 2 card shows the knowledge base composite (${locale})`, async ({ page }) => {
+    await page.goto(`/${locale}/`);
+    const media = page
+      .locator('#work .project-card--chapter')
+      .nth(1)
+      .locator('.project-card__media');
+    await expect(media).toHaveCount(1);
+    for (const mode of ['light', 'dark']) {
+      const source = media
+        .locator(`.project-card__shot--wide picture.case__visual-picture--${mode} source`)
+        .first();
+      await expect(source).toHaveAttribute('srcset', new RegExp(`kdb-card-${locale}-${mode}\\.`));
+      const narrow = media
+        .locator(`.project-card__shot--narrow picture.case__visual-picture--${mode} source`)
+        .first();
+      await expect(narrow).toHaveAttribute(
+        'srcset',
+        new RegExp(`kdb-card-mobile-${locale}-${mode}\\.`),
+      );
+    }
+
+    // Phones: the media area is 4:5, narrower than 9:10, so the stacked view replaces the wide one.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await media.scrollIntoViewIfNeeded();
+    await expect(media.locator('.project-card__shot--narrow')).toBeVisible();
+    await expect(media.locator('.project-card__shot--wide')).toBeHidden();
+  });
+}
+
 test('project cards are reachable by keyboard with a visible focus ring', async ({ page }) => {
   await page.goto('/en/');
   const link = page.locator('#work .project-card__link').first();

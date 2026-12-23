@@ -1,0 +1,109 @@
+---
+import { Icon } from '@leape/design-system/ui/icon';
+import { Check, TriangleAlert } from '@leape/design-system/icons';
+import { designReviewRun } from './design-review-run';
+import { t, type Locale } from '../../i18n/ui';
+
+/**
+ * Animated slide: Kiro runs a design review with the design power (visual 3A, Input Lea
+ * 22.12.2026). The server renders the end state, so without JavaScript, with reduced motion
+ * and with the site's motion setting "reduced" or "off" the whole run shows at once and
+ * there is no control. Only at motion level "full" the script hides the items and reveals
+ * them one by one, once, when the slide is current and at least half in view; it never
+ * loops (shared player: src/scripts/run-sequence.ts). Screen readers get `alt` instead of
+ * the changing transcript.
+ */
+/** `runId`: pairs the animation with its control in the slideshow's caption row. */
+type Props = { locale: Locale; alt: string; runId: string };
+const { locale, alt, runId } = Astro.props;
+const run = designReviewRun[locale];
+---
+
+<design-review-run
+  data-run-id={runId}
+  class="review-run run-sequence"
+  data-state="static"
+  data-label-pause={t(locale, 'reviewRun.pause')}
+  data-label-resume={t(locale, 'reviewRun.resume')}
+  data-label-replay={t(locale, 'reviewRun.replay')}
+>
+  <p class="visually-hidden">{alt}</p>
+  <div class="review-run__frame">
+    <div class="review-run__panel" aria-hidden="true">
+      <p class="review-run__header">
+        <span class="review-run__agent">{run.agent}</span>
+        <span class="review-run__target">{run.target}</span>
+      </p>
+      <div class="review-run__body">
+        <div class="review-run__log">
+          <p class="review-run__prompt" data-run-item>
+            {run.prompt}
+          </p>
+          <p class="review-run__intro" data-run-item>
+            {run.intro}
+          </p>
+          <ol class="review-run__steps">
+            {run.steps.map((step) => (
+              <li
+                class:list={['review-run__step', { 'review-run__step--flagged': step.flag }]}
+                data-run-item
+                data-run-step
+              >
+                <span class="review-run__mark">
+                  <Icon as={step.flag ? TriangleAlert : Check} className="review-run__check" />
+                  <span class="review-run__busy">…</span>
+                </span>
+                <span class="review-run__step-text">
+                  <span class="review-run__area">{step.area}</span>
+                  <span class="review-run__detail">
+                    {step.detail}
+                    {step.flag && <span class="review-run__flag"> · {step.flag}</span>}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="review-run__result">
+          <p class="review-run__summary" data-run-item>
+            <Icon as={TriangleAlert} />
+            <span>
+              {run.summary} · <strong>{run.findingsTitle}</strong>
+            </span>
+          </p>
+          <ul class="review-run__findings">
+            {run.findings.map((finding) => (
+              <li class="review-run__finding" data-run-item>
+                <p class="review-run__finding-head">
+                  <span class={`review-run__severity review-run__severity--${finding.severity}`}>
+                    {finding.severityLabel}
+                  </span>
+                  <span class="review-run__area">{finding.area}</span>
+                </p>
+                <p class="review-run__location">{finding.location}</p>
+                <p>
+                  <span class="review-run__key">{run.ruleLabel}:</span> {finding.rule}
+                </p>
+                <p>
+                  <span class="review-run__key">{run.fixLabel}:</span> {finding.fix}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {/* Static agent CTA: inside the hidden panel, so not focusable; `alt` names it. */}
+          <p class="review-run__actions" data-run-item>
+            <span class="review-run__cta">{run.fixAll}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</design-review-run>
+
+<script>
+  import { defineRunSequence } from '../../scripts/run-sequence';
+
+  // Time each item stays alone before the next one shows; the run takes about 5.5 s
+  // (Input Lea 22.12.2026: about a third faster than the first 8.5 s).
+  defineRunSequence('design-review-run', { start: 300, item: 380, step: 420 });
+</script>

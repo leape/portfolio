@@ -5,6 +5,7 @@ export-portfolio-alt/
 test-results/
 playwright-report/
 package-lock.json
+pnpm-lock.yaml
 .kiro/
 docs/
 .agents/

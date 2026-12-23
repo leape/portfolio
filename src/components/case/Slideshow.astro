@@ -1,5 +1,9 @@
 ---
 import ThemedImage, { type ThemedSlide } from './ThemedImage.astro';
+import DesignReviewRun from './DesignReviewRun.astro';
+import ReleaseNotesVisual from './ReleaseNotesVisual.astro';
+import RunControl from './RunControl.astro';
+import type { AnimationId } from '../../lib/content/schema';
 import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
 import { ChevronLeft, ChevronRight } from '@leape/design-system/icons';
@@ -12,9 +16,16 @@ import { t, type Locale } from '../../i18n/ui';
  * clickable; previous/next arrows at the image edges that appear on hover or focus (not on touch
  * screens); swiping on touch and on a touchpad; arrow keys inside the slideshow. The caption
  * changes with the slide; the position is announced, not shown. No autoplay; the short
- * fade is off for reduced motion.
+ * fade is off for reduced motion. A slide is an image or a visual rendered by the site
+ * (Input Lea 22.12.2026): the animated DesignReviewRun.astro or ReleaseNotesVisual.astro,
+ * each of which plays only while its slide is current. Its pause/replay control sits in the
+ * caption row, aligned right, outside the slide's box (Input Lea 22.12.2026); it shows only
+ * for the current slide.
  */
-type Slide = ThemedSlide & { caption: string; href?: string | undefined };
+type Slide = (ThemedSlide | { animation: AnimationId; alt: string }) & {
+  caption: string;
+  href?: string | undefined;
+};
 type Props = { slides: Slide[]; locale: Locale; label: string };
 const { slides, locale, label } = Astro.props;
 const total = slides.length;
@@ -59,7 +70,15 @@ const position = (n: number) =>
               aria-label={position(index + 1)}
               data-slideshow-slide
             >
-              <ThemedImage slide={slide} />
+              {'animation' in slide ? (
+                slide.animation === 'release-notes' ? (
+                  <ReleaseNotesVisual locale={locale} alt={slide.alt} runId={String(index)} />
+                ) : (
+                  <DesignReviewRun locale={locale} alt={slide.alt} runId={String(index)} />
+                )
+              ) : (
+                <ThemedImage slide={slide} />
+              )}
               <figcaption class="slideshow__caption">
                 {parts(slide.caption).map((part) =>
                   part.link && slide.href ? (
@@ -76,8 +95,15 @@ const position = (n: number) =>
         </div>
       </div>
     </div>
-    {/* With JavaScript one caption below the track, faded in for the current slide. */}
-    <p class="slideshow__caption slideshow__caption--current" data-slideshow-caption hidden />
+    {/* With JavaScript one caption below the track, faded in for the current slide, and on
+        the same line the control of the current slide's animation. */}
+    <div class="slideshow__caption-row">
+      <p class="slideshow__caption slideshow__caption--current" data-slideshow-caption hidden />
+      {slides.map(
+        (slide, index) =>
+          'animation' in slide && <RunControl locale={locale} run={String(index)} />,
+      )}
+    </div>
     <div class="slideshow__dots" data-slideshow-controls hidden>
       {slides.map((slide, index) => (
         <button

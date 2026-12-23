@@ -12,6 +12,19 @@ title:
 oneLiner:
   de: Eine Wissensdatenbank für Menschen und KI und Werkzeuge, mit denen das Team wiederkehrende Arbeit einheitlich und schneller erledigt.
   en: A knowledge base for people and AI, and tools that let the team do recurring work the same way and faster.
+# Decorative poster on the home card (Input Lea 22.12.2026), no headline (the card title
+# says it): Button rule 2 twice as rows joined by a centred "=", each row labelled by a
+# small pill in its top right corner, on top an "AI" panel with a few keys of the rule as
+# compact data, below a "People" panel as a documentation excerpt
+# (heading and short rule text left, the Do example with its two buttons right), plus a
+# portrait variant for narrow cards (excerpt text above the example). Decorative, so no
+# alt text. Rendered from local HTML by ONLY=kdb-card node scripts/capture-working-with-ai.mjs.
+cardImage:
+  src: { de: kdb-card-de-light.png, en: kdb-card-en-light.png }
+  srcDark: { de: kdb-card-de-dark.png, en: kdb-card-en-dark.png }
+  mobile:
+    src: { de: kdb-card-mobile-de-light.png, en: kdb-card-mobile-en-light.png }
+    srcDark: { de: kdb-card-mobile-de-dark.png, en: kdb-card-mobile-en-dark.png }
 # Project, Lea’s role and task, key figures (Requirement 4.2, Input Lea 22.12.2026).
 summary:
   text:
@@ -50,6 +63,14 @@ changes:
     myPart:
       de: Wissensdatenbank initiiert, Struktur erarbeitet und initial befüllt. Seitdem wird sie im Team weiter ausgebaut.
       en: Initiated the knowledge base, worked out its structure and did the initial filling. The team has kept extending it since.
+    # Visual 2A (Input Lea 22.12.2026): KDB excerpt, src/islands/knowledge/kdb-excerpt.generated.json.
+    # "Für KI" first: the view for people is generated from the AI data.
+    visual:
+      kind: playground
+      id: knowledge-base
+      caption:
+        de: 'Interaktiv: dieselbe Komponente für KI als strukturierte Daten und für Menschen als daraus erzeugte Richtlinie, ein Auszug aus der Wissensdatenbank des DB UX Design Systems.'
+        en: 'Interactive: the same component as structured data for AI and as the guideline generated from it for people, an excerpt from the DB UX Design System knowledge base.'
   - what:
       de: 'KI-Werkzeuge: Power, Plugins und Projektmanagement'
       en: 'AI tools: power, plugins and project management'
@@ -66,6 +87,44 @@ changes:
       de: Design Power, fünf Figma-Plugins und die Steering-Dateien vollständig entwickelt, GitHub als Projektmanagement-Umgebung aufgebaut
       en: Developed the design power, five Figma plugins and the steering files entirely, set up GitHub as the project management environment
     ownWork: true
+    # Visual 3A (Input Lea 22.12.2026): animated design review, release notes, then the
+    # Custom Color Importer placeholder.
+    visual:
+      kind: images
+      images:
+        - kind: animation
+          id: design-review
+          alt:
+            de: 'Animation einer Design Review in Kiro: Auf die Bitte, die Komponente Button gegen die Library-Konventionen zu prüfen, lädt die Design Power 68 Prüfregeln aus sieben Bereichen und prüft nacheinander Library-Struktur, Abstände und Tokens, Naming, Slots, Code Connect, Accessibility und die Komponentenübersicht. Ergebnis: 65 von 68 Prüfregeln bestanden und drei Befunde, jeweils mit Ort, Regel und Vorschlag: eine zu kleine Trefferzone bei Size Small (hoch), ein fester Abstand statt Spacing-Token (mittel) und ein Layer namens „Frame 12“ (niedrig). Darunter steht die Schaltfläche „Alle beheben“.'
+            en: 'Animation of a design review in Kiro: asked to check the Button component against the library conventions, the design power loads 68 checks in seven sections and checks library structure, spacing and tokens, naming, slots, Code Connect, accessibility and the component overview one after the other. Result: 65 of 68 checks passed and three findings, each with location, rule and fix: a target size that is too small for Size Small (high), a fixed gap instead of a spacing token (medium) and a layer called “Frame 12” (low). Below them is a “Fix all” button.'
+          caption:
+            de: Design Review mit der Design Power in Kiro
+            en: Design review with the design power in Kiro
+        # Release notes (Input Lea 22.12.2026): one changelog, three formulations written one
+        # after the other, animated by the site (ReleaseNotesVisual.astro) with illustrative
+        # sample content; the release is called Core v6.9.0 and marked as an example.
+        - kind: animation
+          id: release-notes
+          alt:
+            de: 'Animation mit Beispielinhalt: Aus einem Changelog für das Beispiel-Release Core v6.9.0 mit drei Änderungen an Tabs, Button und Dialog schreibt die Design Power nacheinander drei Fassungen: die Release Note für die Website als Markdown, einen Teams-Post und die Release Note für die Figma-Library.'
+            en: 'Animation with sample content: from one changelog for the sample release Core v6.9.0 with three changes to tabs, button and dialog, the design power writes three versions one after the other: the release note for the website in Markdown, a Teams post and the release note for the Figma library.'
+          caption:
+            de: Eine Quelle, drei Fassungen der Release Notes
+            en: One source, three versions of the release notes
+        # TODO(Lea): screenshot of the Custom Color Importer plugin in Figma once its look is
+        # optimised, light and dark, de and en; then replace the alt texts.
+        - src:
+            de: placeholder-color-importer-de-light.png
+            en: placeholder-color-importer-en-light.png
+          srcDark:
+            de: placeholder-color-importer-de-dark.png
+            en: placeholder-color-importer-en-dark.png
+          alt:
+            de: '[TODO] Platzhalter: das Figma-Plugin Custom Color Importer, Screenshot folgt.'
+            en: '[TODO] Placeholder: the Custom Color Importer Figma plugin, screenshot to follow.'
+          caption:
+            de: Das Figma-Plugin Custom Color Importer
+            en: The Custom Color Importer Figma plugin
 # Impact & Learnings (Input Lea 22.12.2026): drafts from research on AI-ready design systems
 # and context engineering; Lea picks and rewrites.
 takeaways:

@@ -300,11 +300,13 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
     // Project media and image visuals of the changes; each distinct file once.
     const mediaItems = [
       ...p.media.map((m, index) => ({ m, where: `${file} › media[${index}]` })),
+      // A slideshow is numbered over all its slides, animations included.
       ...p.changes.flatMap((c, index) =>
-        visualMedia(c.visual).map((m, i) => ({
-          m,
-          where: `${file} › changes[${index}].visual${c.visual?.kind === 'images' ? `.images[${i}]` : ''}`,
-        })),
+        c.visual?.kind === 'images'
+          ? c.visual.images.flatMap((m, i) =>
+              'kind' in m ? [] : [{ m, where: `${file} › changes[${index}].visual.images[${i}]` }],
+            )
+          : visualMedia(c.visual).map((m) => ({ m, where: `${file} › changes[${index}].visual` })),
       ),
     ];
     for (const { m, where } of mediaItems) {

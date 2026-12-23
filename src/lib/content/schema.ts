@@ -60,26 +60,55 @@ const media = z.strictObject({
 });
 
 /** Interactive playgrounds a change can show (src/components/case/ChangeVisual.astro). */
-export const playgroundIds = ['adaptive-foundation', 'button-props'] as const;
+export const playgroundIds = ['adaptive-foundation', 'button-props', 'knowledge-base'] as const;
+
+/**
+ * Slides the site renders itself (Input Lea 22.12.2026): the animated design review
+ * (src/components/case/DesignReviewRun.astro) and the animated release notes
+ * (src/components/case/ReleaseNotesVisual.astro).
+ */
+export const animationIds = ['design-review', 'release-notes'] as const;
+export type AnimationId = (typeof animationIds)[number];
+
+/**
+ * A slide inside a slideshow rendered by the site, not a file, animated or static (Input Lea
+ * 22.12.2026). `alt` is the text screen readers get instead of the visual.
+ */
+const animationSlide = z.strictObject({
+  kind: z.literal('animation'),
+  id: z.enum(animationIds),
+  alt: i18n,
+  caption: i18n,
+  href: z.union([z.url(), i18n]).optional(),
+});
 
 /**
  * Visual next to a change: an interactive playground, an image, or several images shown
- * as a slideshow, each with its own alt text and caption (Input Lea 20./21.12.2026).
+ * as a slideshow, each with its own alt text and caption (Input Lea 20./21.12.2026). A
+ * slideshow may also hold animated slides (Input Lea 22.12.2026).
  */
 const changeVisual = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('playground'), id: z.enum(playgroundIds), caption: i18n }),
   media.extend({ kind: z.literal('image') }),
   z.strictObject({
     kind: z.literal('images'),
-    images: z.array(media).min(2).max(6),
+    images: z
+      .array(z.union([media, animationSlide]))
+      .min(2)
+      .max(6),
     /** Caption for the whole set, below the slideshow. */
     caption: i18n.optional(),
   }),
 ]);
 export type ChangeVisual = z.infer<typeof changeVisual>;
-/** All media items of a visual, e.g. for asset and approval checks. */
-export const visualMedia = (visual: ChangeVisual | undefined) =>
-  visual?.kind === 'image' ? [visual] : visual?.kind === 'images' ? visual.images : [];
+type Media = z.infer<typeof media>;
+/** All media items of a visual, e.g. for asset and approval checks; animated slides have no file. */
+export const visualMedia = (visual: ChangeVisual | undefined): Media[] =>
+  visual?.kind === 'image'
+    ? [visual]
+    : visual?.kind === 'images'
+      ? visual.images.filter((item): item is Media => !('kind' in item))
+      : [];
 
 /** All files of a media item: light and dark, per language, without duplicates. */
 export const mediaFiles = (m: {

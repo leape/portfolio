@@ -14,7 +14,8 @@ export type CodeToken =
       /** `string`: `"value"`, `jsx`: `{value}`. */
       quote: 'string' | 'jsx';
     };
-export type CodeLine = { indent?: number; tokens: CodeToken[] };
+/** `lang`: language of the line when it differs from the page, e.g. German rules on /en/. */
+export type CodeLine = { indent?: number; tokens: CodeToken[]; lang?: string };
 
 type Props = {
   /** Language shown in the header, e.g. HTML or React. */
@@ -58,38 +59,40 @@ export function CodePanel({ language, lines, labels, disabled, testId }: Props) 
             <Fragment key={index}>
               {index > 0 && '\n'}
               {'  '.repeat(line.indent ?? 0)}
-              {line.tokens.map((token, i) =>
-                token.kind === 'value' ? (
-                  <Fragment key={i}>
-                    <span className="code-panel__punct">
-                      {token.quote === 'string' ? '"' : '{'}
-                    </span>
-                    <span
-                      className={`code-panel__${token.quote === 'string' ? 'string' : 'keyword'}`}
-                    >
-                      <ValuePopover
-                        name={token.name}
-                        value={token.value}
-                        options={token.options}
-                        onChange={token.onChange}
-                        disabled={disabled}
-                      />
-                    </span>
-                    <span className="code-panel__punct">
-                      {token.quote === 'string' ? '"' : '}'}
-                    </span>
-                  </Fragment>
-                ) : (
-                  <span key={i} className={`code-panel__${token.kind}`}>
-                    {token.text}
-                  </span>
-                ),
+              {line.lang ? (
+                <span lang={line.lang}>{renderTokens(line.tokens, disabled)}</span>
+              ) : (
+                renderTokens(line.tokens, disabled)
               )}
             </Fragment>
           ))}
         </code>
       </pre>
     </div>
+  );
+}
+
+function renderTokens(tokens: CodeToken[], disabled: boolean | undefined) {
+  return tokens.map((token, i) =>
+    token.kind === 'value' ? (
+      <Fragment key={i}>
+        <span className="code-panel__punct">{token.quote === 'string' ? '"' : '{'}</span>
+        <span className={`code-panel__${token.quote === 'string' ? 'string' : 'keyword'}`}>
+          <ValuePopover
+            name={token.name}
+            value={token.value}
+            options={token.options}
+            onChange={token.onChange}
+            disabled={disabled}
+          />
+        </span>
+        <span className="code-panel__punct">{token.quote === 'string' ? '"' : '}'}</span>
+      </Fragment>
+    ) : (
+      <span key={i} className={`code-panel__${token.kind}`}>
+        {token.text}
+      </span>
+    ),
   );
 }
 

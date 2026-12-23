@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   checkContent,
@@ -176,6 +176,9 @@ describe('schemas', () => {
     expect(
       withVisual({ kind: 'playground', id: 'adaptive-foundation', caption: t('Caption') }),
     ).toBe(true);
+    expect(withVisual({ kind: 'playground', id: 'knowledge-base', caption: t('Caption') })).toBe(
+      true,
+    );
     expect(
       withVisual({
         kind: 'image',
@@ -200,6 +203,30 @@ describe('schemas', () => {
     expect(
       withVisual({ kind: 'image', src: 'a.png', alt: t('Alt'), caption: t('C'), typo: 1 }),
     ).toBe(false);
+  });
+
+  it('accepts animation slides in a slideshow; visualMedia skips them', () => {
+    const base = { what: t('W'), decision: t('D'), constraint: t('C'), myPart: t('M') };
+    const parse = (visual: unknown) =>
+      schema.project.safeParse({ ...project(), changes: [{ ...base, visual }] });
+    const animation = {
+      kind: 'animation',
+      id: 'design-review',
+      alt: t('Alt'),
+      caption: t('Caption'),
+    };
+    const image = { src: 'a.png', alt: t('Alt'), caption: t('Caption') };
+    const result = parse({ kind: 'images', images: [animation, image] });
+    expect(result.success).toBe(true);
+    expect(
+      parse({ kind: 'images', images: [{ ...animation, id: 'unknown' }, image] }).success,
+    ).toBe(false);
+    expect(parse({ kind: 'images', images: [{ ...animation, src: 'b.png' }, image] }).success).toBe(
+      false,
+    );
+    const media = schema.visualMedia(result.data?.changes[0]?.visual);
+    expect(media).toHaveLength(1);
+    expect(media[0]?.src).toBe('a.png');
   });
 
   it('accepts only https links', () => {
@@ -479,5 +506,57 @@ describe('checks', () => {
     const b = bundle({ projects: [project({ oneLiner: t('[TODO] later') })] });
     expect(warnings(checkContent(b, 'draft')).join()).toMatch(/TODO/);
     expect(errors(checkContent(b, 'release')).join()).toMatch(/TODO/);
+  });
+});
+
+describe('knowledge excerpt', () => {
+  type Guideline = { headline: string; text: string; do?: string; dont?: string };
+  type Excerpt = {
+    components: {
+      id: string;
+      human: Record<'de' | 'en', { description: string; guidelines: Guideline[] }>;
+      ai: { properties: { code: string; figma: string }[]; rules: string[] };
+    }[];
+  };
+  const file = new URL('../../src/islands/knowledge/kdb-excerpt.generated.json', import.meta.url);
+  const excerpt = JSON.parse(readFileSync(file, 'utf8')) as Excerpt;
+
+  it('has Button, Accordion and Dialog with texts for people in de and en', () => {
+    expect(excerpt.components.map((c) => c.id)).toEqual(['button', 'accordion', 'dialog']);
+    for (const c of excerpt.components) {
+      for (const locale of ['de', 'en'] as const) {
+        expect(c.human[locale].description).toBeTruthy();
+        expect(c.human[locale].guidelines).toHaveLength(3);
+        for (const g of c.human[locale].guidelines) {
+          expect(g.headline).toBeTruthy();
+          expect(g.text).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it('has properties with code and Figma names and the rules for AI', () => {
+    for (const c of excerpt.components) {
+      const mapped = c.ai.properties.filter((p) => p.code && p.figma);
+      expect(mapped.length).toBeGreaterThanOrEqual(3);
+      expect(c.ai.rules.length).toBeGreaterThanOrEqual(3);
+      for (const rule of c.ai.rules) expect(rule).not.toMatch(/\]\(|\*\*/);
+    }
+  });
+
+  it('contains no Figma ids', () => {
+    const keys: string[] = [];
+    const walk = (value: unknown) => {
+      if (Array.isArray(value)) value.forEach(walk);
+      else if (value && typeof value === 'object') {
+        for (const [k, v] of Object.entries(value)) {
+          keys.push(k);
+          walk(v);
+        }
+      }
+    };
+    walk(excerpt);
+    expect(keys).not.toContain('figmaNodeId');
+    expect(keys).not.toContain('figmaFileKey');
   });
 });

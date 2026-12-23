@@ -2,6 +2,9 @@
 import type { ImageMetadata } from 'astro';
 import ButtonPlayground from '../../islands/ButtonPlayground';
 import FoundationPlayground from '../../islands/FoundationPlayground';
+import KnowledgePlayground, { type KnowledgeComponent } from '../../islands/KnowledgePlayground';
+import kdbExcerpt from '../../islands/knowledge/kdb-excerpt.generated.json';
+import { knowledgeExamples } from '../../islands/knowledge/examples';
 import Slideshow from './Slideshow.astro';
 import ThemedImage from './ThemedImage.astro';
 import { visualMedia, type ChangeVisual } from '../../lib/content/schema';
@@ -10,7 +13,7 @@ import { t, type Locale } from '../../i18n/ui';
 /**
  * Visual of one change in a case study (Input Lea 20./21.12.2026): an interactive
  * playground, an image or a slideshow of images from src/assets/work/<slug>/, with a
- * caption.
+ * caption. Slideshow slides can also be animations (Input Lea 22.12.2026).
  */
 /** `index`: 1-based position of the change, passed by CaseStudy.astro. */
 type Props = { visual: ChangeVisual; slug: string; locale: Locale; index: number };
@@ -26,14 +29,34 @@ const load = (src: string | Record<Locale, string>) => {
   if (!image) throw new Error(`Missing media "${slug}/${file}" in src/assets/work`);
   return image;
 };
-const slides = visualMedia(visual).map((m) => {
+const localHref = (href: string | Record<Locale, string> | undefined) =>
+  href === undefined ? undefined : typeof href === 'string' ? href : href[locale];
+const toSlide = (m: ReturnType<typeof visualMedia>[number]) => {
   const image = load(m.src);
   const imageDark = m.srcDark === undefined ? undefined : load(m.srcDark);
-  const href =
-    m.href === undefined ? undefined : typeof m.href === 'string' ? m.href : m.href[locale];
-  return { image, imageDark, alt: m.alt[locale], caption: m.caption[locale], href };
-});
-const single = visual.kind === 'image' ? slides[0] : undefined;
+  return {
+    image,
+    imageDark,
+    alt: m.alt[locale],
+    caption: m.caption[locale],
+    href: localHref(m.href),
+  };
+};
+/** Slideshow slides in YAML order: images, and animations rendered by the site. */
+const slides =
+  visual.kind === 'images'
+    ? visual.images.map((item) =>
+        'kind' in item
+          ? {
+              animation: item.id,
+              alt: item.alt[locale],
+              caption: item.caption[locale],
+              href: localHref(item.href),
+            }
+          : toSlide(item),
+      )
+    : [];
+const single = visual.kind === 'image' ? visualMedia(visual).map(toSlide)[0] : undefined;
 const caption = visual.caption?.[locale];
 
 const common = {
@@ -41,6 +64,14 @@ const common = {
   code: t(locale, 'playground.code'),
   codeHint: t(locale, 'playground.codeHint'),
 };
+/** KDB excerpt with the documentation texts of the page locale (knowledge-base island). */
+const knowledgeComponents: KnowledgeComponent[] = kdbExcerpt.components.map((c) => ({
+  id: c.id,
+  name: c.name,
+  status: c.status,
+  human: c.human[locale],
+  ai: c.ai,
+}));
 ---
 
 <figure class={`case__visual case__visual--${visual.kind}`}>
@@ -67,6 +98,29 @@ const common = {
         ...common,
         buttonLabel: t(locale, 'playground.buttonLabel'),
       }}
+    />
+  )}
+  {visual.kind === 'playground' && visual.id === 'knowledge-base' && (
+    <KnowledgePlayground
+      client:visible
+      components={knowledgeComponents}
+      labels={{
+        component: t(locale, 'knowledge.component'),
+        audience: t(locale, 'knowledge.audience'),
+        human: t(locale, 'knowledge.human'),
+        ai: t(locale, 'knowledge.ai'),
+        guidelines: t(locale, 'knowledge.guidelines'),
+        do: t(locale, 'knowledge.do'),
+        dont: t(locale, 'knowledge.dont'),
+        aiTitle: t(locale, 'knowledge.aiTitle'),
+        aiHint: t(locale, 'knowledge.aiHint'),
+        moreGuideline: t(locale, 'knowledge.moreGuideline'),
+        moreGuidelines: t(locale, 'knowledge.moreGuidelines'),
+        moreRule: t(locale, 'knowledge.moreRule'),
+        moreRules: t(locale, 'knowledge.moreRules'),
+      }}
+      rulesNote={locale === 'en' ? t(locale, 'knowledge.rulesNote') : undefined}
+      examples={knowledgeExamples[locale]}
     />
   )}
   {caption && <figcaption class="case__visual-caption">{caption}</figcaption>}

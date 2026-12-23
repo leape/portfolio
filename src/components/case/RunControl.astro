@@ -1,0 +1,22 @@
+---
+import { Button } from '@leape/design-system/ui/button';
+import { Icon } from '@leape/design-system/ui/icon';
+import { Pause, Play, RotateCcw } from '@leape/design-system/icons';
+import { t, type Locale } from '../../i18n/ui';
+/**
+ * Pause, resume and replay button of an animated slide (src/scripts/run-sequence.ts). Sits in
+ * the caption row below the slideshow, aligned right, small and quiet (Input Lea 22.12.2026),
+ * so it never covers the slide's content. `run` pairs it with the animation of the same
+ * `data-run-id` in its slideshow. Hidden until the run plays and while its slide is not the
+ * current one; the script swaps icon and label with the state (`data-state`).
+ */
+type Props = { locale: Locale; run: string };
+const { locale, run } = Astro.props;
+---
+
+<Button variant="ghost" size="sm" className="run-sequence__control" data-run-control={run} hidden>
+  <Icon as={Pause} data-run-icon="pause" />
+  <Icon as={Play} data-run-icon="resume" />
+  <Icon as={RotateCcw} data-run-icon="replay" />
+  <span data-run-label>{t(locale, 'reviewRun.pause')}</span>
+</Button>
