@@ -228,12 +228,25 @@ for (const shot of shots) {
 // at 1200 CSS px width in the ratio of the card's image area at full width (436 × 430 px,
 // about 1200 × 1183), so it shows uncropped there; and the mobile view for narrow cards,
 // at 480 × 900 (narrower, the headline breaks inside words). Saved at 2×.
+// Each also yields a crop for the large entry image of the case page (heroImage, Lea
+// 24.12.2026): from the top with the documentation's navigation through the title area, without
+// the demo dashboard below (Lea 24.12.2026: navigation instead of the cut-off demo). It ends
+// 40 CSS px below the hero (page background) and is extended with the page background to
+// `height` image px of the saved 2× file. Wide: 16:9; mobile: portrait.
 const HOME = [
-  { name: 'docs-home', viewport: { width: 1200, height: 1183 } },
-  { name: 'docs-home-mobile', viewport: { width: 480, height: 900 } },
+  {
+    name: 'docs-home',
+    viewport: { width: 1200, height: 1183 },
+    hero: { name: 'docs-home-hero', height: 1350 },
+  },
+  {
+    name: 'docs-home-mobile',
+    viewport: { width: 480, height: 900 },
+    hero: { name: 'docs-home-hero-mobile', height: 1250 },
+  },
 ];
 if (!only || only === 'docs-home') {
-  for (const { name, viewport } of HOME) {
+  for (const { name, viewport, hero } of HOME) {
     for (const lang of ['de', 'en']) {
       for (const mode of MODES) {
         page = pages[mode];
@@ -249,10 +262,20 @@ if (!only || only === 'docs-home') {
         await blur();
         await page.mouse.move(0, viewport.height - 1);
         await page.waitForTimeout(600);
-        await sharp(await page.screenshot())
+        const shot = await sharp(await page.screenshot())
           .resize({ width: viewport.width * 2 })
           .png()
-          .toFile(new URL(`${name}-${lang}-${mode}.png`, OUT).pathname);
+          .toBuffer();
+        await sharp(shot).toFile(new URL(`${name}-${lang}-${mode}.png`, OUT).pathname);
+        const end = await box(page.locator('.home-page-hero'), 'home page hero');
+        const cut = Math.round((end.y + end.height + 40) * 2);
+        if (cut > hero.height) throw new Error(`Title area taller than ${hero.height} px`);
+        const [r, g, b] = (await pageBackground()).match(/\d+/g).map(Number);
+        await sharp(shot)
+          .extract({ left: 0, top: 0, width: viewport.width * 2, height: cut })
+          .extend({ bottom: hero.height - cut, background: { r, g, b } })
+          .png()
+          .toFile(new URL(`${hero.name}-${lang}-${mode}.png`, OUT).pathname);
       }
     }
   }

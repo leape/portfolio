@@ -9,7 +9,13 @@
 // knowledge for AI and for people. Button rule 2 of the knowledge base (checked against
 // src/islands/knowledge/kdb-excerpt.generated.json) as a few keys of data for AI and as a
 // documentation excerpt with its Do example for people, as rows (AI on top, people below),
-// in a wide and a portrait variant for narrow cards.
+// in a wide and a portrait variant for narrow cards. Its radii follow the nested-surface rule
+// of site.css ("Nested surfaces"), computed in the size the card shows the image (nestRadius).
+// Run: ONLY=kdb-hero node scripts/capture-working-with-ai.mjs
+// Set "kdb-hero": the same message side by side in 16:9 as the large entry image of the case
+// page (heroImage, Lea 24.12.2026), at 2×, and its portrait variant for narrow screens
+// (kdb-hero-mobile). Both show the data one property per line (Lea 24.12.2026), so they are
+// separate from the card images. Also part of ONLY=kdb-card.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -99,10 +105,68 @@ if (!only || only === 'placeholders') {
 // shows. So the wide image is 568 × 560 CSS px (about 1.3 × the media width, text stays
 // readable when scaled to the card), the stacked one 400 × 500 (4:5, so both tiles show
 // uncropped), both at 3×. Recapture when the card content changes.
+// Nested surfaces, same rule as site.css ("Nested surfaces"), in display px: tight (inset
+// smaller than the outer radius) → outer − inset; loose → the child's own radius; at least
+// NEST_MIN, never more than outer. Pills (999px) keep their shape.
+const NEST_MIN = 4; // --ds-radius-sm
+const FRAME_RADIUS = 6; // .project-card__media: --ds-radius-md inside the card
+const nestRadius = (outer, inset, own = outer) =>
+  Math.min(outer, Math.max(NEST_MIN, inset < outer ? outer - inset : own));
+
+// display: the width of .project-card__media the image is shown at (measured above).
+// inset: the padding around each nested surface in image CSS px (see the template CSS).
 const KDB_CARD = [
-  { name: 'kdb-card', viewport: { width: 568, height: 560 }, layout: 'wide' },
-  { name: 'kdb-card-mobile', viewport: { width: 400, height: 500 }, layout: 'stacked' },
+  {
+    name: 'kdb-card',
+    viewport: { width: 568, height: 560 },
+    layout: 'wide',
+    display: 436,
+    inset: { body: 30, tile: 24, doc: 22, stage: 10 },
+  },
+  {
+    name: 'kdb-card-mobile',
+    viewport: { width: 400, height: 500 },
+    layout: 'stacked',
+    display: 300,
+    inset: { body: 20, tile: 18, doc: 12, stage: 10 },
+  },
+  // Large entry image of the case page (heroImage, Lea 24.12.2026): the same message side
+  // by side in 16:9, AI left, "=" in the middle, People right. Shown in the full content
+  // column (864 px inside the 16 px frame of .case__hero, whose image corner is 6 px like
+  // the card's), so 2× is enough. As high as the content needs (Lea 24.12.2026: less empty
+  // room above and below), 1120 × 560 (2:1).
+  {
+    name: 'kdb-hero',
+    viewport: { width: 1120, height: 560 },
+    layout: 'row',
+    display: 864,
+    scale: 2,
+    inset: { body: 30, tile: 24, doc: 22, stage: 10 },
+  },
+  // Below 640 px the entry image is this portrait: the card's stacked rows with the data one
+  // property per line, so it is taller than the card. Shown at about 318 px (390 px viewport
+  // minus the page and frame padding), at 3×.
+  {
+    name: 'kdb-hero-mobile',
+    viewport: { width: 400, height: 570 },
+    layout: 'stacked',
+    code: 'row',
+    display: 318,
+    inset: { body: 20, tile: 18, doc: 12, stage: 10 },
+  },
 ];
+
+/** Radii of the card image in image CSS px, from the rule in display px. */
+const cardRadii = ({ viewport, display, inset }) => {
+  const scale = display / viewport.width;
+  const shown = (px) => px * scale;
+  const image = (px) => Math.round((px / scale) * 2) / 2;
+  const tile = nestRadius(FRAME_RADIUS, shown(inset.body), shown(12));
+  const doc = nestRadius(tile, shown(inset.tile), shown(10));
+  const stage = nestRadius(doc, shown(inset.doc), shown(8));
+  const button = nestRadius(stage, shown(inset.stage), shown(4));
+  return { tile: image(tile), doc: image(doc), stage: image(stage), button: image(button) };
+};
 // One message, poster-like (Input Lea 22.12.2026): no headline (the card title says it),
 // little text. Two rows joined by a centred "=" (Input Lea 22.12.2026: rows instead of
 // columns, so the area fills evenly; "AI" and "People" as small pills in the top right
@@ -133,7 +197,8 @@ const FONT = new URL(
 const EXCERPT = new URL('../src/islands/knowledge/kdb-excerpt.generated.json', import.meta.url);
 
 // The data of Button rule 2: the component, its property value and the limit, set compactly
-// (two keys per line) so it fits the wide row; the stacked card gets one more line break.
+// (two keys per line) on the cards; the stacked card gets one more line break. The entry
+// images show one property per line (Lea 24.12.2026).
 const k = (key) => `<span class="k">"${key}"</span>`;
 const v = (value) => `<span class="v">${value}</span>`;
 const CODE = {
@@ -144,9 +209,16 @@ const CODE = {
 { ${k('id')}: ${v('"button"')},
   ${k('variant')}: ${v('"brand"')},
   ${k('max')}: ${v('1')}, ${k('per')}: ${v('"viewport"')} }`,
+  row: `<span class="c">// guidelines.md</span>
+{
+  ${k('id')}: ${v('"button"')},
+  ${k('variant')}: ${v('"brand"')},
+  ${k('max')}: ${v('1')},
+  ${k('per')}: ${v('"viewport"')}
+}`,
 };
 
-const kdbCardPage = ({ lang, mode, layout }) => `<!doctype html>
+const kdbCardPage = ({ lang, mode, layout, code = layout, radii }) => `<!doctype html>
 <html lang="${lang}" data-theme="${mode}">
 <head>
 <meta charset="utf-8">
@@ -180,7 +252,7 @@ const kdbCardPage = ({ lang, mode, layout }) => `<!doctype html>
     display: grid;
     align-content: center;
     padding: 50px 24px 30px;
-    border-radius: 18px;
+    border-radius: ${radii.tile}px;
     min-height: 0;
   }
   /* The row's label as a small grey pill in the top right corner (.case__teaser-pill in
@@ -218,7 +290,7 @@ const kdbCardPage = ({ lang, mode, layout }) => `<!doctype html>
     align-items: center;
     gap: 18px;
     padding: 24px 22px;
-    border-radius: 10px;
+    border-radius: ${radii.doc}px;
     background: hsl(var(--background));
   }
   .doc__text { display: grid; gap: 8px; }
@@ -244,12 +316,12 @@ const kdbCardPage = ({ lang, mode, layout }) => `<!doctype html>
     grid-template-columns: 1fr 1fr;
     gap: 6px;
     padding: 10px;
-    border-radius: 8px;
+    border-radius: ${radii.stage}px;
     background: hsl(var(--muted));
   }
   .button {
     padding: 8px 4px;
-    border-radius: 4px;
+    border-radius: ${radii.button}px;
     font: 700 14px/1.2 var(--ds-font-sans);
     text-align: center;
   }
@@ -268,13 +340,28 @@ const kdbCardPage = ({ lang, mode, layout }) => `<!doctype html>
   .stacked .do__badge { font-size: 14px; }
   .stacked .do { gap: 6px; }
   .stacked .button { padding: 6px 4px; font-size: 14px; }
+  /* Case page entry image: the two tiles side by side, the "=" between them. */
+  .row { padding: 36px; }
+  .row .tiles { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 14px; }
+  .row .eq { align-self: center; font-size: 48px; }
+  .row .human { align-content: center; }
+  /* Larger type than the card, so the content fills the lower image (Lea 24.12.2026). */
+  .row .tile { padding: 56px 30px 32px; }
+  .row .code { font-size: 28px; }
+  .row .doc { grid-template-columns: none; align-content: center; gap: 24px; padding: 30px 30px; }
+  .row .doc__text { gap: 10px; }
+  .row .doc h2 { font-size: 40px; }
+  .row .doc__rule { font-size: 24px; }
+  .row .do { gap: 10px; }
+  .row .do__badge { font-size: 18px; }
+  .row .button { padding: 12px 6px; font-size: 20px; }
 </style>
 </head>
 <body class="${layout}">
   <div class="tiles">
     <section class="tile ai">
       <p class="label">${escape(LABELS.ai[lang])}</p>
-      <p class="code">${CODE[layout]}</p>
+      <p class="code">${CODE[code]}</p>
     </section>
     <p class="eq" aria-hidden="true">=</p>
     <section class="tile human">
@@ -297,7 +384,8 @@ const kdbCardPage = ({ lang, mode, layout }) => `<!doctype html>
 </body>
 </html>`;
 
-if (!only || only === 'kdb-card') {
+// ONLY=kdb-card renders the card images and the entry images, ONLY=kdb-hero the entry images.
+if (!only || only === 'kdb-card' || only === 'kdb-hero') {
   // The card states Button rule 2 of the knowledge base; stop if the rule changes.
   const excerpt = JSON.parse(await readFile(EXCERPT, 'utf8'));
   const button = excerpt.components.find((c) => c.id === 'button');
@@ -307,10 +395,13 @@ if (!only || only === 'kdb-card') {
   const file = join(tmpdir(), 'working-with-ai-kdb-card.html');
   for (const mode of MODES) {
     for (const lang of LANGS) {
-      for (const { name, viewport, layout } of KDB_CARD) {
-        const cardContext = await browser.newContext({ viewport, deviceScaleFactor: 3 });
+      for (const card of KDB_CARD) {
+        const { name, viewport, layout, code, scale = 3 } = card;
+        if (only === 'kdb-hero' && !name.startsWith('kdb-hero')) continue;
+        const radii = cardRadii(card);
+        const cardContext = await browser.newContext({ viewport, deviceScaleFactor: scale });
         const cardPage = await cardContext.newPage();
-        await writeFile(file, kdbCardPage({ lang, mode, layout }), 'utf8');
+        await writeFile(file, kdbCardPage({ lang, mode, layout, code, radii }), 'utf8');
         await cardPage.goto(pathToFileURL(file).href, { waitUntil: 'load' });
         await cardPage.evaluate(() => document.fonts.ready);
         await sharp(await cardPage.screenshot())

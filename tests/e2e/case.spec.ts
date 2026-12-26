@@ -151,7 +151,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('the CV opens in the overlay from the home page', async ({ page }) => {
   await page.goto('/de/');
-  await page.getByRole('link', { name: 'Lebenslauf ansehen' }).click();
+  await page.getByRole('link', { name: 'Gesamter Lebenslauf' }).click();
   const overlay = page.getByRole('dialog', { name: 'Lea Perchermeier' });
   await expect(overlay).toBeVisible();
   await expect(page).toHaveURL(/\/de\/cv\/$/);

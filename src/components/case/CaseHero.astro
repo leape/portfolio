@@ -1,0 +1,116 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { caseHero, type Project } from '../../lib/content/schema';
+import type { Locale } from '../../i18n/ui';
+
+/**
+ * Large entry image of a case study (Lea, 24.12.2026), after the intro and before
+ * "Ausgangslage": heroImage, else cardImage (schema.caseHero, which also leaves it out when
+ * the first change's visual shows the same file). Art direction: the wide source (about
+ * 16:9) from 640 px, the optional portrait crop below. Light and dark are two pictures, CSS
+ * shows the one of the site's colour scheme (case__visual-picture--light/--dark); the hidden
+ * one is not loaded (lazy, display: none). Width and height on img and source keep the space,
+ * so nothing shifts. Filled, static surface like the case images: no border, not interactive.
+ */
+type Props = { project: Project; locale: Locale };
+const { project, locale } = Astro.props;
+const hero = caseHero(project, locale);
+
+const images = import.meta.glob<ImageMetadata>('../../assets/work/**/*.{png,jpg,jpeg,webp}', {
+  eager: true,
+  import: 'default',
+});
+const load = (src: string | Record<Locale, string>) => {
+  const file = typeof src === 'string' ? src : src[locale];
+  const image = images[`../../assets/work/${project.slug}/${file}`];
+  if (!image) throw new Error(`Missing hero image "${project.slug}/${file}" in src/assets/work`);
+  return image;
+};
+/** Below 640 px the portrait crop replaces the wide image (Lea, 24.12.2026). */
+const MOBILE = '(max-width: 39.99rem)';
+/** The content column (56rem) inside the 1rem frame; on narrow screens the gutters too. */
+const WIDE_SIZES = '(min-width: 60rem) 54rem, calc(100vw - 4.5rem)';
+const MOBILE_SIZES = 'calc(100vw - 4.5rem)';
+const widthsFor = (image: ImageMetadata, wanted: number[]) => {
+  const list = wanted.filter((w) => w < image.width);
+  return [...list, image.width];
+};
+const variants = async (image: ImageMetadata, widths: number[], sizes: string) => {
+  const list = widthsFor(image, widths);
+  const [avif, webp] = await Promise.all(
+    (['avif', 'webp'] as const).map((format) =>
+      getImage({ src: image, widths: list, sizes, format }),
+    ),
+  );
+  return { avif: avif!, webp: webp!, width: image.width, height: image.height, sizes };
+};
+type Mode = 'light' | 'dark';
+const pictures = hero
+  ? await Promise.all(
+      (
+        [
+          ['light', hero.image.src, hero.image.mobile?.src],
+          ['dark', hero.image.srcDark, hero.image.mobile?.srcDark ?? hero.image.mobile?.src],
+        ] as const
+      )
+        .filter(([, wide]) => wide !== undefined)
+        .map(async ([mode, wide, mobile]) => ({
+          mode: mode as Mode,
+          wide: await variants(load(wide!), [640, 960, 1280, 1728, 2400], WIDE_SIZES),
+          mobile:
+            mobile === undefined
+              ? undefined
+              : await variants(load(mobile), [480, 720, 960], MOBILE_SIZES),
+        })),
+    )
+  : [];
+const themed = pictures.length > 1;
+---
+
+{hero && (
+  <figure class="case__hero" data-case-hero data-hero-source={hero.source}>
+    {pictures.map(({ mode, wide, mobile }) => (
+      <picture class={themed ? `case__visual-picture--${mode}` : undefined} data-hero-mode={mode}>
+        {mobile && (
+          <source
+            media={MOBILE}
+            type="image/avif"
+            srcset={mobile.avif.srcSet.attribute}
+            sizes={mobile.sizes}
+            width={mobile.width}
+            height={mobile.height}
+          />
+        )}
+        {mobile && (
+          <source
+            media={MOBILE}
+            type="image/webp"
+            srcset={mobile.webp.srcSet.attribute}
+            sizes={mobile.sizes}
+            width={mobile.width}
+            height={mobile.height}
+          />
+        )}
+        <source
+          type="image/avif"
+          srcset={wide.avif.srcSet.attribute}
+          sizes={wide.sizes}
+          width={wide.width}
+          height={wide.height}
+        />
+        <img
+          class="case__hero-image"
+          src={wide.webp.src}
+          srcset={wide.webp.srcSet.attribute}
+          sizes={wide.sizes}
+          width={wide.width}
+          height={wide.height}
+          alt={hero.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    ))}
+  </figure>
+)}

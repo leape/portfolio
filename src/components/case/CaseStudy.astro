@@ -3,6 +3,7 @@ import { Icon } from '@leape/design-system/ui/icon';
 import { ArrowRight } from '@leape/design-system/icons';
 import { emphasis, plain } from '../../lib/emphasis';
 import MetricValue from '../MetricValue.astro';
+import CaseHero from './CaseHero.astro';
 import ChangeVisual from './ChangeVisual.astro';
 import { getContent } from '../../lib/content/load';
 import type { Project } from '../../lib/content/schema';
@@ -27,6 +28,9 @@ const skillLabels = new Map([
     g.items.map((i) => [i.id, { label: i.label, evidence: i.evidence }] as const),
   ),
 ]);
+const toolSet = new Set(skills.tools.flatMap((g) => g.items.map((i) => i.id)));
+const skillIds = p.skills.filter((id) => skillLabels.has(id) && !toolSet.has(id));
+const toolIds = p.skills.filter((id) => skillLabels.has(id) && toolSet.has(id));
 const related = p.related
   .map((slug) => projects.find((other) => other.slug === slug))
   .filter((other): other is Project => other !== undefined);
@@ -238,6 +242,9 @@ const sharedSource =
     )}
   </header>
 
+  {/* Visual entry before "Ausgangslage" (Lea, 24.12.2026). */}
+  <CaseHero project={p} locale={locale} />
+
   <section class="case__section" id="problem" aria-labelledby="problem-title">
     <h2 id="problem-title">{t(locale, 'case.problem')}</h2>
     <div class="case__columns">
@@ -375,17 +382,22 @@ const sharedSource =
 
   <section class="case__section" id="skills-used" aria-labelledby="skills-used-title">
     <h2 id="skills-used-title">{t(locale, 'case.skills')}</h2>
-    <ul class="skill-summary__skills" role="list">
-      {p.skills.map((id) => {
-        const skill = skillLabels.get(id);
-        return skill ? (
-          <li>
-            {/* Plain list, not linked or interactive (Input Lea 20.12.2026). */}
-            <span class="skill-chip skill-chip--plain">{skill.label}</span>
-          </li>
-        ) : null;
-      })}
-    </ul>
+    {/* Skills first, the tools on a new row below (Lea, 24.12.2026); each in content order. */}
+    {[skillIds, toolIds]
+      .filter((ids) => ids.length > 0)
+      .map((ids) => (
+        <ul class="skill-summary__skills" role="list">
+          {ids.map((id) => {
+            const skill = skillLabels.get(id);
+            return skill ? (
+              <li>
+                {/* Plain list, not linked or interactive (Input Lea 20.12.2026). */}
+                <span class="skill-chip skill-chip--plain">{skill.label}</span>
+              </li>
+            ) : null;
+          })}
+        </ul>
+      ))}
   </section>
 
   <section class="case__section" id="related" aria-labelledby="related-title">
