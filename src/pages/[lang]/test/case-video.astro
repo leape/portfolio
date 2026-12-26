@@ -1,0 +1,35 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CaseStudy from '../../../components/case/CaseStudy.astro';
+import { currentMode } from '../../../lib/content/load';
+import { project as projectSchema } from '../../../lib/content/schema';
+import { localeFromParams, localeStaticPaths } from '../../../i18n/paths';
+/**
+ * Fixture page for tests/e2e/case-video.spec.ts (Lea, 23.12.2026): the video visual with
+ * light/dark versions and the per-video options autoplay and loop, rendered by the real case
+ * study components from tests/fixtures/case-video.yaml. Not linked anywhere, always noindex,
+ * and left out of the release build (PUBLIC_INDEXING=true), so it never goes public.
+ */
+export function getStaticPaths() {
+  return currentMode() === 'release' ? [] : localeStaticPaths();
+}
+const locale = localeFromParams(Astro.params);
+const fixture = projectSchema.parse(
+  parse(readFileSync(join(process.cwd(), 'tests', 'fixtures', 'case-video.yaml'), 'utf8')),
+);
+---
+
+<BaseLayout
+  locale={locale}
+  path="/test/case-video/"
+  title={fixture.facts.project[locale]}
+  description={fixture.oneLiner[locale]}
+  noindex
+>
+  <div class="site-container case-page">
+    <CaseStudy project={fixture} locale={locale} />
+  </div>
+</BaseLayout>

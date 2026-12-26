@@ -5,6 +5,7 @@ import FoundationPlayground from '../../islands/FoundationPlayground';
 import KnowledgePlayground, { type KnowledgeComponent } from '../../islands/KnowledgePlayground';
 import kdbExcerpt from '../../islands/knowledge/kdb-excerpt.generated.json';
 import { knowledgeExamples } from '../../islands/knowledge/examples';
+import CaseVideo from './CaseVideo.astro';
 import Slideshow from './Slideshow.astro';
 import ThemedImage from './ThemedImage.astro';
 import { visualMedia, type ChangeVisual } from '../../lib/content/schema';
@@ -13,11 +14,12 @@ import { t, type Locale } from '../../i18n/ui';
 /**
  * Visual of one change in a case study (Input Lea 20./21.12.2026): an interactive
  * playground, an image or a slideshow of images from src/assets/work/<slug>/, with a
- * caption. Slideshow slides can also be animations (Input Lea 22.12.2026).
+ * caption. Slideshow slides can also be animations (Input Lea 22.12.2026). A short muted
+ * video with a pause control is a visual of its own (Handover Lea 23.12.2026).
  */
 /** `index`: 1-based position of the change, passed by CaseStudy.astro. */
 type Props = { visual: ChangeVisual; slug: string; locale: Locale; index: number };
-const { visual, slug, locale } = Astro.props;
+const { visual, slug, locale, index } = Astro.props;
 
 const images = import.meta.glob<ImageMetadata>('../../assets/work/**/*.{png,jpg,jpeg,webp}', {
   eager: true,
@@ -76,6 +78,9 @@ const knowledgeComponents: KnowledgeComponent[] = kdbExcerpt.components.map((c) 
 
 <figure class={`case__visual case__visual--${visual.kind}`}>
   {single && <ThemedImage slide={single} />}
+  {visual.kind === 'video' && (
+    <CaseVideo visual={visual} slug={slug} locale={locale} index={index} />
+  )}
   {visual.kind === 'images' && (
     <Slideshow slides={slides} locale={locale} label={t(locale, 'slideshow.label')} />
   )}

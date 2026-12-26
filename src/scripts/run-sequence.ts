@@ -100,6 +100,9 @@ export function defineRunSequence(tag: string, delay: RunDelays) {
       const control = this.#control;
       if (!control) return;
       control.dataset['state'] = state;
+      // Replay is filled, pause/resume stay outlined (Lea, 24.12.2026).
+      control.classList.toggle('ds-button--default', state === 'done');
+      control.classList.toggle('ds-button--outline', state !== 'done');
       const key =
         state === 'paused' ? 'labelResume' : state === 'done' ? 'labelReplay' : 'labelPause';
       const label = control.querySelector('[data-run-label]');

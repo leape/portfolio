@@ -1,0 +1,289 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { Button } from '@leape/design-system/ui/button';
+import { Icon } from '@leape/design-system/ui/icon';
+import { Pause, Play, RotateCcw } from '@leape/design-system/icons';
+import type { VideoVisual } from '../../lib/content/schema';
+import { t, type Locale } from '../../i18n/ui';
+
+/**
+ * Short, muted video of a change (Handover Lea 23.12.2026). Files live in
+ * src/assets/work/<slug>/ like the images; a dark mode version shows instead of the light
+ * one, following the theme switch, like ThemedImage.astro.
+ *
+ * Without JavaScript the browser's own controls show and nothing plays by itself. With
+ * JavaScript (the <case-video> element below) the native controls give way to one pause/play
+ * button below the video, on the caption's line, aligned right, so it never covers the video
+ * (like the run control of the animated slides). By default (`autoplay`) the video starts by
+ * itself at motion level "full" while at least half of it is in view; it always pauses outside
+ * the view. By default it plays once, then the button offers to play it again; with `loop` it
+ * repeats while playing (Input Lea 23.12.2026). With reduced motion or the site's motion
+ * setting "reduced" or "off", or with `autoplay: false`, it does not start by itself: the
+ * poster shows until the user presses play. Screen readers get `alt` from one visually hidden
+ * paragraph before the video, so they read it once.
+ */
+type Props = { visual: VideoVisual; slug: string; locale: Locale; index: number };
+const { visual, slug, locale, index } = Astro.props;
+
+const videos = import.meta.glob<string>('../../assets/work/**/*.{mp4,webm}', {
+  eager: true,
+  // Never inlined as a data: URL, which the CSP (media-src 'self') would block.
+  query: '?url&no-inline',
+  import: 'default',
+});
+const images = import.meta.glob<ImageMetadata>('../../assets/work/**/*.{png,jpg,jpeg,webp}', {
+  eager: true,
+  import: 'default',
+});
+const file = (src: string | Record<Locale, string>) => {
+  const name = typeof src === 'string' ? src : src[locale];
+  return `../../assets/work/${slug}/${name}`;
+};
+const videoUrl = (src: string | Record<Locale, string>) => {
+  const url = videos[file(src)];
+  if (!url) throw new Error(`Missing video "${slug}/${file(src)}" in src/assets/work`);
+  return url;
+};
+const poster = async (src: string | Record<Locale, string>) => {
+  const image = images[file(src)];
+  if (!image) throw new Error(`Missing poster "${slug}/${file(src)}" in src/assets/work`);
+  const result = await getImage({
+    src: image,
+    format: 'webp',
+    width: Math.min(1440, image.width),
+  });
+  return { src: result.src, width: image.width, height: image.height };
+};
+
+const variants = [
+  { theme: 'light', src: videoUrl(visual.src), poster: await poster(visual.poster) },
+  ...(visual.srcDark
+    ? [
+        {
+          theme: 'dark',
+          src: videoUrl(visual.srcDark),
+          poster: await poster(visual.posterDark ?? visual.poster),
+        },
+      ]
+    : []),
+];
+const descriptionId = `video-description-${slug}-${index}`;
+---
+
+<case-video
+  class="case-video"
+  data-state="static"
+  data-autoplay={visual.autoplay ? 'true' : 'false'}
+  data-label-play={t(locale, 'video.play')}
+  data-label-pause={t(locale, 'video.pause')}
+  data-label-replay={t(locale, 'video.replay')}
+>
+  <div class="case-video__frame">
+    <p class="visually-hidden" id={descriptionId}>
+      {visual.alt[locale]}
+    </p>
+    {variants.map((v) => (
+      <video
+        class={`case-video__media${variants.length > 1 ? ` case-video__media--${v.theme}` : ''}`}
+        src={v.src}
+        poster={v.poster.src}
+        width={v.poster.width}
+        height={v.poster.height}
+        muted
+        playsinline
+        preload="none"
+        loop={visual.loop}
+        controls
+        data-video-media
+      />
+    ))}
+  </div>
+  <Button
+    variant="outline"
+    size="sm"
+    className="case-video__control"
+    data-video-control
+    data-state="paused"
+    hidden
+  >
+    <Icon as={Pause} data-video-icon="pause" />
+    <Icon as={Play} data-video-icon="play" />
+    <Icon as={RotateCcw} data-video-icon="replay" />
+    <span data-video-label>{t(locale, 'video.play')}</span>
+  </Button>
+</case-video>
+
+<script>
+  import { motionLevel } from '@leape/design-system/motion';
+
+  type VideoState = 'static' | 'playing' | 'paused' | 'ended';
+
+  /**
+   * Pause/play control of a case study video. A custom element, like <case-slideshow>, so
+   * it also starts in case studies the project overlay clones from a <template>.
+   * States (`data-state` on the host and the button): static (no JS, native controls),
+   * playing, paused, ended.
+   */
+  class CaseVideo extends HTMLElement {
+    #videos: HTMLVideoElement[] = [];
+    #control: HTMLButtonElement | null = null;
+    #active: HTMLVideoElement | undefined;
+    #observers: { disconnect(): void }[] = [];
+    #inView = false;
+    /** Whether the video should play while it is in view: autoplay or the user's choice. */
+    #wants = false;
+    #ended = false;
+    /** Position to continue at once the newly shown variant has loaded (theme switch). */
+    #resumeAt: { video: HTMLVideoElement; time: number } | undefined;
+    #level = motionLevel();
+    /** Listeners on the video and the button stay across reconnects, so they are added once. */
+    #listening = false;
+
+    connectedCallback() {
+      if (this.dataset['armed']) return;
+      this.#videos = [...this.querySelectorAll<HTMLVideoElement>('[data-video-media]')];
+      this.#control = this.querySelector<HTMLButtonElement>('[data-video-control]');
+      if (!this.#control || this.#videos.length === 0) return;
+      this.dataset['armed'] = 'true';
+      for (const video of this.#videos) {
+        video.removeAttribute('controls');
+        video.muted = true;
+      }
+      if (!this.#listening) {
+        this.#listening = true;
+        this.#control.addEventListener('click', () => this.#toggle());
+        for (const video of this.#videos) {
+          video.addEventListener('ended', () => {
+            if (video !== this.#active) return;
+            this.#ended = true;
+            this.#wants = false;
+            this.#render();
+          });
+          video.addEventListener('loadedmetadata', () => {
+            if (this.#resumeAt?.video !== video) return;
+            video.currentTime = this.#resumeAt.time;
+            this.#resumeAt = undefined;
+          });
+        }
+      }
+      this.#control.hidden = false;
+      this.#level = motionLevel();
+      // Only at motion level "full" the video starts by itself (Requirement: reduced motion),
+      // and only if its YAML does not say `autoplay: false`.
+      this.#wants = this.#level === 'full' && this.dataset['autoplay'] !== 'false' && !this.#ended;
+      this.#active = this.#visible();
+
+      const intersection = new IntersectionObserver(
+        ([entry]) => {
+          this.#inView = (entry?.intersectionRatio ?? 0) >= 0.5;
+          this.#update();
+        },
+        { threshold: [0, 0.5, 1] },
+      );
+      intersection.observe(this.querySelector('.case-video__frame') ?? this);
+      this.#observers.push(intersection);
+      // Theme switch (light/dark video) and the site's motion setting.
+      const changed = () => this.#environment();
+      const mutation = new MutationObserver(changed);
+      mutation.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'data-motion'],
+      });
+      this.#observers.push(mutation);
+      for (const query of ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)']) {
+        const media = matchMedia(query);
+        media.addEventListener('change', changed);
+        this.#observers.push({ disconnect: () => media.removeEventListener('change', changed) });
+      }
+      this.#update();
+    }
+
+    disconnectedCallback() {
+      for (const video of this.#videos) video.pause();
+      for (const observer of this.#observers) observer.disconnect();
+      this.#observers = [];
+      delete this.dataset['armed'];
+    }
+
+    /** The video of the current colour scheme; the other one is display: none. */
+    #visible() {
+      return (
+        this.#videos.find((video) => getComputedStyle(video).display !== 'none') ?? this.#videos[0]
+      );
+    }
+
+    #environment() {
+      const level = motionLevel();
+      // Motion turned down while playing: stop, the user can start it again.
+      if (level !== 'full' && this.#level === 'full') this.#wants = false;
+      this.#level = level;
+      const visible = this.#visible();
+      if (visible && visible !== this.#active) {
+        const previous = this.#active;
+        previous?.pause();
+        this.#resumeAt = undefined;
+        if (previous && previous.currentTime > 0) {
+          if (visible.readyState > 0) {
+            visible.currentTime = previous.currentTime;
+          } else {
+            // Never loaded so far (preload="none"): load it, continue after loadedmetadata.
+            this.#resumeAt = { video: visible, time: previous.currentTime };
+            visible.preload = 'metadata';
+            visible.load();
+          }
+        }
+        this.#active = visible;
+      }
+      this.#update();
+    }
+
+    #toggle() {
+      const video = this.#active;
+      if (!video) return;
+      if (this.#ended) {
+        this.#ended = false;
+        this.#resumeAt = undefined;
+        video.currentTime = 0;
+        this.#wants = true;
+      } else {
+        this.#wants = !this.#wants;
+      }
+      this.#update();
+    }
+
+    /** Plays while wanted and in view; pauses otherwise. */
+    #update() {
+      const video = this.#active;
+      if (!video) return;
+      if (this.#wants && this.#inView && !this.#ended) {
+        if (video.paused) {
+          video.play().catch(() => {
+            // The browser refused to play (e.g. a power saving mode): back to the poster.
+            this.#wants = false;
+            this.#render();
+          });
+        }
+      } else if (!video.paused) {
+        video.pause();
+      }
+      this.#render();
+    }
+
+    #render() {
+      const state: VideoState = this.#ended ? 'ended' : this.#wants ? 'playing' : 'paused';
+      this.dataset['state'] = state;
+      const control = this.#control;
+      if (!control) return;
+      control.dataset['state'] = state;
+      // Replay is filled, pause/play stay outlined (Lea, 24.12.2026).
+      control.classList.toggle('ds-button--default', state === 'ended');
+      control.classList.toggle('ds-button--outline', state !== 'ended');
+      const key =
+        state === 'ended' ? 'labelReplay' : state === 'playing' ? 'labelPause' : 'labelPlay';
+      const label = control.querySelector('[data-video-label]');
+      if (label) label.textContent = this.dataset[key] ?? '';
+    }
+  }
+  if (!customElements.get('case-video')) customElements.define('case-video', CaseVideo);
+</script>

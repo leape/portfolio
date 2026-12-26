@@ -196,7 +196,8 @@ for (const scheme of ['light', 'dark'] as const) {
 
 /*
  * Change 2 (visual 3A, Input Lea 22.12.2026): a slideshow whose first slide is the animated
- * design review, followed by two placeholders. Real timers: the run takes about 5.5 s.
+ * design review, followed by the release notes. The Custom Color Importer slide stays hidden
+ * until Lea delivers its screenshot (Lea, 24.12.2026). Real timers: the run takes about 5.5 s.
  */
 const reviewAlt = {
   de: 'Animation einer Design Review in Kiro: Auf die Bitte, die Komponente Button gegen die Library-Konventionen zu prüfen, lädt die Design Power 68 Prüfregeln aus sieben Bereichen und prüft nacheinander Library-Struktur, Abstände und Tokens, Naming, Slots, Code Connect, Accessibility und die Komponentenübersicht. Ergebnis: 65 von 68 Prüfregeln bestanden und drei Befunde, jeweils mit Ort, Regel und Vorschlag: eine zu kleine Trefferzone bei Size Small (hoch), ein fester Abstand statt Spacing-Token (mittel) und ein Layer namens „Frame 12“ (niedrig). Darunter steht die Schaltfläche „Alle beheben“.',
@@ -261,7 +262,7 @@ const runLabels = {
     next: 'Next image',
   },
 } as const;
-/** Slide 3 stays a placeholder until Lea delivers the Custom Color Importer screenshot. */
+/** Placeholder of the Custom Color Importer screenshot: hidden until Lea delivers it. */
 const placeholder = 'placeholder-color-importer';
 
 /** The slideshow of change 2 and its animation, scrolled to the middle of the viewport. */
@@ -308,7 +309,7 @@ for (const locale of ['de', 'en'] as const) {
     const errors = watchErrors(page);
     await page.goto(page_(locale));
     const { show, run, slides } = await reviewRun(page);
-    await expect(slides).toHaveCount(3);
+    await expect(slides).toHaveCount(2);
     await expect(slides.nth(0).locator('design-review-run')).toHaveCount(1);
     await expect(run.locator('.visually-hidden')).toHaveText(reviewAlt[locale]);
     const d = reviewDetail[locale];
@@ -340,11 +341,9 @@ for (const locale of ['de', 'en'] as const) {
     await expect(figma.locator('.release-notes__list > li')).toHaveCount(3);
     for (const item of await figma.locator('li').all())
       expect(await item.evaluate((e) => getComputedStyle(e).display)).not.toMatch(/grid|flex/);
-    for (const mode of ['light', 'dark']) {
-      await expect(
-        slides.nth(2).locator(`picture.case__visual-picture--${mode} source`).first(),
-      ).toHaveAttribute('srcset', new RegExp(`${placeholder}-${locale}-${mode}\\.`));
-    }
+    await expect(
+      show.locator(`img[src*="${placeholder}"], source[srcset*="${placeholder}"]`),
+    ).toHaveCount(0);
 
     await expect(run).toHaveAttribute('data-state', 'playing');
     const control = show.getByRole('button', { name: l.pause });
@@ -449,10 +448,10 @@ for (const locale of ['de', 'en'] as const) {
     await expect(notes).toHaveAttribute('data-state', 'playing');
     expect(await revealed(notes)).toBeLessThan(await notes.locator('[data-run-item]').count());
 
-    // Leaving the slide pauses the run.
+    // Leaving the slide (back to the first, the slideshow wraps) pauses the run.
     await show.getByRole('button', { name: runLabels[locale].next }).focus();
     await page.keyboard.press('Enter');
-    await expect(show.locator('[data-slideshow-slide]').nth(2)).toHaveAttribute(
+    await expect(show.locator('[data-slideshow-slide]').nth(0)).toHaveAttribute(
       'data-current',
       'true',
     );
@@ -520,8 +519,8 @@ test.describe('without JavaScript', () => {
   test('design review slideshow shows all slides stacked, without controls', async ({ page }) => {
     await page.goto(page_('en'));
     const slides = page.locator('#change-2 [data-slideshow-slide]');
-    await expect(slides).toHaveCount(3);
-    for (let i = 0; i < 3; i++) await expect(slides.nth(i)).toBeVisible();
+    await expect(slides).toHaveCount(2);
+    for (let i = 0; i < 2; i++) await expect(slides.nth(i)).toBeVisible();
     await expect(slides.nth(1).locator('.release-notes__out')).toHaveCount(3);
     const notes = page.locator('#change-2 release-notes-run');
     await expect(notes).toHaveAttribute('data-state', 'static');

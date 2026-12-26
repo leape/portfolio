@@ -1,0 +1,65 @@
+# Test fixture for tests/e2e/case-video.spec.ts, rendered by src/pages/[lang]/test/case-video.astro
+# in draft builds only (never in the release build, PUBLIC_INDEXING=true). Not a project: it is
+# not in src/content/projects/, so it has no card, no LeAI or skills presence and no content checks.
+# The generated placeholder clips (3 s, VP9 WebM) live in src/assets/work/video-fixture/; Playwright's
+# Chromium cannot play the H.264 clips of the real case studies (Lea, 23.12.2026).
+slug: video-fixture
+tier: earlier
+order: 99
+title:
+  de: Testseite für Video-Visuals
+  en: Test page for video visuals
+oneLiner:
+  de: Testseite für die automatischen Tests, nicht verlinkt und nicht öffentlich.
+  en: Test page for the automated tests, not linked and not public.
+summary:
+  text:
+    de: Testseite mit Platzhaltervideos für die automatischen Tests.
+    en: Test page with placeholder videos for the automated tests.
+facts:
+  project: { de: Testseite, en: Test page }
+  kind: { de: Test, en: Test }
+  role: { de: Test, en: Test }
+  period: { de: '2026', en: '2026' }
+problem:
+  business: { de: Keine, en: None }
+  user: { de: Keine, en: None }
+changes:
+  # Default options (autoplay, no loop) with a dark version.
+  - what: { de: 'Video: Standard', en: 'Video: Default' }
+    decision: { de: 'Autoplay, einmal, hell und dunkel.', en: 'Autoplay, once, light and dark.' }
+    constraint: { de: Keine, en: None }
+    ownWork: true
+    visual:
+      kind: video
+      src: placeholder-video-light.webm
+      srcDark: placeholder-video-dark.webm
+      poster: placeholder-video-light.png
+      posterDark: placeholder-video-dark.png
+      alt:
+        de: 'Platzhaltervideo: Ein Quadrat gleitet über eine Karte von links nach rechts.'
+        en: 'Placeholder video: a square glides from left to right across a card.'
+      caption:
+        de: Platzhaltervideo, hell und dunkel
+        en: Placeholder video, light and dark
+  # Per-video options (Input Lea 23.12.2026): starts only via its button and repeats.
+  - what: { de: 'Video: Optionen', en: 'Video: Options' }
+    decision: { de: 'Kein Autoplay, Schleife.', en: 'No autoplay, loop.' }
+    constraint: { de: Keine, en: None }
+    ownWork: true
+    visual:
+      kind: video
+      src: placeholder-video-light.webm
+      poster: placeholder-video-light.png
+      autoplay: false
+      loop: true
+      alt:
+        de: 'Platzhaltervideo in Schleife: Ein Quadrat gleitet über eine Karte von links nach rechts.'
+        en: 'Looping placeholder video: a square glides from left to right across a card.'
+      caption:
+        de: Platzhaltervideo, startet per Button und läuft in Schleife
+        en: Placeholder video, starts with its button and loops
+takeaways:
+  - thesis: { de: Keine, en: None }
+    impact: { de: Keine, en: None }
+skills: [ux-ui-design]
