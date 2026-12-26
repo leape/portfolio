@@ -1,19 +1,38 @@
 # Profile: hero, about, contact (Requirement 1). Texts marked [TODO] still need Lea's approval.
 name: Lea Perchermeier
+# Target role as the headline (CV questions Q1 C, Q2, Lea 23.12.2026). "Senior" only here,
+# never as a past job title. "Design System Specialist" added (Lea, 24.12.2026); one title
+# line, the same in de and en.
 role:
-  de: Design Engineer · Design Systems
-  en: Design Engineer · Design Systems
+  de: Senior Design Engineer · Design System Specialist
+  en: Senior Design Engineer · Design System Specialist
+# Launch texts (Lea, 24.12.2026): the site goes live in January 2027, when Lea no longer
+# holds the DB role, so the hero names no employer and the DB role is in the past tense.
 hero:
-  de: Als Design Engineer baue ich Systeme, die Menschen und KI verstehen.
-  en: As a design engineer, I build systems that people and AI understand.
+  de: Ich baue Design Systems, die Menschen und KI-Agenten gleichermaßen nutzen können.
+  en: I build design systems that people and AI agents can use alike.
+# Greeting before the subline, home page only; the web CV positioning leaves it out.
+intro:
+  de: Ich bin Lea, Design Engineer und Design System Specialist.
+  en: I'm Lea, Design Engineer and Design System Specialist.
 subline:
-  de: Ich bin Lea. Ich denke systemisch und übersetze Wissen in Regeln, Komponenten und Workflows für Produktteams und ihre KI‑Agenten.
-  en: I'm Lea. I think systemically and translate knowledge into rules, components and workflows for product teams and their AI agents.
+  de: Ich übersetze Wissen in Regeln, Komponenten und Workflows für Produktteams und ihre KI‑Agenten.
+  en: I translate knowledge into rules, components and workflows for product teams and their AI agents.
+# Shared with the web CV positioning (Lea, 24.12.2026): the CV shows hero + subline + about.
 about:
-  de: '[TODO: abstimmen] Ich baue Design Systems für große Organisationen, von der Figma-Library bis zu Code und Dokumentation, und die KI-Workflows, die sie konsistent halten. Design Lead Design System beim DB Design System, mit 16 Jahren Berufserfahrung in Design und Frontend. 5 Figma-Plugins, 1 Kiro-Power, 39 Komponenten in einer Wissensbasis für Agenten. Offen für Rollen als Design Engineer in Design Systems.'
-  en: '[TODO: approve] I build design systems for large organisations, from Figma library to code and documentation, and the AI workflows that keep them consistent. Design Lead Design System at DB Design System, with 16 years of experience in design and front-end. 5 Figma plugins, 1 Kiro power, 39 components in an agent-ready knowledge base. Currently open to Design Engineer roles in design systems.'
+  de: 'Beim DB Design System habe ich als Design Lead Design und Entwicklung verbunden und die Wissensdatenbank und KI-Werkzeuge aufgebaut, mit denen das Team wiederkehrende Arbeit in gleichbleibender Qualität erledigt. Vorher habe ich bei Scholz & Volkmer digitale Markenplattformen gestaltet, unter anderem das Design System für STIHL direct.'
+  en: 'At the DB Design System I connected design and development as design lead and set up the knowledge base and AI tools the team uses to do recurring work at a consistent quality. Before that I designed digital brand platforms at Scholz & Volkmer, including the design system for STIHL direct.'
+openTo:
+  de: Offen für Rollen als Senior Design Engineer und Design System Specialist.
+  en: Currently open to roles as Senior Design Engineer and Design System Specialist.
 targetRole:
-  de: Design Engineer in Design Systems
-  en: Design Engineer in design systems
+  de: Senior Design Engineer · Design System Specialist
+  en: Senior Design Engineer · Design System Specialist
 contact:
   email: hallo@lea-perchermeier.de
+  # Region only (CV questions Q12, Q13). LinkedIn from Lea (24.12.2026). Wiesbaden is no
+  # longer current: Frankfurt/Rhein-Main (Lea, 24.12.2026, round 4). The web CV shows the
+  # region, the print CV adds the country.
+  city: { de: Frankfurt/Rhein-Main, en: Frankfurt/Rhine-Main }
+  country: { de: Deutschland, en: Germany }
+  linkedin: https://www.linkedin.com/in/lea-perchermeier/

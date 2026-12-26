@@ -4,6 +4,7 @@ import avatarSource from '../assets/leai/lea-avatar.jpg';
 import LeAIChat, { type ChatAnswer } from '../islands/LeAIChat';
 import { LEAI_UNKNOWN } from '../lib/content/checks';
 import { getContent } from '../lib/content/load';
+import { hideEmailIn } from '../lib/email';
 import { buildSearchIndex } from '../lib/leai/index';
 import { leaiHref, suggestionTargets } from '../lib/links';
 import { localizedPath, t, type Locale } from '../i18n/ui';
@@ -21,15 +22,18 @@ const { leai, profile, projects } = content;
 const focus = projects.find((p) => p.tier === 'focus');
 if (!focus) throw new Error('No focus project');
 
+// Spam protection (Lea, 24.12.2026): the island props hold the address only in its hidden
+// form; LeAIChat turns it back into the real address in the browser.
+const hide = (text: string) => hideEmailIn(text, profile.contact.email);
 const toAnswer = (a: (typeof leai.answers)[number]): ChatAnswer => ({
   id: a.id,
   question: a.question[locale],
   variants: a.variants[locale],
-  answer: a.answer[locale],
+  answer: hide(a.answer[locale]),
   followUps: a.followUps,
   links: a.links.map((l) => ({
     label: l.label[locale],
-    href: leaiHref(locale, l.target, profile.contact.email),
+    href: hide(leaiHref(locale, l.target, profile.contact.email)),
   })),
 });
 const answers = leai.answers.filter((a) => a.id !== LEAI_UNKNOWN).map(toAnswer);
@@ -66,6 +70,7 @@ const suggestions = leai.suggestions.map((id) => {
     name: t(locale, 'leai.name'),
     formLabel: t(locale, 'leai.formLabel'),
     placeholder: t(locale, 'leai.placeholder'),
+    placeholderShort: t(locale, 'leai.placeholderShort'),
     submit: t(locale, 'leai.submit'),
     note: t(locale, 'leai.note'),
     suggestions: t(locale, 'leai.suggestionsLabel'),

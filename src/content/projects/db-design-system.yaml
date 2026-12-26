@@ -10,6 +10,11 @@ title:
 oneLiner:
   de: 'Flexibel im Einsatz, konsistent im Ergebnis: ein System, das sich jedem digitalen Produkt der Bahn anpasst.'
   en: 'Flexible in use, consistent in result: one system that adapts to every digital Deutsche Bahn product.'
+# Line above the chapter cards on the home page, for both chapters (Lea, 24.12.2026,
+# option C); the oneLiner stays the meta description.
+homeIntro:
+  de: 'Ein System, das mit jedem digitalen Produkt der Bahn wächst und sich anpasst. KI hilft beim Weiterentwickeln, KI-Werkzeuge können es direkt nutzen.'
+  en: 'A system that grows and adapts with every digital Deutsche Bahn product. AI helps develop it further, and AI tools can use it directly.'
 changesTitle: { de: Die drei Bausteine, en: The three building blocks }
 # Decorative image on the home card (Input Lea 21.12.2026).
 # Start page of the platform (Input Lea 22.12.2026): at 1200 px width in the ratio of the
@@ -20,11 +25,23 @@ cardImage:
   mobile:
     src: { de: docs-home-mobile-de-light.png, en: docs-home-mobile-en-light.png }
     srcDark: { de: docs-home-mobile-de-dark.png, en: docs-home-mobile-en-dark.png }
+# Large entry image of the case page (Lea, 24.12.2026): the same start page with its
+# navigation and title area, without the demo below, in 16:9 and in portrait for mobile.
+# Cropped from the card screenshots by node scripts/capture-docs-screenshots.mjs (ONLY=docs-home).
+heroImage:
+  src: { de: docs-home-hero-de-light.png, en: docs-home-hero-en-light.png }
+  srcDark: { de: docs-home-hero-de-dark.png, en: docs-home-hero-en-dark.png }
+  mobile:
+    src: { de: docs-home-hero-mobile-de-light.png, en: docs-home-hero-mobile-en-light.png }
+    srcDark: { de: docs-home-hero-mobile-de-dark.png, en: docs-home-hero-mobile-en-dark.png }
+  alt:
+    de: Startseite der Dokumentation des DB Design Systems mit der Navigation, dem Titel „DB Design System für herausragende digitale Produkte“ und dem roten Button „Jetzt starten“.
+    en: Start page of the DB Design System documentation with the navigation, the title “DB Design System for outstanding digital products” and the red “Get started” button.
 # Project, Lea’s role and task, key figures (Requirement 4.2, Input Lea 20.12.2026).
 summary:
   text:
-    de: 'Das DB Design System ist die **gemeinsame Grundlage** für die digitalen Produkte der Deutschen Bahn. Es umfasst die **Foundation** mit **Design Tokens**, über die sich das System per Theme an jede Marke anpassen lässt, dazu **Komponenten, Patterns und Templates** sowie die **Dokumentation**, die erklärt, wie man sie einsetzt. Als **Design Lead** verantworte ich seit 2022 das **Design des gesamten Systems**, von der Konzeption über die Figma-Library bis zur Qualität jeder Komponente. Die Grundentscheidungen treibe ich gemeinsam mit dem Team aus Design und Entwicklung voran.'
-    en: 'The DB Design System is the **shared foundation** for Deutsche Bahn’s digital products. It covers the **foundation** with **design tokens**, which make the system themeable for every brand, plus **components, patterns and templates**, and the **documentation** that explains how to use them. As **design lead** I have been responsible for the **design of the whole system** since 2022, from concept and the Figma library to the quality of every component. I drive the core decisions together with the team of designers and developers.'
+    de: 'Als **Design Lead** habe ich von 2022 bis 2026 das **Design des gesamten DB Design Systems** verantwortet, von der Konzeption über die **Figma-Library** bis zur Qualität jeder Komponente. Das System umfasst die **Foundation** mit **Design Tokens**, über die es sich per Theme an jede Marke anpasst, **Komponenten, Patterns und Templates** und die **Dokumentation**. Die Grundentscheidungen habe ich mit dem Team aus Design und Entwicklung vorangetrieben.'
+    en: 'As **design lead** I was responsible for the **design of the whole DB Design System** from 2022 to 2026, from concept and the **Figma library** to the quality of every component. The system covers the **foundation** with **design tokens**, which make it themeable for every brand, **components, patterns and templates**, and the **documentation**. I drove the core decisions with the design and development team.'
   metrics: [ds-products, ds-users, ds-savings]
 facts:
   project: { de: DB Design System, en: DB Design System }
@@ -33,30 +50,30 @@ facts:
   kind: { de: Berufliches Projekt, en: Professional project }
   client: { de: Deutsche Bahn, en: Deutsche Bahn }
   role: { de: Design Lead, en: Design Lead }
-  period: { de: ab 2022, en: since 2022 }
+  period: { de: '2022–2026', en: '2022–2026' }
   links:
     - label: { de: design-system.deutschebahn.com, en: design-system.deutschebahn.com }
       href: https://design-system.deutschebahn.com/
 problem:
   business:
-    de: Die Bahn entwickelt digitale Produkte für Reisende und Mitarbeitende, in vielen Geschäftsfeldern und mit Teams, die unabhängig voneinander arbeiten. Ein übergreifendes Design System gab es nicht, und erste Ansätze deckten nicht alle Anforderungen ab.
-    en: Deutsche Bahn builds digital products for passengers and employees, across many business areas and with teams that work independently. There was no design system across the group, and first approaches did not cover all requirements.
+    de: In vielen Geschäftsfeldern entwickeln unabhängige Teams digitale Produkte für Reisende und Mitarbeitende. Ein übergreifendes Design System fehlte, erste Ansätze deckten nicht alle Anforderungen ab.
+    en: In many business areas, independent teams build digital products for passengers and employees. No group-wide design system existed, and first approaches did not cover every need.
   user:
-    de: Produktteams lösten dieselben Aufgaben mehrfach, und Design und Entwicklung liefen auseinander. Die Inkonsistenzen kosteten Orientierung, denn wer mehrere Produkte nutzt, musste sich in jedem neu zurechtfinden.
-    en: Product teams solved the same tasks several times, and design and development drifted apart. The inconsistencies cost orientation, because anyone using several products had to find their way again in each one.
+    de: Produktteams lösten dieselben Aufgaben mehrfach, Design und Entwicklung liefen auseinander. Wer mehrere Produkte nutzte, musste sich in jedem neu zurechtfinden.
+    en: Product teams solved the same tasks several times, design and development drifted apart. Anyone using several products had to relearn each one.
 changes:
   - what:
       de: 'Foundation: Adaptives Konzept und Token-Struktur'
       en: 'Foundation: Adaptive concept and token structure'
     decision:
-      de: Statt eigener Varianten pro Produkt passt sich das System über Tokens an Marke, Dichte und Gerät an. Weil Produkte mit den Tokens verknüpft bleiben, kommt etwa ein Markenupdate mit dem nächsten Release überall an.
-      en: Instead of separate variants per product, the system adapts to brand, density and device through tokens. Because products stay linked to the tokens, a brand update reaches all of them with the next release.
+      de: Statt eigener Varianten pro Produkt passt sich das System über Tokens an Marke, Dichte und Gerät an. So kommt ein Markenupdate mit dem nächsten Release in allen verknüpften Produkten an.
+      en: Instead of separate variants per product, the system adapts to brand, density and device through tokens. So a brand update reaches every linked product with the next release.
     constraint:
-      de: Die Anforderungen im Konzern sind sehr unterschiedlich, von der Reise-App bis zum Fachsystem. Getrennte Varianten hätten jede Änderung vervielfacht.
-      en: Requirements differ widely, from the travel app to specialist tools. Separate variants would have multiplied every change.
+      de: Die Anforderungen reichen von der Reise-App bis zum Fachsystem. Getrennte Varianten hätten jede Änderung vervielfacht.
+      en: Requirements range from the travel app to specialist tools. Separate variants would have multiplied every change.
     myPart:
-      de: Adaptives Konzept und Token-Struktur gemeinsam mit der Entwicklung erarbeitet und in der Figma-Library umgesetzt
-      en: Developed the adaptive concept and token structure with the developers and built them into the Figma library
+      de: Adaptives Konzept und Token-Struktur mit der Entwicklung erarbeitet und in der Figma-Library umgesetzt
+      en: Developed the adaptive concept and token structure with development and built them into the Figma library
     visual:
       kind: playground
       id: adaptive-foundation
@@ -65,16 +82,16 @@ changes:
         en: 'Interactive: switch colour mode, colour context and density through the values in the code. Whitelabel theme tokens with a custom brand colour.'
   - what:
       de: 'Components & Templates: Design und Entwicklung synchron'
-      en: 'Components & Templates: A Figma library structured like the code'
+      en: 'Components & Templates: Design and development in sync'
     decision:
-      de: Komponenten, Properties und Tokens sind in Design und Entwicklung gleich benannt und aufgebaut und teilen sich eine Version. Das vereinfacht den Handoff, Code Connect zeigt in Figma direkt den passenden Code. Teams erweitern Komponenten über Slots und Hilfskomponenten, ohne sie vom System zu lösen, und erhalten Bugfixes und Erweiterungen automatisch. Templates setzen die Komponenten zu Screens wie Login, Menüs oder Page Layouts zusammen, in Figma und als Code.
-      en: 'Components, properties and tokens share names, structure and version in design and development. That simplifies the handoff: Code Connect shows the matching code in Figma. Teams extend them through slots and helper components without detaching them and receive fixes and extensions automatically. Templates combine the components into screens such as login, menus or page layouts, in Figma and in code.'
+      de: Komponenten, Properties und Tokens sind in Design und Entwicklung gleich benannt, aufgebaut und versioniert. Code Connect zeigt in Figma den passenden Code. Teams erweitern Komponenten über Slots, ohne sie vom System zu lösen, und bekommen Updates automatisch. Templates setzen die Komponenten zu Screens wie Login zusammen, in Figma und als Code.
+      en: Components, properties and tokens share names, structure and version in design and development. Code Connect shows the matching code in Figma. Teams extend components through slots without detaching them and get updates automatically. Templates combine the components into screens such as login, in Figma and in code.
     constraint:
-      de: Design und Entwicklung liefen auseinander, der Handoff kostete Abstimmung, vom System gelöste Komponenten bekamen keine Updates mehr, und Teams bauten wiederkehrende Screens wie Login oder Fehlerseiten jedes Mal neu.
-      en: Design and development had drifted apart, handoffs took extra alignment, detached components no longer received updates, and teams rebuilt recurring screens such as login or error pages each time.
+      de: Der Handoff kostete Abstimmung, vom System gelöste Komponenten bekamen keine Updates mehr, und Teams bauten Screens wie Login jedes Mal neu.
+      en: Handoffs took extra alignment, detached components no longer received updates, and teams rebuilt screens such as login each time.
     myPart:
-      de: Großteil des Aufbaus der Figma-Library verantwortet, damit Designer*innen sie gut nutzen können. Die gemeinsame Versionierung haben wir im Team beschlossen. Verantwortung für alles rund um Figma, von der Library über die Konventionen bis zu den Plugins.
-      en: Owned most of the Figma library's structure, so designers can use it well. We decided on shared versioning as a team. Responsible for everything around Figma, from the library and its conventions to the plugins.
+      de: Großteil des Aufbaus der Figma-Library verantwortet, dazu alles rund um Figma bis zu den Plugins. Die gemeinsame Versionierung haben wir im Team beschlossen.
+      en: Owned most of the Figma library's structure and everything around Figma up to the plugins. We decided on shared versioning as a team.
     visual:
       kind: playground
       id: button-props
@@ -85,14 +102,14 @@ changes:
       de: 'Dokumentation: Regeln, die Menschen und KI lesen können'
       en: 'Documentation: Rules that people and AI can read'
     decision:
-      de: 'Die Dokumentation macht die Regeln des Systems lesbar: wie man eine Komponente einsetzt, mit Dos and Don’ts und Beispielen, und was Teams sonst für die Arbeit brauchen. Künftig basiert sie auf der Knowledge Database, die auch KI-Agenten nutzen.'
-      en: "The documentation makes the system's rules readable: how to use a component, with dos, don’ts and examples, plus what else teams need. Next, it will build on the knowledge database AI agents use."
+      de: Die Dokumentation zeigt, wie man eine Komponente einsetzt, mit Dos & Don’ts und Beispielen. Künftig basiert sie auf der Wissensdatenbank, die auch KI-Agenten nutzen.
+      en: The documentation shows how to use a component, with dos, don’ts and examples. Next, it will build on the knowledge base AI agents use too.
     constraint:
-      de: Ein System hilft nur, wenn Teams verstehen, wie sie es einsetzen. Getrennte Quellen für Menschen und KI würden auseinanderlaufen wie früher Design und Entwicklung.
-      en: A system only helps if teams understand how to use it. Separate sources for people and AI would drift apart, as design and development once did.
+      de: Ein System hilft nur, wenn Teams verstehen, wie sie es einsetzen. Getrennte Quellen für Menschen und KI würden auseinanderlaufen.
+      en: A system only helps if teams understand how to use it. Separate sources for people and AI would drift apart.
     myPart:
       de: Konzept der Dokumentationsplattform mitentwickelt und die Dokumentation stetig verbessert, etwa mit interaktiven Visuals. Content-Styleguide geschrieben.
-      en: Co-developed the platform concept and kept improving the documentation, for example with interactive visuals. Wrote the content style guide.
+      en: Co-developed the platform concept, kept improving the documentation, for example with interactive visuals, and wrote the content style guide.
     visual:
       kind: images
       images:
@@ -155,20 +172,20 @@ changes:
 # Impact & Learnings (Input Lea 20.12.2026): meta-level thesis plus the impact that backs it.
 takeaways:
   - thesis:
-      de: 'Design muss Code mitdenken. Gestaltung wirkt erst, wenn sie sich so umsetzen lässt, wie sie gemeint ist.'
-      en: 'Design has to think in code. It only works when it can be built the way it was meant.'
+      de: 'Design muss Code mitdenken.'
+      en: 'Design has to think in code.'
     impact:
       de: 'Design und Entwicklung arbeiten mit denselben Komponenten, Properties und Tokens und bekommen Updates gleichzeitig.'
-      en: 'Design and development work with the same components, properties and tokens and get updates at the same time.'
+      en: 'Design and development share the same components, properties and tokens and get updates together.'
   - thesis:
-      de: 'Struktur ist Teil des Designs. Gut geordnetes Wissen hilft Menschen und KI gleichermaßen.'
-      en: 'Structure is part of design. Well-ordered knowledge helps people and AI alike.'
+      de: 'Gut geordnetes Wissen hilft Menschen und KI gleichermaßen.'
+      en: 'Well-ordered knowledge helps people and AI alike.'
     impact:
       de: 'Eine Quelle speist Dokumentation, Figma-Library und die Wissensdatenbank für KI-Agenten.'
-      en: 'One source feeds the documentation, the Figma library and the knowledge base for AI agents.'
+      en: 'One source feeds the documentation, the Figma library and the AI agents’ knowledge base.'
   - thesis:
-      de: 'Ein System wird angenommen, wenn die Menschen, die es nutzen, es mitgestalten.'
-      en: 'A system gets adopted when the people who use it help shape it.'
+      de: 'Ein System wird angenommen, wenn seine Nutzer*innen es mitgestalten.'
+      en: 'A system gets adopted when its users help shape it.'
     impact:
       de: 'Die Community bringt Feedback und Ideen direkt in die Weiterentwicklung ein.'
       en: 'The community feeds feedback and ideas straight into the system’s development.'
@@ -188,5 +205,19 @@ skills:
   - design-lead
   - planning
   - community
+  # Tools (Lea, 23.12.2026: "in allen Projekten auch Tools in den Skills ergänzen"), ids from
+  # skills.yaml › tools. Sources: Figma and Code Connect (change 2, LeAI), Sketch (LeAI: "We
+  # started in Sketch"), TypeScript, React, Astro, CSS (LeAI: documentation platform), Git and
+  # GitHub (skills.yaml › tools.git evidence: project planning), Storybook (Lea, 23.12.2026).
+  - figma
+  - sketch
+  - code-connect
+  - typescript
+  - react
+  - astro
+  - css
+  - storybook
+  - git
 related: [working-with-ai]
-approved: false
+# Lea (24.12.2026): approved for the launch.
+approved: true

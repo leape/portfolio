@@ -82,14 +82,60 @@ const animationSlide = z.strictObject({
   href: z.union([z.url(), i18n]).optional(),
 });
 
+/** A video file: .mp4 (H.264, plays everywhere) or .webm. */
+const videoFile = z.string().regex(/\.(mp4|webm)$/i, 'Videos must be .mp4 or .webm files');
+const videoSrc = z.union([
+  videoFile,
+  z.strictObject({ de: videoFile, en: videoFile }, { error: 'Video needs both "de" and "en"' }),
+]);
+
+/**
+ * Short, muted video (src/components/case/CaseVideo.astro, Handover Lea 23.12.2026). Always
+ * plays without sound; the poster shows before it plays and under reduced motion. `alt`
+ * describes what happens in the video for screen readers, `caption` shows below it.
+ */
+const video = z.strictObject({
+  kind: z.literal('video'),
+  /** Path relative to src/assets/work/<slug>/: one file, or one per language. */
+  src: videoSrc,
+  /** Same video in dark mode, shown instead of `src` there; needs `posterDark`. */
+  srcDark: videoSrc.optional(),
+  /** Still image shown before the video plays: one file, or one per language. */
+  poster: mediaSrc,
+  posterDark: mediaSrc.optional(),
+  alt: i18n,
+  caption: i18n,
+  /**
+   * Starts by itself while at least half of it is in view (Input Lea 23.12.2026). Never under
+   * reduced motion or the site's motion setting "reduced" or "off"; with `false` the poster
+   * shows until the user presses play.
+   */
+  autoplay: z.boolean().default(true),
+  /** Repeats endlessly while playing; with `false` it plays once and offers a replay. */
+  loop: z.boolean().default(false),
+  /** Non-public material; needs approval like images (Requirement 11.3). */
+  internal: z.boolean().default(false),
+});
+export type VideoVisual = z.infer<typeof video>;
+
+/** All files of a video visual: videos and posters, light and dark, per language. */
+export const videoFiles = (v: VideoVisual) => [
+  ...new Set([
+    ...mediaFiles({ src: v.src, srcDark: v.srcDark }),
+    ...mediaFiles({ src: v.poster, srcDark: v.posterDark }),
+  ]),
+];
+
 /**
  * Visual next to a change: an interactive playground, an image, or several images shown
  * as a slideshow, each with its own alt text and caption (Input Lea 20./21.12.2026). A
- * slideshow may also hold animated slides (Input Lea 22.12.2026).
+ * slideshow may also hold animated slides (Input Lea 22.12.2026). A short muted video is
+ * a visual of its own (Handover Lea 23.12.2026).
  */
 const changeVisual = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('playground'), id: z.enum(playgroundIds), caption: i18n }),
   media.extend({ kind: z.literal('image') }),
+  video,
   z.strictObject({
     kind: z.literal('images'),
     images: z
@@ -109,6 +155,19 @@ export const visualMedia = (visual: ChangeVisual | undefined): Media[] =>
     : visual?.kind === 'images'
       ? visual.images.filter((item): item is Media => !('kind' in item))
       : [];
+
+/** All files of a hero image (or the cardImage it falls back to): wide and mobile, light and
+ *  dark, per language, without duplicates. */
+export const heroFiles = (hero: {
+  src: string | { de: string; en: string };
+  srcDark?: string | { de: string; en: string } | undefined;
+  mobile?:
+    | {
+        src: string | { de: string; en: string };
+        srcDark?: string | { de: string; en: string } | undefined;
+      }
+    | undefined;
+}) => [...new Set([...mediaFiles(hero), ...(hero.mobile ? mediaFiles(hero.mobile) : [])])];
 
 /** All files of a media item: light and dark, per language, without duplicates. */
 export const mediaFiles = (m: {
@@ -149,6 +208,9 @@ export const project = z
     /** Benefit-oriented title (Requirement 4.1). */
     title: i18n,
     oneLiner: i18n,
+    /** Focus project only: line above the chapter cards on the home page, for both chapters
+     *  (Lea, 24.12.2026); falls back to oneLiner, which stays the meta description. */
+    homeIntro: i18n.optional(),
     /** Highlighted box under the title: what the project is, Lea’s role and task, and up to
      *  three key figures (Requirement 4.2, Input Lea 20.12.2026). Decisions sit in the changes. */
     summary: z.strictObject({
@@ -202,12 +264,39 @@ export const project = z
         src: mediaSrc,
         srcDark: mediaSrc.optional(),
         mobile: z.strictObject({ src: mediaSrc, srcDark: mediaSrc.optional() }).optional(),
+        /** Describes the image where the case page shows it large because the project has no
+         *  heroImage (Lea, 24.12.2026); without it the large image is decorative. */
+        alt: i18n.optional(),
       })
+      .optional(),
+    /** Large entry image of the case page, after the intro and before "Ausgangslage" (Lea,
+     *  24.12.2026): a wide source (about 16:9) and an optional portrait crop below 640 px, each
+     *  light and optional dark, one file or one per language. Shows the motif of the project, so
+     *  it has an alt text. Without it the case page shows cardImage. */
+    heroImage: z
+      .strictObject({
+        src: mediaSrc,
+        srcDark: mediaSrc.optional(),
+        mobile: z.strictObject({ src: mediaSrc, srcDark: mediaSrc.optional() }).optional(),
+        alt: i18n,
+        /** Non-public material; needs approval like other images (Requirement 11.3). */
+        internal: z.boolean().default(false),
+      })
+      .optional(),
+    /** Up to three content statements on the home card when there are no approved key figures,
+     *  shaped like them: a short value with a short line below. Content only, never metadata
+     *  such as period, role or agency (Lea, 24.12.2026). Approved with the case study texts. */
+    cardFacts: z
+      .array(z.strictObject({ value: i18n, label: i18n }))
+      .min(1)
+      .max(3)
       .optional(),
     /** Cross-links to other case studies, shown at the end (Input Lea 20.12.2026). */
     related: z.array(id).max(3).default([]),
     /** Only texts Lea has approved may be published. */
     approved: z.boolean().default(false),
+    /** Draft kept in the repo but left out of the site: no card, no page, not in LeAI or skills evidence (Lea, 22.12.2026). */
+    hidden: z.boolean().default(false),
   })
   .superRefine((value, ctx) => {
     if ((value.tier === 'focus' || value.tier === 'chapter') && !value.chapterTitle) {
@@ -230,6 +319,33 @@ export const project = z
   });
 export type Project = z.infer<typeof project>;
 
+/**
+ * Large entry image of a case page (Lea, 24.12.2026): heroImage, else cardImage. Left out
+ * when it would show twice: if any of its files in the page language (wide or mobile, light
+ * or dark) is also a file of the first change's visual (image, slideshow image or video
+ * poster), the visual right below already shows it.
+ */
+export function caseHero(p: Project, locale: keyof I18n) {
+  const image = p.heroImage ?? p.cardImage;
+  if (!image) return undefined;
+  const pick = (src: string | I18n) => (typeof src === 'string' ? src : src[locale]);
+  const files = (list: (string | I18n | undefined)[]) =>
+    list.filter((src) => src !== undefined).map(pick);
+  const first = p.changes[0]?.visual;
+  const shown = new Set([
+    ...files(visualMedia(first).flatMap((m) => [m.src, m.srcDark])),
+    ...(first?.kind === 'video' ? files([first.poster, first.posterDark]) : []),
+  ]);
+  const own = files([image.src, image.srcDark, image.mobile?.src, image.mobile?.srcDark]);
+  if (own.some((file) => shown.has(file))) return undefined;
+  return {
+    source: p.heroImage ? ('hero' as const) : ('card' as const),
+    image,
+    /** Empty: decorative, a cardImage without alt text. */
+    alt: (p.heroImage?.alt ?? p.cardImage?.alt)?.[locale] ?? '',
+  };
+}
+
 const skill = z.strictObject({
   id,
   label: i18n,
@@ -240,6 +356,8 @@ const skill = z.strictObject({
   evidence: z.array(evidenceRef).min(1, 'Every skill needs at least one piece of evidence'),
   /** Shown on the home page as one of the core skills; the CV always shows all (Req 5.7). */
   featured: z.boolean().optional(),
+  /** Skill/tool for the target role: first group on the CV (Q40, Lea 23.12.2026). */
+  role: z.boolean().optional(),
 });
 
 export const skills = z.strictObject({
@@ -257,6 +375,8 @@ export const skills = z.strictObject({
             featured: z.number().int().positive().optional(),
             /** Like a skill's context: how Lea uses the tool (home page, featured tools). */
             context: i18n.optional(),
+            /** Skill/tool for the target role: first group on the CV (Q40, Lea 23.12.2026). */
+            role: z.boolean().optional(),
           }),
         ),
       }),
@@ -299,25 +419,78 @@ export const profile = z.strictObject({
   role: i18n,
   /** Intro line with Lea's concrete benefit, at most two sentences (Requirement 1.2). */
   hero: i18n,
-  /** Under the hero headline: Lea's name and what she does, at most two short sentences. */
+  /** Greeting with Lea's name before the subline ("Ich bin Lea, …"), home page only. */
+  intro: i18n.optional(),
+  /** Under the hero headline, after `intro`: what Lea does, one short sentence. Also part of
+   *  the web CV positioning, so it must work without the greeting. */
   subline: i18n,
-  /** Three to four sentences: what for whom, evidence with numbers, open to which role. */
+  /** Two sentences on Lea's path (DB, Scholz & Volkmer). Shared source (Lea, 24.12.2026): the
+   *  home "Über mich" shows it plus `openTo`; the web CV positioning is hero, subline (without `intro`) and it. */
   about: i18n,
+  /** One sentence: which roles Lea is open to. Home "Über mich" and LeAI only. */
+  openTo: i18n.optional(),
   targetRole: i18n,
-  contact: z.strictObject({ email: z.email() }),
+  contact: z.strictObject({
+    email: z.email(),
+    /** City or region only, no street or phone (CV questions Q12, Lea 23.12.2026). */
+    city: i18n.optional(),
+    /** Country after the city in the print CV ("Frankfurt/Rhein-Main, Deutschland"). */
+    country: i18n.optional(),
+    /** Public LinkedIn profile; shown in the web and print CV header once set. */
+    linkedin: z.url({ protocol: /^https$/ }).optional(),
+  }),
 });
 export type Profile = z.infer<typeof profile>;
 
+/** One name for both languages, or one per language (e.g. "Selbstständig" / "Self-employed"). */
+const organisation = z.union([z.string().min(1), i18n]);
+
+/** Text of an organisation in one language. */
+export function orgText(org: string | I18n, locale: keyof I18n): string {
+  return typeof org === 'string' ? org : org[locale];
+}
+
+/** Result line of the print CV: text and/or ids of approved metrics (Q20, Lea 23.12.2026). */
+const outcome = z
+  .strictObject({
+    text: i18n.optional(),
+    metrics: z.array(id).max(4).default([]),
+  })
+  .refine((value) => value.text !== undefined || value.metrics.length > 0, {
+    error: 'An outcome needs a text or at least one metric',
+  });
+
 export const cv = z.strictObject({
+  /** Web CV: short positioning, three to five sentences, no numbers (web brief). */
+  positioning: i18n.optional(),
+  /** Print CV: summary under "Profil", three to four lines (PDF brief). */
+  summary: i18n.optional(),
+  /** Project references, in display order. Title, role and client come from the project. */
+  projects: z
+    .array(
+      z.strictObject({
+        slug: id,
+        /** Web CV: one sentence on Lea's responsibility, no metrics (web brief). */
+        responsibility: i18n,
+        /** Print CV: role/context/activity/result like an experience entry (PDF brief). */
+        print: z.strictObject({ context: i18n, activity: i18n, outcome }),
+      }),
+    )
+    .max(4)
+    .default([]),
   entries: z
     .array(
       z.strictObject({
         period: i18n,
         title: i18n,
-        organisation: z.string().min(1),
+        organisation,
         kind: z.enum(['work', 'freelance', 'education', 'teaching']),
-        /** Two to three points on scope and impact, not single tasks. */
+        /** Web CV: one to two lines. Left out for positions shown on one line. */
+        summary: i18n.optional(),
+        /** Print CV: two to three points on scope and impact, not single tasks. */
         highlights: z.array(i18n).max(3).default([]),
+        /** Print CV: key result of the position. */
+        outcome: outcome.optional(),
       }),
     )
     .min(1),

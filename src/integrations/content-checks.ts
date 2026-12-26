@@ -1,5 +1,11 @@
 import type { AstroIntegration } from 'astro';
+import { join } from 'node:path';
 import { contentDir, currentMode, validateContent } from '../lib/content/load';
+
+/** Source files of the checks; the dev server restarts when one of them changes. */
+export const checkSources = ['load.ts', 'checks.ts', 'schema.ts']
+  .map((name) => join(process.cwd(), 'src', 'lib', 'content', name))
+  .concat(join(process.cwd(), 'src', 'integrations', 'content-checks.ts'));
 
 /**
  * Runs the content checks (design.md, "Inhaltsprüfungen") before every build and
@@ -23,8 +29,12 @@ export default function contentChecks(): AstroIntegration {
           server.ws.send({ type: 'full-reload' });
         });
       },
-      'astro:config:setup': ({ command, logger }) => {
+      'astro:config:setup': ({ command, logger, addWatchFile }) => {
         if (command !== 'build' && command !== 'dev') return;
+        // This integration is loaded once with the config. Without these watch files a running
+        // dev server keeps checking with the code it started with (e.g. hidden drafts were
+        // still checked after load.ts learned to skip them). A change restarts the server.
+        for (const file of checkSources) addWatchFile(file);
         const mode = currentMode();
         const issues = validateContent(undefined, mode);
         const errors = issues.filter((i) => i.level === 'error');

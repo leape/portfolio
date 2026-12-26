@@ -5,7 +5,9 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
 
   test('shows name, role, intro line and the prompt with four suggestions', async ({ page }) => {
     await page.goto('/de/');
-    await expect(page.getByText('Ich bin Lea. Ich denke systemisch')).toBeVisible();
+    await expect(
+      page.getByText('Ich bin Lea, Design Engineer und Design System Specialist.'),
+    ).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Frag LeAI' })).toBeVisible();
     await expect(page.getByText('LeAI ist meine digitale Persona.')).toBeVisible();
@@ -51,12 +53,17 @@ test('the home has three blocks: work, about, contact (Requirement 1.4)', async 
     .locator('main > section[id]')
     .evaluateAll((sections) => sections.map((s) => s.id));
   expect(ids).toEqual(['work', 'about', 'contact']);
-  // Work: the focus project with two chapters, then the earlier projects.
+  // Work: the DB Design System with two chapters, then the other projects (only STIHL direct
+  // since STIHL Career and Riese & Müller are hidden drafts, Lea 23.12.2026).
   await expect(page.locator('#work .project-card--chapter')).toHaveCount(2);
-  await expect(page.locator('#earlier .project-card')).toHaveCount(3);
+  await expect(page.locator('#projects .project-card')).toHaveCount(1);
   // About: skills and milestones as parts of the block.
   await expect(page.locator('#about #skills')).toHaveCount(1);
   await expect(page.locator('#about .milestones__item')).toHaveCount(3);
+  // Milestones as in the CV (Lea, 24.12.2026).
+  await expect(page.locator('#about .milestones')).toContainText('2022–2026');
+  await expect(page.locator('#about .milestones')).toContainText('DB Fernverkehr AG');
+  await expect(page.locator('#about .milestones')).toContainText('Junior to Senior Art Director');
 });
 
 test('the skill explorer shows context and evidence for the picked skill', async ({ page }) => {
@@ -73,9 +80,9 @@ test('the skill explorer shows context and evidence for the picked skill', async
   );
   await expect(skills.getByRole('radio')).toHaveCount(0);
   // Only the core skills are on the home page, marked as a selection with a link to all.
-  await expect(skills.getByRole('button', { name: 'Teamarbeit' })).toHaveCount(0);
+  await expect(skills.getByRole('button', { name: 'Zusammenarbeit' })).toHaveCount(0);
   // Tools work like skills, with context, and Soft Skills come last.
-  await skills.getByRole('button', { name: 'Git und GitHub' }).click();
+  await skills.getByRole('button', { name: 'Git & GitHub' }).click();
   await expect(detail).toContainText('Projektplanung');
   await expect(skills.locator('.skills__field-title')).toHaveText([
     'Design Systems',
@@ -95,16 +102,15 @@ test('the skill explorer shows context and evidence for the picked skill', async
   await expect(chips('Tools')).toHaveText([
     'Figma',
     'Figma Code Connect',
-    'Git und GitHub',
-    'Kiro',
-    'MCP',
+    'Git & GitHub',
+    'Kiro (Claude)',
     'Storybook',
     'TypeScript',
-    'React',
   ]);
-  await expect(
-    page.getByRole('link', { name: 'Alle Skills und Tools im Lebenslauf' }),
-  ).toHaveAttribute('href', '/de/cv/#skills');
+  await expect(page.getByRole('link', { name: 'Gesamter Lebenslauf' })).toHaveAttribute(
+    'href',
+    '/de/cv/',
+  );
 });
 
 // Chapter 2 card: the knowledge base next to the documentation (Input Lea 22.12.2026).

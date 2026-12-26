@@ -2,6 +2,8 @@
 # sentences per answer. Drafts by Kiro from docs/anteil-design-system.md, the public
 # GitHub work and the old portfolio; set approved: true only after Lea has checked the
 # text. The release build fails otherwise.
+# Lea (24.12.2026): factual corrections from the open-TODOs round applied; all answers stay
+# approved: false until the separate LeAI rework.
 #
 # variants: other ways to ask (matcher and test bank). followUps: up to three questions
 # LeAI offers after the answer. Link targets: "work:<slug>#<anchor>", "home#<anchor>",
@@ -14,8 +16,8 @@ answers:
       de: [Wer bist du, Stell dich vor, Wer ist Lea, Was machst du, Erzähl von dir]
       en: [Who are you, Introduce yourself, Who is Lea, What do you do]
     answer:
-      de: Ich bin Lea, Design Engineer mit Fokus auf Design Systems. Seit 2022 bin ich Design Lead Design System beim DB Design System, davor war ich zwölf Jahre in der Art Direction bei Scholz & Volkmer. Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar.
-      en: I am Lea, a Design Engineer focused on design systems. Since 2022 I have been Design Lead Design System at the DB Design System; before that I spent twelve years in art direction at Scholz & Volkmer. I create structure, think holistically and make complex relationships easy to take in.
+      de: Ich bin Lea, Design Engineer und Design System Specialist. Von 2022 bis 2026 war ich Design Lead Design System beim DB Design System, davor zwölf Jahre in der Art Direction bei Scholz & Volkmer. Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar.
+      en: I’m Lea, Design Engineer and Design System Specialist. From 2022 to 2026 I was Design Lead Design System at the DB Design System; before that I spent twelve years in art direction at Scholz & Volkmer. I create structure, think holistically and make complex relationships easy to take in.
     links:
       - { label: { de: Über mich, en: About me }, target: 'home#about' }
     followUps: [focus, skills, ai]
@@ -40,8 +42,8 @@ answers:
           What is your role at DB,
         ]
     answer:
-      de: Seit 2022 bin ich Design Lead Design System beim DB Design System, im Team mit Design und Entwicklung. 2024 habe ich die Figma-Library so aufgebaut, dass Design und Entwicklung mit demselben Aufbau arbeiten. Außerdem war ich an den Grundentscheidungen beteiligt, vom Adaptive-Konzept über die Token-Struktur bis zur Dokumentationsplattform.
-      en: Since 2022 I have been Design Lead Design System at the DB Design System, in a team with design and development. In 2024 I built the Figma library so that design and development work with the same structure. I was also part of the core decisions, from the adaptive concept and the token structure to the documentation platform.
+      de: Von 2022 bis 2026 war ich Design Lead Design System beim DB Design System, im Team mit Design und Entwicklung. 2024 habe ich die Figma-Library so aufgebaut, dass Design und Entwicklung mit demselben Aufbau arbeiten. Außerdem war ich an den Grundentscheidungen beteiligt, vom Adaptive-Konzept über die Token-Struktur bis zur Dokumentationsplattform.
+      en: From 2022 to 2026 I was Design Lead Design System at the DB Design System, in a team with design and development. In 2024 I built the Figma library so that design and development work with the same structure. I was also part of the core decisions, from the adaptive concept and the token structure to the documentation platform.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
@@ -126,7 +128,7 @@ answers:
     links:
       - {
           label: { de: Zu den Plugins, en: Go to the plugins },
-          target: 'work:working-with-ai#change-3',
+          target: 'work:working-with-ai#change-2',
         }
     followUps: [plugins, figma-library]
     approved: false
@@ -137,12 +139,12 @@ answers:
       de: [Figma Plugins, Plugins, Erzähl von deinen Plugins, Was hast du entwickelt]
       en: [Figma plugins, Plugins, Tell me about your plugins, What have you developed]
     answer:
-      de: Ich habe fünf Figma-Plugins vollständig selbst gebaut. Den Custom Color Importer und den Logo Importer gibt es in der Figma Community, DB Figma Release nutzt unser Team für Library-Releases. Sie nehmen uns wiederkehrende Handarbeit in Figma ab.
-      en: I built five Figma plugins entirely myself. The Custom Color Importer and the Logo Importer are in the Figma Community; our team uses DB Figma Release for library releases. They take repetitive manual work in Figma off our hands.
+      de: Ich habe fünf Figma-Plugins vollständig selbst gebaut. Den Custom Color Importer und den Logo Importer gibt es innerhalb der DB-Community, DB Figma Release nutzt das Design-System-Team für die interne Versionierung der Komponenten in der Library. Sie nehmen wiederkehrende Handarbeit in Figma ab.
+      en: I built five Figma plugins entirely myself. The Custom Color Importer and the Logo Importer are available within the DB community; the design system team uses DB Figma Release for versioning components inside the library. They take repetitive manual work in Figma off people’s hands.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
-          target: 'work:working-with-ai#change-3',
+          target: 'work:working-with-ai#change-2',
         }
     followUps: [ai, tokens, technical]
     approved: false
@@ -171,8 +173,8 @@ answers:
           Do you develop yourself,
         ]
     answer:
-      de: Ich arbeite mit TypeScript, React, Astro und CSS, etwa an der Dokumentationsplattform des DB Design System und an meinen Figma-Plugins. Design und Entwicklung verbinde ich so, dass beide Seiten dieselbe Struktur haben.
-      en: I work with TypeScript, React, Astro and CSS, for example on the documentation platform of the DB Design System and on my Figma plugins. I connect design and development so that both sides share the same structure.
+      de: Ich arbeite mit HTML, CSS, TypeScript, React und Astro. Damit habe ich etwa an der Dokumentationsplattform des DB Design System und an meinen Figma-Plugins gearbeitet. Design und Entwicklung verbinde ich so, dass beide Seiten dieselbe Struktur haben.
+      en: I work with HTML, CSS, TypeScript, React and Astro. I used them, for example, on the documentation platform of the DB Design System and on my Figma plugins. I connect design and development so that both sides share the same structure.
     links:
       - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
     followUps: [plugins, ai, figma-library]
@@ -193,8 +195,8 @@ answers:
         ]
       en: [AI, Artificial intelligence, Do you work with AI, Agents, Kiro, Kiro power, Automation]
     answer:
-      de: KI hilft, ich entscheide. Für unser Team habe ich eine Kiro-Power gebaut, die Design Reviews, Release Notes und Theme-Importe nach unseren Regeln unterstützt. Dazu kommen eine Wissensdatenbank für Agenten und Automatisierungen in der Sprint-Planung.
-      en: AI helps, I decide. For our team I built a Kiro power that supports design reviews, release notes and theme imports by our rules. On top of that come a knowledge base for agents and automations in sprint planning.
+      de: KI hilft, ich entscheide. Für das Design-System-Team der DB habe ich eine Kiro-Power gebaut, die Design Reviews, Release Notes und Theme-Importe nach den Regeln des Teams unterstützt. Dazu kommen eine Wissensdatenbank für Agenten und Automatisierungen in der Sprint-Planung.
+      en: AI helps, I decide. For the DB design system team I built a Kiro power that supports design reviews, release notes and theme imports by the team’s rules. On top of that come a knowledge base for agents and automations in sprint planning.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
@@ -209,8 +211,8 @@ answers:
       de: [Wissensdatenbank, Knowledge Database, Wissensbasis für Agenten, MCP, agent cli]
       en: [Knowledge database, Knowledge base for agents, MCP, agent cli]
     answer:
-      de: Die KDB ist eine Wissensdatenbank zum DB Design System, die KI-Agenten in Produktteams nutzen können. Den Aufbau und die erste Befüllung habe ich übernommen, sie wird weiter ausgebaut. Heute enthält sie 39 Komponenten mit Guidelines auf Deutsch und Englisch.
-      en: The KDB is a knowledge database on the DB Design System that AI agents in product teams can use. I set it up and did the initial filling, and it keeps growing. Today it holds 39 components with guidelines in German and English.
+      de: Die KDB ist eine Wissensdatenbank zum DB Design System, die KI-Agenten in Produktteams nutzen können. Den Aufbau und die erste Befüllung habe ich übernommen, sie wird weiter ausgebaut. Stand Dezember 2026 enthält sie 39 Komponenten mit Guidelines auf Deutsch und Englisch.
+      en: The KDB is a knowledge database on the DB Design System that AI agents in product teams can use. I set it up and did the initial filling, and it keeps growing. As of December 2026 it holds 39 components with guidelines in German and English.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
@@ -257,8 +259,8 @@ answers:
           Code Connect,
         ]
     answer:
-      de: Komponenten, Properties und Benennungen stimme ich eng mit der Entwicklung ab, damit Design und Entwicklung übereinstimmen. Regelmäßige Reviews von Design und Dev und Code Connect halten beide Seiten zusammen.
-      en: I align components, properties and naming closely with development so that design and development match. Regular design and dev reviews and Code Connect keep both sides together.
+      de: Beim DB Design System habe ich Komponenten, Properties und Benennungen eng mit der Entwicklung abgestimmt, damit Design und Entwicklung übereinstimmen. Regelmäßige Reviews mit Design und Entwicklung und Code Connect halten beide Seiten zusammen.
+      en: At the DB Design System I aligned components, properties and naming closely with development so that design and development match. Regular reviews with design and development and Code Connect keep both sides together.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
@@ -274,8 +276,8 @@ answers:
       de: [Projektmanagement, Produktmanagement, Sprint Planung, GitHub Projects, Planung]
       en: [Project management, Product management, Sprint planning, GitHub Projects, Planning]
     answer:
-      de: Ich habe GitHub als Projektplanung für unser Team aufgebaut, mit Sprintzielen, Release-Epics und Vorlagen. Wiederkehrende Schritte wie das Weitergeben von Sprints an Sub-Issues laufen inzwischen automatisiert mit Kiro.
-      en: I set up GitHub as project planning for our team, with sprint goals, release epics and templates. Recurring steps such as passing sprints on to sub-issues now run automatically with Kiro.
+      de: Ich habe GitHub als Projektplanung für das Team des DB Design System aufgebaut, mit Sprintzielen, Release-Epics und Vorlagen. Wiederkehrende Schritte wie das Anlegen und erste Befüllen eines Sprints habe ich mit Kiro automatisiert.
+      en: I set up GitHub as project planning for the DB Design System team, with sprint goals, release epics and templates. I automated recurring steps such as creating a sprint and filling it for the first time with Kiro.
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
@@ -291,8 +293,8 @@ answers:
       de: [Barrierefreiheit, Accessibility, a11y, WCAG, Kontraste]
       en: [Accessibility, a11y, WCAG, Contrast]
     answer:
-      de: Barrierefreiheit gehört bei mir zur Komponentenarbeit, etwa bei Kontrasten, Farben für den Hochkontrastmodus und Icons für Gebärdensprache und Leichte Sprache. Auch dieses Portfolio prüfe ich automatisch auf WCAG 2.2 AA.
-      en: For me accessibility is part of component work, for example contrast, colours for high-contrast mode and icons for sign language and plain language. I also check this portfolio automatically against WCAG 2.2 AA.
+      de: Barrierefreiheit gehört bei mir zur Komponentenarbeit, etwa bei geprüften Kontrasten und Icons für Gebärdensprache und Leichte Sprache. Auch dieses Portfolio prüfe ich automatisch auf WCAG 2.2 AA.
+      en: For me accessibility is part of component work, for example checked contrast and icons for sign language and plain language. I also check this portfolio automatically against WCAG 2.2 AA.
     links:
       - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
     followUps: [focus, technical]
@@ -331,8 +333,8 @@ answers:
           Which role are you looking for,
         ]
     answer:
-      de: Ich suche eine Rolle als Design Engineer in Design Systems. Den Abgleich mit einer Stellenanzeige baue ich gerade, bis dahin findest du meine Skills mit Belegen auf der Startseite. Oder du schreibst mir, und ich sage dir ehrlich, was passt.
-      en: I am looking for a Design Engineer role in design systems. I am building the match with a job ad right now; until then my skills with evidence are on the home page. Or write to me, and I will tell you honestly what fits.
+      de: Ich suche eine Rolle als Senior Design Engineer und Design System Specialist. Meine Skills mit Belegen findest du auf der Startseite. Oder du schreibst mir, und ich sage dir ehrlich, was passt.
+      en: I am looking for a role as Senior Design Engineer and Design System Specialist. My skills with evidence are on the home page. Or write to me, and I will tell you honestly what fits.
     links:
       - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
       - { label: { de: E-Mail schreiben, en: Write an email }, target: contact }
@@ -361,10 +363,10 @@ answers:
           Scholz and Volkmer,
         ]
     answer:
-      de: Ich habe MultiMediaArt an der FH Salzburg studiert und danach zwölf Jahre bei Scholz & Volkmer gearbeitet, zuletzt als Senior Art Director und Design Lead für Kunden wie STIHL, ALDI SÜD und Riese & Müller. Seit 2022 bin ich Design Lead Design System bei der Deutschen Bahn.
-      en: I studied MultiMediaArt at FH Salzburg and then worked at Scholz & Volkmer for twelve years, most recently as Senior Art Director and Design Lead for clients such as STIHL, ALDI SÜD and Riese & Müller. Since 2022 I have been Design Lead Design System at Deutsche Bahn.
+      de: Ich habe MultiMediaArt an der FH Salzburg studiert und danach zwölf Jahre bei Scholz & Volkmer gearbeitet, zuletzt als Senior Art Director und Design Lead für Marken wie STIHL, ALDI SÜD und Riese & Müller. Von 2022 bis 2026 war ich Design Lead Design System bei der Deutschen Bahn.
+      en: I studied MultiMediaArt at FH Salzburg and then worked at Scholz & Volkmer for twelve years, most recently as Senior Art Director and Design Lead for clients such as STIHL, ALDI SÜD and Riese & Müller. From 2022 to 2026 I was Design Lead Design System at Deutsche Bahn.
     links:
-      - { label: { de: Frühere Projekte, en: Earlier work }, target: 'home#earlier' }
+      - { label: { de: Weitere Projekte, en: More projects }, target: 'home#projects' }
       - { label: { de: Zum Lebenslauf, en: Go to the CV }, target: cv }
     followUps: [focus, cv]
     approved: false
@@ -375,8 +377,8 @@ answers:
       de: [Lebenslauf, CV, Kann ich deinen Lebenslauf herunterladen, Resume]
       en: [CV, Resume, Can I download your CV]
     answer:
-      de: Seit 2022 bin ich Design Lead Design System bei der Deutschen Bahn, davor war ich zwölf Jahre bei Scholz & Volkmer, zuletzt als Senior Art Director und Design Lead. Das PDF folgt, bis dahin findest du alles auf der Lebenslauf-Seite.
-      en: Since 2022 I have been Design Lead Design System at Deutsche Bahn; before that I spent twelve years at Scholz & Volkmer, most recently as Senior Art Director and Design Lead. The PDF follows; until then everything is on the CV page.
+      de: Von 2022 bis 2026 war ich Design Lead Design System bei der Deutschen Bahn, davor zwölf Jahre bei Scholz & Volkmer, zuletzt als Senior Art Director und Design Lead. Auf der Lebenslauf-Seite findest du alles, dort kannst du ihn auch als PDF drucken.
+      en: From 2022 to 2026 I was Design Lead Design System at Deutsche Bahn; before that I spent twelve years at Scholz & Volkmer, most recently as Senior Art Director and Design Lead. Everything is on the CV page, where you can also print it as a PDF.
     links:
       - { label: { de: Zum Lebenslauf, en: Go to the CV }, target: cv }
     followUps: [background, contact]

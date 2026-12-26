@@ -14,7 +14,9 @@ import { t, type Locale } from '../i18n/ui';
  * Project in the home overview: benefit title, one line, at most one metric
  * (Requirement 1.5). The title is the link; the whole card is clickable through it.
  * Chapter cards of the focus project also carry an optional decorative image; which parts
- * show depends on the width of the card (chapter grid, Input Lea 21.12.2026).
+ * show depends on the width of the card (chapter grid, Input Lea 21.12.2026). The other
+ * projects (variant "earlier") are full-width cards in the same style, lower, with the image
+ * on the right (Lea, 23.12.2026).
  */
 type Props = {
   project: Project;
@@ -62,10 +64,25 @@ const themed = (m: {
   imageDark: m.srcDark ? load(m.srcDark) : undefined,
   alt: '',
 });
-const cardImage =
-  variant === 'chapter' && project.cardImage ? themed(project.cardImage) : undefined;
+// Chapter cards and the full-width cards of the other projects carry the image (Lea, 23.12.2026).
+const withImage = variant === 'chapter' || variant === 'earlier';
+const cardImage = withImage && project.cardImage ? themed(project.cardImage) : undefined;
 const cardImageMobile =
-  variant === 'chapter' && project.cardImage?.mobile ? themed(project.cardImage.mobile) : undefined;
+  withImage && project.cardImage?.mobile ? themed(project.cardImage.mobile) : undefined;
+// Full-width cards of the other projects, shaped like the chapter figures: approved key
+// figures, else the card facts of the project, else nothing. Content only, never period or
+// role (Lea, 24.12.2026).
+const approvedMetrics = project.summary.metrics
+  .map((id) => allMetrics.find((m) => m.id === id))
+  .filter((m): m is (typeof allMetrics)[number] => m?.approved === true);
+const facts =
+  variant !== 'earlier'
+    ? []
+    : approvedMetrics.length
+      ? approvedMetrics.map((m) => ({ value: value(m), label: m.label[locale] }))
+      : (project.cardFacts ?? []).map((f) => ({ value: f.value[locale], label: f.label[locale] }));
+const imageSizes =
+  variant === 'earlier' ? '(min-width: 48rem) 36rem, 100vw' : '(min-width: 64rem) 28rem, 100vw';
 ---
 
 <article
@@ -77,7 +94,6 @@ const cardImageMobile =
   ]}
 >
   <div class="project-card__body">
-    {variant === 'focus' && <p class="project-card__eyebrow">{t(locale, 'home.focus')}</p>}
     {variant === 'chapter' && project.chapterTitle ? (
       /* Same badge as the teasers on the case pages (Input Lea 22.12.2026). */
       <p class="project-card__badge">
@@ -85,6 +101,11 @@ const cardImageMobile =
           <span class="case__chapter-number case__teaser-pill-number">{chapter ?? ''}</span>
           {project.chapterTitle[locale]}
         </span>
+      </p>
+    ) : variant === 'earlier' ? (
+      /* Same badge as the chapter cards, with the project name instead of a number. */
+      <p class="project-card__badge">
+        <span class="case__teaser-pill">{project.facts.project[locale]}</span>
       </p>
     ) : (
       <p class="project-card__project">{project.facts.project[locale]}</p>
@@ -96,7 +117,10 @@ const cardImageMobile =
     </Heading>
     {/* Chapter cards: title and figures only; the block intro above carries the promise
         (Input Lea 22.12.2026). */}
-    {variant !== 'chapter' && <p class="project-card__line">{project.oneLiner[locale]}</p>}
+    {/* The project cards follow suit; the one line stays on the case page (Lea, 24.12.2026). */}
+    {variant !== 'chapter' && variant !== 'earlier' && (
+      <p class="project-card__line">{project.oneLiner[locale]}</p>
+    )}
     {variant === 'focus' && (
       <p class="project-card__decision">{plain(project.summary.text[locale])}</p>
     )}
@@ -108,7 +132,7 @@ const cardImageMobile =
         <ThemedImage
           slide={cardImage}
           class="project-card__image"
-          sizes="(min-width: 64rem) 28rem, 100vw"
+          sizes={imageSizes}
           widths={[480, 960, 1440]}
         />
       </div>
@@ -140,16 +164,29 @@ const cardImageMobile =
       </div>
     </div>
   )}
-  {variant !== 'chapter' && metric && (
-    <MetricValue metric={metric} locale={locale} size={variant === 'earlier' ? 'md' : 'lg'} />
+  {facts.length > 0 && (
+    <div class="project-card__extra">
+      <ul class="project-card__metrics" role="list">
+        {facts.map((f) => (
+          <li>
+            <span class="project-card__metric-value">{f.value}</span>
+            <span class="project-card__metric-label">{f.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )}
-  {/* Chapter cards: the arrow of the case page teasers, bottom left (Input Lea 22.12.2026). */}
-  {variant === 'chapter' && (
+  {variant !== 'chapter' && variant !== 'earlier' && metric && (
+    <MetricValue metric={metric} locale={locale} size="lg" />
+  )}
+  {/* Chapter cards and the full-width project cards: the arrow of the case page teasers,
+      bottom left (Input Lea 22./23.12.2026). */}
+  {withImage && (
     <span class="project-card__arrow" aria-hidden="true">
       <Icon as={ArrowRight} size="md" />
     </span>
   )}
-  {variant !== 'chapter' && (
+  {!withImage && (
     <p class="project-card__more" aria-hidden="true">
       {t(locale, 'project.open')} →
     </p>

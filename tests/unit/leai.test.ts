@@ -123,11 +123,23 @@ describe('search over all site content', () => {
       'tool:jira',
     );
     const agency = search('Scholz & Volkmer', docs, 'de').map((d) => d.href);
+    // CV and STIHL direct; STIHL Career and Riese & Müller are hidden drafts (Lea, 23.12.2026).
+    // The about text names Scholz & Volkmer too (Lea, 24.12.2026).
     expect(agency.length).toBe(3);
     expect(new Set(agency).size).toBe(3);
     expect(search('Logo Importer', docs, 'de')[0]?.href).toMatch(/^\/de\/work\/working-with-ai\//);
   });
 
+  it('leaves hidden drafts out of the index', () => {
+    for (const lang of ['de', 'en'] as const) {
+      for (const doc of buildSearchIndex(bundle, lang)) {
+        for (const slug of ['aldi-sued-digital', 'stihl-career', 'riese-mueller']) {
+          expect(doc.id.startsWith(slug)).toBe(false);
+          expect(doc.href).not.toContain(`/work/${slug}/`);
+        }
+      }
+    }
+  });
   it('returns nothing for unrelated questions', () => {
     expect(search('Was ist dein Lieblingsessen?', docs, 'de')).toEqual([]);
   });

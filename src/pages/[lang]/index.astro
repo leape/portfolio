@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import { Icon } from '@leape/design-system/ui/icon';
 import { ArrowRight, ChevronDown } from '@leape/design-system/icons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Email from '../../components/Email.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import ProjectName from '../../components/ProjectName.astro';
 import LeAI from '../../components/LeAI.astro';
@@ -10,6 +11,7 @@ import ProjectOverlay from '../../components/case/ProjectOverlay.astro';
 import SkillExplorer from '../../islands/SkillExplorer';
 import portrait from '../../assets/leai/lea-avatar.jpg';
 import { getContent } from '../../lib/content/load';
+import { orgText } from '../../lib/content/schema';
 import { evidenceHref } from '../../lib/links';
 import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
 import { localizedPath, t } from '../../i18n/ui';
@@ -42,7 +44,6 @@ const explorerFields = skills.fields
       })),
   }))
   .filter((field) => field.skills.length > 0);
-const cvSkillsHref = `${localizedPath(locale, '/cv/')}#skills`;
 // Core tools work like the skills, with context; Soft Skills stay last (Input Lea 20.12.2026).
 const toolField = {
   id: 'tools',
@@ -64,20 +65,28 @@ if (toolField.skills.length > 0) {
 }
 
 // Milestones: the DB role, the agency years as one line, and the studies.
-const db = cv.entries.find((e) => e.organisation.startsWith('Deutsche Bahn'));
+const db = cv.entries.find(
+  (e) => e.kind === 'work' && orgText(e.organisation, 'de').includes('DB'),
+);
 const agency = cv.entries.filter((e) => e.organisation === 'Scholz & Volkmer');
 const study = cv.entries.find((e) => e.kind === 'education');
 const milestones = [
-  db && { period: db.period[locale], title: db.title[locale], org: 'Deutsche Bahn' },
+  // Employer as in the CV (first part of the organisation, without "DB Design System").
+  db && {
+    period: db.period[locale],
+    title: db.title[locale],
+    org: orgText(db.organisation, locale).split(',')[0] ?? '',
+  },
   agency.length > 0 && {
     period: locale === 'de' ? '2010–2022' : '2010–2022',
-    title:
-      locale === 'de'
-        ? 'Von Trainee bis Senior Art Direction'
-        : 'From trainee to Senior Art Director',
+    title: locale === 'de' ? 'Junior bis Senior Art Direction' : 'Junior to Senior Art Director',
     org: 'Scholz & Volkmer',
   },
-  study && { period: study.period[locale], title: study.title[locale], org: study.organisation },
+  study && {
+    period: study.period[locale],
+    title: study.title[locale],
+    org: orgText(study.organisation, locale),
+  },
 ].filter((m): m is { period: string; title: string; org: string } => Boolean(m));
 ---
 
@@ -88,7 +97,9 @@ const milestones = [
         <h1 class="hero__title" id="hero-title">
           {profile.hero[locale]}
         </h1>
-        <p class="hero__subline">{profile.subline[locale]}</p>
+        <p class="hero__subline">
+          {[profile.intro?.[locale], profile.subline[locale]].filter(Boolean).join(' ')}
+        </p>
         <LeAI locale={locale} />
       </div>
     </div>
@@ -100,11 +111,13 @@ const milestones = [
   <section class="site-section block" data-reveal id="work" aria-labelledby="work-title">
     <div class="site-container">
       <header class="block__header">
-        <p class="block__eyebrow">{t(locale, 'home.focus')}</p>
+        {/* No "focus project" and "before" wording (Lea, 23.12.2026): the block eyebrow is the
+            section name, like "About" and "Contact". */}
+        <p class="block__eyebrow">{t(locale, 'home.work')}</p>
         <h2 class="block__title" id="work-title">
           <ProjectName project={focus} locale={locale} />
         </h2>
-        <p class="block__intro">{focus.oneLiner[locale]}</p>
+        <p class="block__intro">{(focus.homeIntro ?? focus.oneLiner)[locale]}</p>
       </header>
       {/* Chapters 2:1; hovering or focusing the second one swaps the widths (site.css). */}
       <div class="chapter-grid">
@@ -126,16 +139,18 @@ const milestones = [
         </div>
       )}
 
-      <div class="block__sub" id="earlier">
-        <p class="block__eyebrow">{t(locale, 'home.earlierEyebrow')}</p>
-        <h3 class="block__subtitle">{t(locale, 'home.earlier')}</h3>
-        <p class="block__intro">{t(locale, 'home.earlierIntro')}</p>
-        <div class="project-grid project-grid--compact">
-          {earlier.map((project) => (
-            <ProjectCard project={project} locale={locale} variant="earlier" headingLevel="h4" />
-          ))}
+      {/* The other projects: one full-width card per row, like chapter 1 but lower, with the
+          image on the right (Lea, 23.12.2026). */}
+      {earlier.length > 0 && (
+        <div class="block__sub" id="projects">
+          <h3 class="block__subtitle">{t(locale, 'home.moreProjects')}</h3>
+          <div class="project-list">
+            {earlier.map((project) => (
+              <ProjectCard project={project} locale={locale} variant="earlier" headingLevel="h4" />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   </section>
 
@@ -155,7 +170,9 @@ const milestones = [
           <h2 class="block__title" id="about-title">
             {t(locale, 'home.aboutTitle')}
           </h2>
-          <p class="block__intro">{profile.about[locale]}</p>
+          <p class="block__intro">
+            {[profile.about[locale], profile.openTo?.[locale]].filter(Boolean).join(' ')}
+          </p>
         </div>
       </header>
 
@@ -170,10 +187,6 @@ const milestones = [
             pick: t(locale, 'skills.pick'),
           }}
         />
-        <a class="block__action" href={cvSkillsHref}>
-          {t(locale, 'home.skillsAll')}
-          <Icon as={ArrowRight} size="sm" />
-        </a>
       </div>
 
       <div class="block__sub" id="milestones">
@@ -187,6 +200,9 @@ const milestones = [
             </li>
           ))}
         </ol>
+      </div>
+      <!-- One CV link closes the whole about section (skills and milestones), Lea 24.12.2026. -->
+      <div class="block__footer">
         <a class="block__action" href={localizedPath(locale, '/cv/')}>
           {t(locale, 'home.cvOpen')}
           <Icon as={ArrowRight} size="sm" />
@@ -210,7 +226,7 @@ const milestones = [
         <p class="block__intro">{t(locale, 'home.contactText')}</p>
       </header>
       <p class="contact__email">
-        <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+        <Email email={profile.contact.email} />
       </p>
       <a class="block__action" href={localizedPath(locale, '/ask/')} data-leai-open>
         {t(locale, 'home.contactAsk')}

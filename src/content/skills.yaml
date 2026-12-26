@@ -4,7 +4,7 @@
 # Structure (Lea, 20.12.2026): fields are areas of work, entries inside them are skills
 # (abilities), not tasks, results or tools. Tasks and results appear as evidence in the
 # context text; tools only in the tool list. Context: one sentence on the skill in general,
-# one on where it shows. Texts marked [TODO] still need Lea's approval.
+# one on where it shows. All context texts approved by Lea (24.12.2026).
 # Synonyms feed the job match of LeAI stage 2 (Requirement 5.6, 13.13).
 fields:
   - id: design-systems
@@ -14,10 +14,11 @@ fields:
       # core-team). Open: whether the DB Theme Icons are named here (leitlinien, question 4).
       - id: design-system-architecture
         featured: true
+        role: true
         label: { de: Design-System-Architektur, en: Design system architecture }
         context:
-          de: 'Ich baue Design Systems so auf, dass sie skalieren: Komponenten, Libraries und Tokens greifen ineinander und tragen viele Produkte. Seit 2024 verantworte ich die Figma-Library des DB Design System, die Teams an ihr Produkt anpassen können, ohne die Verbindung zum System zu verlieren.'
-          en: 'I build design systems that scale: components, libraries and tokens fit together and carry many products. Since 2024 I have owned the Figma library of the DB Design System, which teams can adapt to their product without losing the link to the system.'
+          de: 'Ich baue Design Systems so auf, dass sie skalieren: Komponenten, Libraries und Tokens greifen ineinander und tragen viele Produkte. Von 2024 bis 2026 habe ich die Figma-Library des DB Design System verantwortet, die Teams an ihr Produkt anpassen können, ohne die Verbindung zum System zu verlieren.'
+          en: 'I build design systems that scale: components, libraries and tokens fit together and carry many products. From 2024 to 2026 I owned the Figma library of the DB Design System, which teams can adapt to their product without losing the link to the system.'
         synonyms:
           de:
             [
@@ -43,13 +44,13 @@ fields:
               slots,
               variants,
             ]
-        evidence: [db-design-system#changes]
+        evidence: [db-design-system#changes, stihl-direct#change-1]
       # Source: Lea (20.12.2026): pattern work is part of the job, few published results yet
       - id: patterns
         label: { de: Mustererkennung und Patterns, en: Pattern recognition and patterns }
         context:
-          de: '[TODO: abstimmen] Ich erkenne, was sich über Produkte hinweg wiederholt, und leite daraus gemeinsame Lösungen ab. Im DB Design System arbeite ich daran, aus einzelnen Komponenten übergreifende Patterns zu entwickeln.'
-          en: '[TODO: approve] I spot what repeats across products and derive shared solutions from it. In the DB Design System I am working on developing cross-cutting patterns from individual components.'
+          de: 'Ich erkenne, was sich über Produkte hinweg wiederholt, und leite daraus gemeinsame Lösungen ab. Im DB Design System habe ich daran gearbeitet, aus einzelnen Komponenten übergreifende Patterns zu entwickeln.'
+          en: 'I spot what repeats across products and derive shared solutions from it. In the DB Design System I worked on developing cross-cutting patterns from individual components.'
         synonyms:
           de: [patterns, muster, mustererkennung, pattern library, wiederverwendung, konsolidierung]
           en: [patterns, pattern recognition, pattern library, reuse, consolidation]
@@ -57,6 +58,7 @@ fields:
       # Source: token structure, adaptive concept, themes for brands
       - id: design-tokens
         featured: true
+        role: true
         label: { de: Token-Architektur und Theming, en: Token architecture and theming }
         context:
           de: 'Ich lege Farbe, Abstand und Typografie als Design Tokens an, die in Design und Entwicklung gleich gelten und mit dem System skalieren. Beim DB Design System habe ich die Token-Struktur und das adaptive Konzept mitentwickelt, in dem Themes die verschiedenen Marken abbilden.'
@@ -120,17 +122,20 @@ fields:
       # Source: design review process shaped by Lea, Kiro power as its central building block
       - id: governance
         featured: true
+        role: true
         label: { de: Governance und Qualitätssicherung, en: Governance and quality assurance }
         context:
-          de: 'Gute Reviews brauchen klare Kriterien, an denen sich alle orientieren können. Den Design-Review-Prozess im Team habe ich geprägt. Zentraler Baustein ist eine Kiro-Power, die das Review nach unseren Regeln führt.'
-          en: 'Good reviews need clear criteria that everyone can rely on. I shaped the team’s design review process. Its central building block is a Kiro power that guides the review by our rules.'
+          de: 'Gute Reviews brauchen klare Kriterien, an denen sich alle orientieren können. Den Design-Review-Prozess im Team habe ich geprägt. Zentraler Baustein ist eine Kiro-Power, die das Review nach den Regeln des Teams führt.'
+          en: 'Good reviews need clear criteria that everyone can rely on. I shaped the team’s design review process. Its central building block is a Kiro power that guides the review by the team’s rules.'
         synonyms:
           de: [governance, design review, qualitätssicherung, review-prozess, qa, standards]
           en: [governance, design review, quality assurance, review process, qa, standards]
         evidence: [db-design-system#changes, working-with-ai#changes]
-      # Source: talk "Barrierefreiheit @ DB Design System", A11y Connect 20.11.2025
+      # Source: token colour pairs and accessible components in the DB Design System
+      # (db-design-system#changes)
       - id: accessibility
         featured: true
+        role: true
         label: { de: Barrierefreies Design (WCAG), en: Accessible design (WCAG) }
         context:
           de: 'Ich plane Barrierefreiheit in jedem Schritt ein, vom Konzept bis zur Dokumentation, mit WCAG 2.2 AA als Ziel. Im DB Design System sichern die Tokens dafür feste Farbpaare mit geprüften Kontrasten, und jede Komponente ist für Tastatur und Screenreader mitgedacht.'
@@ -158,12 +163,12 @@ fields:
             ]
         evidence: [db-design-system#changes]
       # Source: Lea (20.12.2026): research on design system content is done by her; the
-      # component process starts with research (A11y Connect talk)
+      # component process starts with research
       - id: research
         label: { de: Research, en: Research }
         context:
-          de: '[TODO: abstimmen] Ich recherchiere, bevor ich entscheide: Anforderungen, Standards und bestehende Lösungen. Für das DB Design System führe ich die Research zu den Inhalten des Systems selbst durch, zum Beispiel am Anfang jedes Komponentenprozesses.'
-          en: '[TODO: approve] I research before I decide: requirements, standards and existing solutions. For the DB Design System I carry out the research on the system’s content myself, for example at the start of every component process.'
+          de: 'Ich recherchiere, bevor ich entscheide: Anforderungen, Standards und bestehende Lösungen. Für das DB Design System habe ich die Research zu den Inhalten des Systems selbst übernommen, zum Beispiel zu Beginn jedes Komponentenprozesses.'
+          en: 'I research before I decide: requirements, standards and existing solutions. For the DB Design System I did the research on the system’s content myself, for example at the start of every component process.'
         synonyms:
           de: [research, recherche, analyse, anforderungsanalyse, benchmarking]
           en: [research, analysis, requirements analysis, benchmarking]
@@ -174,10 +179,11 @@ fields:
       # Source: Kiro power db-ux-ds-design (component creation, review, release notes)
       - id: ai-workflows
         featured: true
+        role: true
         label: { de: KI-Orchestrierung, en: AI orchestration }
         context:
-          de: 'Ich setze KI dort ein, wo sie Arbeit zuverlässig abnimmt, und treffe die Entscheidungen selbst. Für das Design-System-Team habe ich eine Kiro-Power gebaut, die Komponentenerstellung, Reviews und Release Notes nach unseren Konventionen begleitet.'
-          en: 'I use AI where it reliably takes work off our hands, and I make the decisions myself. For the design system team I built a Kiro power that guides component creation, reviews and release notes by our conventions.'
+          de: 'Ich setze KI dort ein, wo sie Arbeit zuverlässig abnimmt, und treffe die Entscheidungen selbst. Für das Design-System-Team habe ich eine Kiro-Power gebaut, die Komponentenerstellung, Reviews und Release Notes nach den Konventionen des Teams begleitet.'
+          en: 'I use AI where it reliably takes work off the team’s hands, and I make the decisions myself. For the design system team I built a Kiro power that guides component creation, reviews and release notes by the team’s conventions.'
         synonyms:
           de:
             [ki, künstliche intelligenz, agenten, orchestrierung, kiro, prompting, automatisierung]
@@ -186,6 +192,7 @@ fields:
       # Source: KDB in @db-ux/agent-cli, MCP server page on the documentation platform
       - id: knowledge-modelling
         featured: true
+        role: true
         label: { de: Wissensmodellierung, en: Knowledge modelling }
         context:
           de: 'Ich halte Wissen an einer Stelle, aus der Menschen, Dokumentation und KI-Agenten gleichermaßen schöpfen. Dafür habe ich die Wissensdatenbank (KDB) des DB Design System initiiert.'
@@ -218,10 +225,11 @@ fields:
       # Source: design and code built alike with dev, Code Connect (how-to, Drawer PR)
       - id: design-to-code
         featured: true
+        role: true
         label: { de: Design-to-Code, en: Design to code }
         context:
-          de: 'Ich spreche die Sprache von Design und Entwicklung und sorge dafür, dass beide Seiten dasselbe meinen. Im DB Design System stimme ich Benennungen und Properties mit der Entwicklung ab und verbinde beide Seiten mit Code Connect.'
-          en: 'I speak the language of both design and development and make sure both sides mean the same thing. In the DB Design System I align names and properties with development and link both sides with Code Connect.'
+          de: 'Ich spreche die Sprache von Design und Entwicklung und sorge dafür, dass beide Seiten dasselbe meinen. Im DB Design System habe ich Benennungen und Properties mit der Entwicklung abgestimmt, und im Team haben wir beide Seiten mit Code Connect verbunden.'
+          en: 'I speak the language of both design and development and make sure both sides mean the same thing. In the DB Design System I aligned names and properties with development, and as a team we linked both sides with Code Connect.'
         synonyms:
           de: [code connect, design to code, handoff, design-dev-zusammenarbeit]
           en: [code connect, design to code, handoff, design-dev collaboration]
@@ -230,6 +238,7 @@ fields:
       # old portfolio: "Art Direction . Development" at Scholz & Volkmer
       - id: frontend
         featured: true
+        role: true
         label: { de: Frontend-Entwicklung, en: Front-end development }
         context:
           de: 'Ich setze Ideen selbst im Code um, mit KI als Werkzeug und mit eigener Kontrolle über das Ergebnis. Beispiele sind die Dokumentationsplattform, meine Plugins und dieses Portfolio.'
@@ -238,12 +247,14 @@ fields:
           de: [typescript, javascript, react, astro, css, html, mdx, frontend]
           en: [typescript, javascript, react, astro, css, html, mdx, frontend]
         evidence: [db-design-system#changes, working-with-ai#change-2]
-      # Source: figma-hub. Lea (20.12.2026): five plugins built, two public in the Community.
+      # Source: figma-hub. Lea (20.12.2026): five plugins built. Lea (23.12.2026): two of them
+      # (Custom Color Importer, Logo Importer) are available within the DB community only, not
+      # in the public Figma Community; see working-with-ai.yaml, change 2.
       - id: automation
         label: { de: Automatisierung und Tool-Entwicklung, en: Automation and tool building }
         context:
-          de: 'Wo sich Arbeit ständig wiederholt, baue ich ein Werkzeug dafür, auch mit KI. Fünf Figma-Plugins habe ich selbst entwickelt, zwei davon sind öffentlich in der Figma Community.'
-          en: 'Where work keeps repeating, I build a tool for it, with AI where it helps. I have developed five Figma plugins myself, two of them public in the Figma Community.'
+          de: 'Wo sich Arbeit ständig wiederholt, baue ich ein Werkzeug dafür, auch mit KI. Fünf Figma-Plugins habe ich selbst entwickelt, zwei davon sind innerhalb der DB-Community verfügbar.'
+          en: 'Where work keeps repeating, I build a tool for it, with AI where it helps. I have developed five Figma plugins myself; two of them are available within the DB community.'
         synonyms:
           de: [automatisierung, tooling, figma-plugin, plugin, figma api, werkzeuge]
           en: [automation, tooling, figma plugin, plugin, figma api, tools]
@@ -286,14 +297,15 @@ fields:
               portals,
               concept,
             ]
-        evidence: [aldi-sued-digital#changes, stihl#changes, riese-mueller#changes]
+        # STIHL Career and Riese & Müller are hidden drafts (Lea, 23.12.2026).
+        evidence: [stihl-direct#changes]
       # Source: old portfolio (art direction, corporate design, digital style guide); DB brand
       # guidelines translated into the design system (Lea, 20.12.2026)
       - id: brand-systems
         label: { de: Brand Design, en: Brand design }
         context:
-          de: 'Ich übersetze Markenvorgaben in digitale Systeme, die über alle Kanäle wiedererkennbar bleiben. Bei der DB überführe ich die Vorgaben der Marke ins Design System, vorher habe ich digitale Styleguides für ALDI SÜD und STIHL entwickelt.'
-          en: 'I translate brand guidelines into digital systems that stay recognisable across every channel. At DB I bring the brand’s guidelines into the design system; before that I developed digital style guides for ALDI SÜD and STIHL.'
+          de: 'Ich übersetze Markenvorgaben in digitale Systeme, die über alle Kanäle wiedererkennbar bleiben. Bei der DB habe ich die Vorgaben der Marke ins Design System überführt, vorher digitale Styleguides für ALDI SÜD und STIHL entwickelt.'
+          en: 'I translate brand guidelines into digital systems that stay recognisable across every channel. At DB I brought the brand’s guidelines into the design system; before that I developed digital style guides for ALDI SÜD and STIHL.'
         synonyms:
           de:
             [
@@ -315,7 +327,25 @@ fields:
               art direction,
               typography,
             ]
-        evidence: [db-design-system#changes, aldi-sued-digital#changes, stihl#changes]
+        evidence: [db-design-system#changes, stihl-direct#change-1]
+      # Source: Lea (23.12.2026, CV questions Q38): animation concept for STIHL direct (with
+      # Till Nowak). Context text still open (no text invented).
+      - id: interaction-design
+        label: { de: Interaction Design und Motion, en: Interaction design and motion }
+        synonyms:
+          de: [interaction design, motion design, animation, animationskonzept, microinteractions]
+          en: [interaction design, motion design, animation, animation concept, microinteractions]
+        evidence: [stihl-direct#change-1]
+      # Source: Lea (23.12.2026, CV questions Q38): content structure of STIHL direct,
+      # documentation platform concept. Context text still open (no text invented).
+      - id: concept-ia
+        label:
+          de: Konzeption und Informationsarchitektur
+          en: Concept development and information architecture
+        synonyms:
+          de: [konzeption, informationsarchitektur, ia, seitenstruktur, inhaltsstruktur]
+          en: [concept development, information architecture, ia, site structure, content structure]
+        evidence: [stihl-direct#change-2, db-design-system#changes]
   - id: leadership
     label: { de: Leadership und Strategie, en: Leadership and strategy }
     skills:
@@ -324,8 +354,8 @@ fields:
       - id: strategy
         label: { de: Strategisches Denken, en: Strategic thinking }
         context:
-          de: '[TODO: abstimmen] Ich richte meine Arbeit an den langfristigen Zielen der Organisation aus, über das einzelne Projekt hinaus. Bei der DB habe ich den Grundaufbau mitgestaltet, in dem das Design System die zentrale Ressource für alle digitalen Produkte ist.'
-          en: '[TODO: approve] I align my work with the organisation’s long-term goals, beyond the single project. At DB I helped shape the basic setup in which the design system is the central resource for all digital products.'
+          de: 'Ich richte meine Arbeit an den langfristigen Zielen der Organisation aus, über das einzelne Projekt hinaus. Bei der DB habe ich den Grundaufbau mitgestaltet, in dem das Design System die zentrale Ressource für alle digitalen Produkte ist.'
+          en: 'I align my work with the organisation’s long-term goals, beyond the single project. At DB I helped shape the basic setup in which the design system is the central resource for all digital products.'
         synonyms:
           de: [strategie, strategisches denken, design-strategie, roadmap, business-ziele]
           en: [strategy, strategic thinking, design strategy, roadmap, business goals]
@@ -335,8 +365,8 @@ fields:
       - id: design-lead
         label: { de: Design Leadership und Projektleitung, en: Design leadership and project lead }
         context:
-          de: 'Ich gebe die gestalterische Richtung vor und halte sie zusammen, auch wenn viele Menschen beteiligt sind. Beim DB Design System bin ich Design Lead und arbeite neue Kolleg*innen mit Onboardings ein. Bei Scholz & Volkmer habe ich Kundenprojekte als Design Lead und Projektleiterin geführt.'
-          en: 'I set the design direction and hold it together, even when many people are involved. At the DB Design System I am design lead and onboard new colleagues. At Scholz & Volkmer I led client projects as design lead and project lead.'
+          de: 'Ich gebe die gestalterische Richtung vor und halte sie zusammen, auch wenn viele Menschen beteiligt sind. Beim DB Design System habe ich als Design Lead Onboardings ins Design System gegeben, für neue Kolleg*innen im Team und für die Community. Bei Scholz & Volkmer habe ich Kundenprojekte als Design Lead und Projektleiterin geführt.'
+          en: 'I set the design direction and hold it together, even when many people are involved. At the DB Design System I ran onboardings into the design system as design lead, for new team members and for the community. At Scholz & Volkmer I led client projects as design lead and project lead.'
         synonyms:
           de: [design lead, lead, leitung, projektleitung, führung, mentoring, onboarding]
           en: [design lead, lead, project lead, leadership, mentoring, onboarding]
@@ -345,8 +375,8 @@ fields:
       - id: planning
         label: { de: Planung und Priorisierung, en: Planning and prioritisation }
         context:
-          de: 'Ich plane Arbeit so, dass Ziele, Prioritäten und Fortschritt für alle sichtbar sind. Für unser Team habe ich die Projektplanung in GitHub aufgebaut und Kiro so eingebunden, dass Schritte der Sprintplanung automatisch laufen.'
-          en: 'I plan work so that goals, priorities and progress are visible to everyone. For our team I set up project planning in GitHub and connected Kiro so that sprint planning steps run automatically.'
+          de: 'Ich plane Arbeit so, dass Ziele, Prioritäten und Fortschritt für alle sichtbar sind. Für das Team des DB Design System habe ich die Projektplanung in GitHub aufgebaut und Kiro so eingebunden, dass Schritte der Sprintplanung automatisch laufen.'
+          en: 'I plan work so that goals, priorities and progress are visible to everyone. For the DB Design System team I set up project planning in GitHub and connected Kiro so that sprint planning steps run automatically.'
         synonyms:
           de:
             [
@@ -377,8 +407,8 @@ fields:
       - id: community
         label: { de: Vermitteln und Adoption fördern, en: Communication and adoption }
         context:
-          de: 'Ich bringe Menschen zusammen, die ein System nutzen, und hole ihr Feedback zurück in die Arbeit. Dafür halte ich Vorträge, gestalte Community-Events mit und arbeite Rückmeldungen aus der DB-Community ein.'
-          en: 'I bring together the people who use a system and feed their feedback back into the work. I give talks, help run community events and bring feedback from the DB community into the system.'
+          de: 'Ich bringe Menschen zusammen, die ein System nutzen, und hole ihr Feedback zurück in die Arbeit. Beim DB Design System habe ich dafür Vorträge gehalten, Community-Events mitgestaltet und Rückmeldungen aus der DB-Community eingearbeitet.'
+          en: 'I bring together the people who use a system and feed their feedback back into the work. At the DB Design System I gave talks, helped run community events and brought feedback from the DB community into the system.'
         synonyms:
           de: [community, adoption, workshops, vorträge, kommunikation, stakeholder]
           en: [community, adoption, workshops, talks, communication, stakeholders]
@@ -409,7 +439,6 @@ fields:
           en: [holistic, systems thinking, systemic, scalability, scalable, flexibility, end-to-end]
         evidence: [db-design-system#changes]
       - id: creating-structure
-        featured: true
         label: { de: Struktur schaffen, en: Creating structure }
         context:
           de: 'Ich bringe Ordnung in Inhalte, Abläufe und Wissen, damit andere sich zurechtfinden und sie leicht nutzen können. Das zeigt sich im Aufbau von Komponenten genauso wie in der Gliederung der Dokumentation oder der Sprintplanung.'
@@ -438,7 +467,8 @@ fields:
           en: [details, detail-oriented, precision, quality, craft]
         evidence: [db-design-system#changes]
       - id: teamwork
-        label: { de: Teamarbeit, en: Teamwork }
+        # Label: Lea (23.12.2026, CV questions Q46); synonyms stay for the LeAI search.
+        label: { de: Zusammenarbeit, en: Collaboration }
         context:
           de: 'Gute Ergebnisse entstehen bei mir im Austausch mit Entwicklung, Design, Produktteams und Community. Ich hole früh andere Perspektiven ein, mache Entscheidungen nachvollziehbar und treffe sie gemeinsam.'
           en: 'Good results come from working with development, design, product teams and the community. I bring in other perspectives early, make decisions traceable and make them together.'
@@ -446,77 +476,96 @@ fields:
           de: [teamarbeit, zusammenarbeit, teamfähigkeit, kollaboration, cross-funktional]
           en: [teamwork, collaboration, team player, cross-functional]
         evidence: [db-design-system#summary]
-# Tools (Requirement 5.2). Featured tools are shown on the home page like the skills, with a
-# context text (Input Lea 20.12.2026). Context drafts by Kiro, to be approved by Lea.
+# Tools (Requirement 5.2). "role: true" = tool for the target role, first CV group; all
+# others appear under "Weitere Skills und Tools" (CV questions Q40, Q41). Featured tools are shown on the home page like the skills, with a
+# context text (Input Lea 20.12.2026). Context texts approved by Lea (24.12.2026).
 tools:
   - category: design
     items:
       - id: figma
         label: Figma
         featured: 1
+        role: true
         context:
-          de: '[TODO: abstimmen] Figma ist mein Hauptwerkzeug, von Variablen und Komponenten über Libraries bis zur Plugin-API. Darin verantworte ich die Library des DB Design System und habe fünf eigene Plugins gebaut.'
-          en: '[TODO: approve] Figma is my main tool, from variables and components to libraries and the plugin API. In it I own the library of the DB Design System and have built five plugins of my own.'
+          de: 'Figma ist mein Hauptwerkzeug, von Variablen und Komponenten über Libraries bis zur Plugin-API. Darin habe ich die Library des DB Design System verantwortet und fünf eigene Plugins gebaut.'
+          en: 'Figma is my main tool, from variables and components to libraries and the plugin API. In it I owned the library of the DB Design System and built five plugins of my own.'
         evidence: [db-design-system#changes]
-      - { id: sketch, label: Sketch, evidence: [db-design-system#facts] }
+      - { id: sketch, label: Sketch, evidence: [db-design-system#facts, stihl-direct#changes] }
+      # Source: Lea (23.12.2026): STIHL projects used InVision, After Effects for animation dummies.
+      # Evidence only from STIHL direct: STIHL Career is a hidden draft (Lea, 23.12.2026).
+      - { id: invision, label: InVision, evidence: [stihl-direct#changes] }
+      # Source: Lea (23.12.2026): "Adobe Cloud" instead of After Effects alone; the evidence is
+      # carried over from After Effects (animation dummies at STIHL).
+      - { id: adobe-creative-cloud, label: Adobe Creative Cloud, evidence: [stihl-direct#changes] }
+      # Source: Lea (23.12.2026). Tools without a project are fine (evidence: []).
+      - { id: zeplin, label: Zeplin, evidence: [] }
   - category: code
     items:
       - id: typescript
         label: TypeScript
-        featured: 7
+        featured: 6
+        role: true
         context:
-          de: '[TODO: abstimmen] In TypeScript schreibe ich Werkzeuge und Oberflächen, etwa meine Figma-Plugins und dieses Portfolio.'
-          en: '[TODO: approve] I write tools and interfaces in TypeScript, such as my Figma plugins and this portfolio.'
+          de: 'In TypeScript schreibe ich Werkzeuge und Oberflächen, etwa meine Figma-Plugins und dieses Portfolio.'
+          en: 'I write tools and interfaces in TypeScript, such as my Figma plugins and this portfolio.'
         evidence: [working-with-ai#change-2]
       - id: react
         label: React
-        featured: 8
+        role: true
         context:
-          de: '[TODO: abstimmen] Mit React baue ich Oberflächen aus Komponenten, so wie ein Design System sie denkt. Ich nutze es an der Dokumentationsplattform des DB Design System und in diesem Portfolio.'
-          en: '[TODO: approve] With React I build interfaces from components, the way a design system thinks about them. I use it on the documentation platform of the DB Design System and in this portfolio.'
+          de: 'Mit React baue ich Oberflächen aus Komponenten. Ich habe es an der Dokumentationsplattform des DB Design System genutzt, etwa für die React Playgrounds, und nutze es in diesem Portfolio.'
+          en: 'I build interfaces from components with React. I used it on the documentation platform of the DB Design System, for example for the React playgrounds, and use it in this portfolio.'
         evidence: [db-design-system#changes]
-      - { id: astro, label: Astro, evidence: [db-design-system#changes] }
-      - { id: css, label: CSS, evidence: [db-design-system#changes] }
+      - { id: astro, label: Astro, role: true, evidence: [db-design-system#changes] }
+      # Source: Lea (23.12.2026, CV questions Q42).
+      - { id: html, label: HTML, role: true, evidence: [] }
+      - { id: css, label: CSS, role: true, evidence: [db-design-system#changes] }
       - id: git
-        label: Git und GitHub
+        label: Git & GitHub
         featured: 3
+        role: true
         context:
-          de: '[TODO: abstimmen] GitHub ist mein zentraler Arbeitsort: Code, Issues, Reviews und die Planung des Teams laufen dort zusammen. Die Projektplanung des DB Design System habe ich darin aufgebaut.'
-          en: '[TODO: approve] GitHub is where my work comes together: code, issues, reviews and the team’s planning. I set up the project planning of the DB Design System there.'
+          de: 'Auf GitHub laufen bei mir Code, Issues, Reviews und Planung zusammen, versioniert mit Git. Für das DB Design System habe ich dort die Projektplanung des Teams aufgebaut.'
+          en: 'On GitHub my code, issues, reviews and planning come together, versioned with Git. For the DB Design System I set up the team’s project planning there.'
         evidence: [db-design-system#summary]
-      # Source: Lea (20.12.2026). Open: how exactly Lea uses Storybook.
+      # Source: Lea (20.12.2026, 23.12.2026: part of DB Design System; 24.12.2026: used e.g. for
+      # the design review of implemented code components).
       - id: storybook
         label: Storybook
-        featured: 6
+        featured: 5
+        role: true
         context:
-          de: '[TODO: abstimmen] In Storybook prüfe ich Komponenten im Code und gleiche sie mit dem Design ab.'
-          en: '[TODO: approve] In Storybook I check components in code and compare them with the design.'
-        evidence: []
+          de: 'Beim DB Design System haben wir Storybook zum Beispiel für die Design Review umgesetzter Code-Komponenten genutzt.'
+          en: 'At the DB Design System we used Storybook, for example, for the design review of implemented code components.'
+        evidence: [db-design-system#changes]
   - category: ai-agents
     items:
       - id: kiro
-        label: Kiro
+        label: Kiro (Claude)
         featured: 4
+        role: true
         context:
-          de: '[TODO: abstimmen] Kiro ist mein zentrales KI-Werkzeug. Damit habe ich eine Power für das Design-System-Team gebaut und Schritte der Sprintplanung automatisiert.'
-          en: '[TODO: approve] Kiro is my main AI tool. With it I built a power for the design system team and automated sprint planning steps.'
+          de: 'Kiro ist mein zentrales KI-Werkzeug. Damit habe ich die Design Power für das Design-System-Team gebaut und Schritte der Sprintplanung automatisiert.'
+          en: 'Kiro is my main AI tool. With it I built the design power for the design system team and automated steps of sprint planning.'
         evidence: [working-with-ai#changes]
-      - { id: amazon-q, label: Amazon Q, evidence: [working-with-ai#change-2] }
+      # Source: Lea (24.12.2026): built nothing for MCP herself, works with the Figma MCP and the
+      # DB UX MCP in Kiro.
       - id: mcp
         label: MCP
-        featured: 5
+        role: true
         context:
-          de: '[TODO: abstimmen] Über MCP greifen KI-Agenten auf Wissen und Werkzeuge zu. So steht die Wissensdatenbank des DB Design System auch Agenten zur Verfügung.'
-          en: '[TODO: approve] Through MCP, AI agents access knowledge and tools. That is how the knowledge database of the DB Design System is available to agents too.'
+          de: 'In Kiro arbeite ich mit MCP-Servern wie dem Figma MCP und dem DB UX MCP, damit KI-Agenten direkt auf Designs und die Dokumentation des Design Systems zugreifen.'
+          en: 'In Kiro I work with MCP servers such as the Figma MCP and the DB UX MCP, so that AI agents can access designs and the design system documentation directly.'
         evidence: [working-with-ai#changes]
   - category: collaboration
     items:
       - id: code-connect
         label: Figma Code Connect
         featured: 2
+        role: true
         context:
-          de: '[TODO: abstimmen] Mit Code Connect zeigt Figma zu jeder Komponente den passenden Code. Damit verbinde ich die Figma-Library des DB Design System mit der Implementierung.'
-          en: '[TODO: approve] With Code Connect, Figma shows the matching code for every component. I use it to link the Figma library of the DB Design System to the implementation.'
+          de: 'Mit Code Connect zeigt Figma zu einer Komponente den passenden Code. Für das DB Design System haben wir im Team die Figma-Library darüber mit der Implementierung verbunden, und ich habe eine Anleitung dazu auf der Dokumentationsplattform geschrieben.'
+          en: 'With Code Connect, Figma shows the matching code for a component. For the DB Design System we linked the Figma library to the implementation as a team, and I wrote a how-to on the documentation platform.'
         evidence: [db-design-system#changes]
       # Source: Lea (20.12.2026)
       - { id: confluence, label: Confluence, evidence: [] }

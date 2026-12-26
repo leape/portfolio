@@ -10,8 +10,8 @@ title:
   de: Gemeinsames Wissen für Menschen und KI
   en: Shared knowledge for people and AI
 oneLiner:
-  de: Eine Wissensdatenbank für Menschen und KI und Werkzeuge, mit denen das Team wiederkehrende Arbeit einheitlich und schneller erledigt.
-  en: A knowledge base for people and AI, and tools that let the team do recurring work the same way and faster.
+  de: Eine Wissensdatenbank für Menschen und KI und Werkzeuge, mit denen das Team Routinearbeit einheitlich und schneller erledigt.
+  en: A knowledge base for people and AI, and tools for doing routine work the same way, faster.
 # Decorative poster on the home card (Input Lea 22.12.2026), no headline (the card title
 # says it): Button rule 2 twice as rows joined by a centred "=", each row labelled by a
 # small pill in its top right corner, on top an "AI" panel with a few keys of the rule as
@@ -25,12 +25,26 @@ cardImage:
   mobile:
     src: { de: kdb-card-mobile-de-light.png, en: kdb-card-mobile-en-light.png }
     srcDark: { de: kdb-card-mobile-de-dark.png, en: kdb-card-mobile-en-dark.png }
+# Large entry image of the case page (Lea, 24.12.2026): the same message side by side in
+# 2:1 (AI left, "=" in the middle, People right), rendered by ONLY=kdb-hero node
+# scripts/capture-working-with-ai.mjs; mobile shows the stacked rows in portrait. Both set
+# the data one property per line (Lea, 24.12.2026).
+heroImage:
+  src: { de: kdb-hero-de-light.png, en: kdb-hero-en-light.png }
+  srcDark: { de: kdb-hero-de-dark.png, en: kdb-hero-en-dark.png }
+  mobile:
+    src: { de: kdb-hero-mobile-de-light.png, en: kdb-hero-mobile-en-light.png }
+    srcDark: { de: kdb-hero-mobile-de-dark.png, en: kdb-hero-mobile-en-dark.png }
+  alt:
+    de: 'Dieselbe Regel zweimal, verbunden durch ein Gleichheitszeichen: für KI als Daten aus guidelines.md (Button, Variante brand, maximal 1 pro Viewport), für Menschen als Doku-Auszug „Ein Brand-Button pro Viewport, sekundäre Aktionen schwächer“ mit den Buttons „Abbrechen“ und „Speichern“.'
+    en: 'The same rule twice, joined by an equals sign: for AI as data from guidelines.md (button, variant brand, at most 1 per viewport), for people as a documentation excerpt “One brand button per viewport, secondary actions weaker” with the buttons “Cancel” and “Save”.'
 # Project, Lea’s role and task, key figures (Requirement 4.2, Input Lea 22.12.2026).
 summary:
   text:
-    de: 'Die KI-Werkzeuge sind die **gemeinsame Arbeitsgrundlage** des Design-System-Teams: Sie machen das DB Design System für **Menschen und KI** gleichermaßen nutzbar und sorgen für **gleichbleibende Qualität**, egal wer im Team eine Aufgabe übernimmt. Sie umfassen die **Wissensdatenbank**, die das Wissen über das System für **Produktteams und KI-Agenten** aufbereitet, dazu die **Design Power** für Kiro und **Figma-Plugins**, die wiederkehrende Abläufe vereinheitlichen, sowie **Steering-Dateien**, mit denen das **Projektmanagement auf GitHub** über Kiro läuft. Als **Design Lead** habe ich die Wissensdatenbank aufgebaut und initial befüllt, die das Team seitdem weiter ausbaut, und die **Power**, **fünf Plugins** und die **Steering-Dateien** entwickelt.'
-    en: 'The AI tools are the design system team’s **shared working base**: they make the DB Design System usable for **people and AI** alike and keep the **quality consistent**, whoever on the team takes on a task. They include the **knowledge base**, which prepares the knowledge about the system for **product teams and AI agents**, plus the **design power** for Kiro and **Figma plugins** that standardise recurring steps, and **steering files** that let **project management on GitHub** run through Kiro. As **design lead** I set up the knowledge base and did its initial filling, which the team has kept extending since, and developed the **power**, **five plugins** and the **steering files**.'
-  metrics: [kdb-components, power-hours, theme-import]
+    de: 'Als **Design Lead** habe ich die **Wissensdatenbank** aufgebaut und initial befüllt, aus der **Produktteams und KI-Agenten** dasselbe Wissen über das DB Design System lesen. Dazu habe ich die **Design Power** für Kiro, **fünf Figma-Plugins** und die **Steering-Dateien** für das **Projektmanagement auf GitHub** entwickelt. So gelingt wiederkehrende Arbeit in **gleichbleibender Qualität**, egal wer im Team sie übernimmt.'
+    en: 'As **design lead** I set up the **knowledge base** and filled it initially, so that **product teams and AI agents** read the same knowledge about the DB Design System. I also developed the **design power** for Kiro, **five Figma plugins** and the **steering files** for **project management on GitHub**. So recurring work keeps a **consistent quality**, whoever takes it on.'
+  # Without the theme import figure (Lea, 24.12.2026).
+  metrics: [kdb-components, power-hours]
 # Same project facts as chapter 1, without team and links (Input Lea 22.12.2026).
 facts:
   project: { de: DB Design System, en: DB Design System }
@@ -38,31 +52,31 @@ facts:
   kind: { de: Berufliches Projekt, en: Professional project }
   client: { de: Deutsche Bahn, en: Deutsche Bahn }
   role: { de: Design Lead, en: Design Lead }
-  period: { de: ab 2022, en: since 2022 }
+  period: { de: '2022–2026', en: '2022–2026' }
 problem:
   business:
-    de: KI war nicht in die Prozesse eingebunden, und es gab keine zentrale Wissenslogik. Wissen über das System steckte in Figma, im Code, in der Dokumentation und in den Köpfen des Teams, nichts davon war für KI aufbereitet.
-    en: AI was not part of the processes, and there was no central knowledge logic. Knowledge about the system sat in Figma, in code, in the documentation and in the team's heads, none of it prepared for AI.
+    de: Wissen über das System steckte in Figma, Code, Dokumentation und den Köpfen des Teams, nicht für KI aufbereitet.
+    en: Knowledge about the system sat in Figma, code, documentation and the team's heads, none of it prepared for AI.
   user:
-    de: Das Design-System-Team erledigte wiederkehrende Aufgaben von Hand und jede Person ein wenig anders. Anwender*innen fanden Antworten nur verstreut, und KI-Assistenten rieten, statt das System zu kennen.
-    en: The design system team did recurring tasks by hand, each person a little differently. Users found answers only in scattered places, and AI assistants guessed instead of knowing the system.
+    de: Das Design-System-Team erledigte Routineaufgaben von Hand, jede Person etwas anders. Anwender*innen fanden Antworten nur verstreut, KI-Assistenten rieten, statt das System zu kennen.
+    en: The design system team did routine tasks by hand, each person differently. Users found scattered answers, and AI assistants guessed instead of knowing the system.
 changesTitle: { de: Die zwei Bausteine, en: The two building blocks }
 changes:
   - what:
       de: 'Wissensdatenbank: Wissen für Menschen und KI'
       en: 'Knowledge base: knowledge for people and AI'
     decision:
-      de: Statt das Wissen verstreut in Figma, Code und Köpfen zu lassen, legt eine feste Struktur für jede Komponente und Foundation fest, welche Informationen es gibt, wie sie dargestellt werden und für wen sie gedacht sind. Weil Menschen und KI-Agenten aus derselben Quelle lesen, stimmen Dokumentation und KI-Antworten überein.
-      en: Instead of leaving the knowledge scattered across Figma, code and people’s heads, a fixed structure defines for every component and foundation which information exists, how it is presented and who it is for. Because people and AI agents read from the same source, the documentation and AI answers agree.
+      de: Eine feste Struktur legt je Komponente und Foundation fest, welche Informationen es gibt, wie sie dargestellt werden und für wen. Weil Menschen und KI-Agenten aus derselben Quelle lesen, stimmen Dokumentation und KI-Antworten überein.
+      en: A fixed structure defines for each component and foundation which information exists, how it is presented and for whom. Because people and AI agents read from the same source, documentation and AI answers agree.
     constraint:
-      de: Es gibt sehr viele Daten, aber nicht alle sind für alle relevant. Die Inhalte mussten nach Zielgruppe und Nutzen priorisiert werden.
-      en: There is a lot of data, but not all of it matters to everyone. The content had to be prioritised by audience and use.
+      de: Nicht alle Daten sind für alle relevant, deshalb sind die Inhalte nach Zielgruppe und Nutzen priorisiert.
+      en: Not all of the data matters to everyone, so the content is prioritised by audience and use.
     aiUse:
-      de: Die KI analysiert, welche Daten in Figma, Code und Dokumentation vorhanden sind und wie sie aufbereitet werden müssen, und erstellt die Einträge nach festen Regeln. Ich orchestriere den Ablauf, prüfe die Ergebnisse, sichere die Qualität und gebe frei.
-      en: AI analyses which data exists in Figma, code and documentation and how it has to be prepared, and creates the entries by fixed rules. I orchestrate the process, check the results, assure the quality and approve.
+      de: Die KI analysiert die Daten aus Figma, Code und Dokumentation und erstellt die Einträge nach festen Regeln. Den Ablauf habe ich gesteuert, die Ergebnisse geprüft und freigegeben.
+      en: AI analyses the data in Figma, code and documentation and creates the entries by fixed rules. I ran the process, checked the results and approved them.
     myPart:
-      de: Wissensdatenbank initiiert, Struktur erarbeitet und initial befüllt. Seitdem wird sie im Team weiter ausgebaut.
-      en: Initiated the knowledge base, worked out its structure and did the initial filling. The team has kept extending it since.
+      de: Wissensdatenbank initiiert, Struktur erarbeitet und initial befüllt. Das Team baut sie seitdem aus.
+      en: Initiated the knowledge base, worked out its structure and filled it initially. The team has extended it since.
     # Visual 2A (Input Lea 22.12.2026): KDB excerpt, src/islands/knowledge/kdb-excerpt.generated.json.
     # "Für KI" first: the view for people is generated from the AI data.
     visual:
@@ -74,21 +88,25 @@ changes:
   - what:
       de: 'KI-Werkzeuge: Power, Plugins und Projektmanagement'
       en: 'AI tools: power, plugins and project management'
+    # The five plugins (Lea, 23.12.2026): Custom Color Importer and Logo Importer in active use,
+    # available within the DB community (not the public Figma Community); Icon Studio
+    # deactivated; DB Figma Release still used by the design system team for library-internal
+    # component versioning; Icon Exporter replaced by the design power.
     decision:
-      de: Statt dass jede Person wiederkehrende Aufgaben anders erledigt, laufen sie über standardisierte Workflows. Die Design Power übernimmt Design Review, Komponentenseiten, Release Notes und Theme-Import, und mit Steering-Dateien bereitet Kiro das Projektmanagement auf GitHub vor, von Sprint Planning über Refinement bis Sprint Review. Für Anwender*innen ohne KI übernehmen Figma-Plugins einzelne Schritte, etwa der Custom Color Importer für eigene Farben oder der Logo Importer.
-      en: Instead of everyone doing recurring tasks a little differently, they run through standardised workflows. The design power covers design review, component pages, release notes and theme import, and with steering files Kiro prepares the project management on GitHub, from sprint planning and refinement to sprint review. For users without AI, Figma plugins take over single steps, such as the Custom Color Importer for custom colours or the Logo Importer.
+      de: Wiederkehrende Aufgaben laufen über standardisierte Workflows. Die Design Power übernimmt Design Review, Komponentenseiten, Release Notes und Theme-Import. Mit Steering-Dateien bereitet Kiro das Projektmanagement auf GitHub vor. Für Anwender*innen ohne KI übernehmen Figma-Plugins einzelne Schritte, etwa der Custom Color Importer und der Logo Importer, beide innerhalb der DB-Community verfügbar.
+      en: Recurring tasks run through standardised workflows. The design power covers design review, component pages, release notes and theme import. With steering files, Kiro prepares the project management on GitHub. For users without AI, Figma plugins take over single steps, such as the Custom Color Importer and the Logo Importer, both available within the DB community.
     constraint:
-      de: Nicht alle Anwender*innen nutzen bereits KI, und Plugins können weniger als ein Agent. Deshalb gibt es zwei Wege, die auf denselben Regeln beruhen.
-      en: Not all users work with AI yet, and plugins can do less than an agent. So there are two paths that rest on the same rules.
+      de: Nicht alle Anwender*innen nutzen KI, und Plugins können weniger als ein Agent. Deshalb gibt es zwei Wege mit denselben Regeln.
+      en: Not all users work with AI, and plugins do less than an agent. So two paths share the same rules.
     aiUse:
-      de: Die KI führt die Workflows aus, prüft etwa Komponenten gegen die Konventionen der Library, bereitet Sprints vor und hat beim Bau der Plugins geholfen. Ich lege die Regeln fest, prüfe die Ergebnisse, dokumentiere und gebe die Releases frei.
-      en: AI runs the workflows, for example checking components against the library's conventions, prepares sprints and helped build the plugins. I set the rules, check the results, document and approve the releases.
+      de: Die KI führt die Workflows aus, etwa die Prüfung gegen die Library-Konventionen, und half beim Bau der Plugins. Ich habe die Regeln festgelegt, die Ergebnisse geprüft und Releases freigegeben.
+      en: AI runs the workflows, such as checks against the library's conventions, and helped build the plugins. I set the rules, checked the results and approved releases.
     myPart:
       de: Design Power, fünf Figma-Plugins und die Steering-Dateien vollständig entwickelt, GitHub als Projektmanagement-Umgebung aufgebaut
-      en: Developed the design power, five Figma plugins and the steering files entirely, set up GitHub as the project management environment
+      en: Developed the design power, five Figma plugins and the steering files entirely, set up GitHub for project management
     ownWork: true
     # Visual 3A (Input Lea 22.12.2026): animated design review, release notes, then the
-    # Custom Color Importer placeholder.
+    # Custom Color Importer screenshot (hidden until Lea delivers it, see below).
     visual:
       kind: images
       images:
@@ -112,40 +130,58 @@ changes:
             de: Eine Quelle, drei Fassungen der Release Notes
             en: One source, three versions of the release notes
         # TODO(Lea): screenshot of the Custom Color Importer plugin in Figma once its look is
-        # optimised, light and dark, de and en; then replace the alt texts.
-        - src:
-            de: placeholder-color-importer-de-light.png
-            en: placeholder-color-importer-en-light.png
-          srcDark:
-            de: placeholder-color-importer-de-dark.png
-            en: placeholder-color-importer-en-dark.png
-          alt:
-            de: '[TODO] Platzhalter: das Figma-Plugin Custom Color Importer, Screenshot folgt.'
-            en: '[TODO] Placeholder: the Custom Color Importer Figma plugin, screenshot to follow.'
-          caption:
-            de: Das Figma-Plugin Custom Color Importer
-            en: The Custom Color Importer Figma plugin
+        # optimised, light and dark, de and en. Hidden until then (Lea, 24.12.2026): to switch it
+        # on, uncomment the slide below and write the alt texts from the real screenshot. The
+        # placeholder files stay in src/assets/work/working-with-ai/.
+        # - src:
+        #     de: placeholder-color-importer-de-light.png
+        #     en: placeholder-color-importer-en-light.png
+        #   srcDark:
+        #     de: placeholder-color-importer-de-dark.png
+        #     en: placeholder-color-importer-en-dark.png
+        #   alt:
+        #     de: '<alt text from the screenshot>'
+        #     en: '<alt text from the screenshot>'
+        #   caption:
+        #     de: Das Figma-Plugin Custom Color Importer
+        #     en: The Custom Color Importer Figma plugin
 # Impact & Learnings (Input Lea 22.12.2026): drafts from research on AI-ready design systems
 # and context engineering; Lea picks and rewrites.
 takeaways:
   - thesis:
-      de: 'KI ist nur so gut wie die Struktur, die sie bekommt. Wissen muss für sie aufbereitet sein, sonst rät sie.'
-      en: 'AI is only as good as the structure it gets. Knowledge has to be prepared for it, otherwise it guesses.'
+      de: 'KI ist nur so gut wie die Struktur, die sie bekommt.'
+      en: 'AI is only as good as the structure it gets.'
     impact:
-      de: 'Feste Schemata für jede Komponente und Foundation sorgen dafür, dass KI-Agenten das System kennen, statt allgemeine Lösungen zu erfinden.'
-      en: 'Fixed schemas for every component and foundation make AI agents know the system instead of inventing generic solutions.'
+      de: 'Mit festen Schemata je Komponente und Foundation kennen KI-Agenten das System, statt allgemeine Lösungen zu erfinden.'
+      en: 'With fixed schemas per component and foundation, AI agents know the system instead of inventing generic solutions.'
   - thesis:
       de: 'Erst standardisieren, dann automatisieren. KI verstärkt den Prozess, den sie vorfindet.'
       en: 'Standardise first, then automate. AI amplifies the process it finds.'
     impact:
-      de: 'Eine Design Review dauert 15 Minuten statt einer Stunde, Release Notes mit Changelog und Teams-Post 5 Minuten statt zwei Stunden. 68 Prüfregeln sorgen dafür, dass jede Review gleich gründlich ist.'
+      de: 'Eine Design Review dauert 15 Minuten statt einer Stunde, Release Notes mit Changelog und Teams-Post 5 Minuten statt zwei Stunden. 68 Prüfregeln machen jede Review gleich gründlich.'
       en: 'A design review takes 15 minutes instead of an hour, release notes with changelog and Teams post 5 minutes instead of two hours. 68 checks make every review equally thorough.'
   - thesis:
       de: 'Die KI führt aus, die Verantwortung bleibt beim Menschen.'
       en: 'AI does the work, people keep the responsibility.'
     impact:
       de: 'Jedes Ergebnis wird geprüft und freigegeben, bevor es in Dokumentation, Library oder Release geht.'
-      en: 'Every result is checked and approved before it goes into the documentation, the library or a release.'
-skills: [ai-workflows, knowledge-modelling, automation, design-tokens, frontend, planning]
+      en: 'Every result is checked and approved before it goes into documentation, library or release.'
+# Skills first, then tools (Lea, 23.12.2026), ids from skills.yaml › tools. Sources: Kiro, the
+# Figma plugins, GitHub project management (summary, change 2), MCP (LeAI: knowledge database),
+# TypeScript (LeAI: plugins). Amazon Q removed, Kiro runs Claude (Lea, 23.12.2026).
+skills:
+  - ai-workflows
+  - knowledge-modelling
+  - automation
+  - design-tokens
+  - frontend
+  - planning
+  - kiro
+  - mcp
+  - figma
+  - typescript
+  - git
+  - github-projects
 related: [db-design-system]
-approved: false
+# Lea (24.12.2026): approved for the launch.
+approved: true

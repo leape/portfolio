@@ -42,6 +42,8 @@ export type ChatLabels = {
   name: string;
   formLabel: string;
   placeholder: string;
+  /** Shorter placeholder for narrow screens (L2). */
+  placeholderShort: string;
   submit: string;
   note: string;
   suggestions: string;
@@ -56,6 +58,7 @@ export type ChatLabels = {
 };
 
 import { OPEN_EVENT, type OpenDetail } from '../lib/leai/events';
+import { revealEmails } from '../lib/email';
 export { OPEN_EVENT };
 
 const EMPTY_ANSWER: ChatAnswer = {
@@ -66,6 +69,13 @@ const EMPTY_ANSWER: ChatAnswer = {
   links: [],
   followUps: [],
 };
+const NO_ANSWERS: ChatAnswer[] = [];
+/** Real contact address in the answer text and links (hidden in the static HTML). */
+const revealAnswer = (answer: ChatAnswer): ChatAnswer => ({
+  ...answer,
+  answer: revealEmails(answer.answer),
+  links: answer.links.map((link) => ({ ...link, href: revealEmails(link.href) })),
+});
 
 type Props = {
   /**
@@ -96,6 +106,19 @@ type Message =
 /** A message before it gets its key (Omit per union member). */
 type NewMessage = Message extends infer M ? (M extends Message ? Omit<M, 'key'> : never) : never;
 
+/** Narrow screens get the short placeholder (L2). False on the server and first render. */
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 29.99rem)');
+    const update = () => setNarrow(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return narrow;
+}
+
 /** Time "typing" before an answer: longer answers take a little longer. */
 function typingDelay(answer: string, level: 'full' | 'reduced' | 'off'): number {
   if (level === 'off') return 250;
@@ -118,10 +141,13 @@ export default function LeAIChat({
   action,
   labels,
   suggestions,
-  answers = [],
-  unknown = EMPTY_ANSWER,
+  answers: hiddenAnswers = NO_ANSWERS,
+  unknown: hiddenUnknown = EMPTY_ANSWER,
   docs = [],
 }: Props) {
+  // The props carry the contact address in its hidden form (LeAI.astro, spam protection).
+  const answers = useMemo(() => hiddenAnswers.map(revealAnswer), [hiddenAnswers]);
+  const unknown = useMemo(() => revealAnswer(hiddenUnknown), [hiddenUnknown]);
   const [hydrated, setHydrated] = useState(false);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -137,6 +163,8 @@ export default function LeAIChat({
   const nextKey = useRef(0);
   const noteId = useId();
   const level = useMotionLevel();
+  const narrow = useNarrow();
+  const placeholder = narrow ? labels.placeholderShort : labels.placeholder;
 
   useEffect(() => setHydrated(true), []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -284,6 +312,7 @@ export default function LeAIChat({
     return (
       <li key={id}>
         <Button
+          className="suggestion-chip"
           variant="outline"
           size="sm"
           disabled={typing}
@@ -432,7 +461,7 @@ export default function LeAIChat({
               enterKeyHint="send"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder={labels.placeholder}
+              placeholder={placeholder}
               aria-label={labels.formLabel}
             />
             <Button
@@ -485,7 +514,12 @@ export default function LeAIChat({
           onClick={() => openWith()}
         >
           <img className="prompt__avatar" src={avatar} alt="" width={40} height={40} />
-          <span className="prompt__placeholder">{labels.placeholder}</span>
+          <span className="prompt__placeholder">
+            <span className="prompt__placeholder-long">{labels.placeholder}</span>
+            <span className="prompt__placeholder-short" aria-hidden="true">
+              {labels.placeholderShort}
+            </span>
+          </span>
           <span className="prompt__send" aria-hidden="true">
             <Icon as={ArrowUp} size="md" />
           </span>
@@ -499,7 +533,7 @@ export default function LeAIChat({
             name="q"
             autoComplete="off"
             enterKeyHint="send"
-            placeholder={labels.placeholder}
+            placeholder={placeholder}
             aria-label={labels.formLabel}
             aria-describedby={noteId}
           />
@@ -515,7 +549,7 @@ export default function LeAIChat({
         <ul className="prompt__suggestions" role="list">
           {suggestions.map((s) => (
             <li key={s.id}>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild className="suggestion-chip" variant="outline" size="sm">
                 <a
                   href={s.href}
                   onClick={(event) => {

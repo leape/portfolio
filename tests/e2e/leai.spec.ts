@@ -43,7 +43,7 @@ test('a suggestion starts the chat instead of jumping', async ({ page }) => {
   // The question already asked is no longer offered in the dialog.
   await expect(dialog.getByRole('button', { name: 'Was kannst du?' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Passt du zu unserer Stelle?' }).click();
-  await expect(log).toContainText('Den Abgleich mit einer Stellenanzeige baue ich gerade');
+  await expect(log).toContainText('Meine Skills mit Belegen findest du auf der Startseite');
   await expect(dialog.getByRole('textbox', { name: 'Frag LeAI' })).toBeFocused();
 });
 
@@ -59,7 +59,7 @@ test('a free question gets the honest fallback', async ({ page }) => {
   // Fitting questions are offered inside the bubble and start the chat.
   const bubble = log.locator('.chat__row--leai').last();
   await bubble.getByRole('button', { name: 'Tell me about yourself' }).click();
-  await expect(log).toContainText('I am Lea, a Design Engineer');
+  await expect(log).toContainText('I’m Lea, Design Engineer and Design System Specialist');
   await expect(dialog.getByRole('textbox', { name: 'Ask LeAI' })).toHaveValue('');
 });
 
@@ -97,7 +97,7 @@ test('after an answer LeAI offers related questions', async ({ page }) => {
     .getByRole('link', { name: 'Zeig mir das DB Design System' })
     .click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
-  await expect(dialog.getByRole('log')).toContainText('Seit 2022 bin ich Design Lead');
+  await expect(dialog.getByRole('log')).toContainText('Von 2022 bis 2026 war ich Design Lead');
   await expect(dialog.getByText('Passende Fragen')).toBeVisible();
   await expect(
     dialog.getByRole('button', { name: 'Was war dein Beitrag zum Design System?' }),
@@ -124,6 +124,20 @@ test('typing a prepared question gets its answer', async ({ page }) => {
   await expect(dialog.getByRole('log')).toContainText('I create structure');
 });
 
+test('the contact answer shows the real e-mail address and link', async ({ page }) => {
+  // The static HTML holds the address only in its hidden form (spam protection, round 4).
+  await page.goto('/de/');
+  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'LeAI' });
+  await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill('Wie kann ich dich erreichen?');
+  await dialog.getByRole('textbox', { name: 'Frag LeAI' }).press('Enter');
+  const log = dialog.getByRole('log');
+  await expect(log).toContainText('E-Mail an hallo@lea-perchermeier.de, ich antworte selbst.');
+  await expect(log.getByRole('link', { name: 'E-Mail schreiben' })).toHaveAttribute(
+    'href',
+    'mailto:hallo@lea-perchermeier.de',
+  );
+});
 test('a link in an answer closes the dialog and navigates', async ({ page }) => {
   await page.goto('/de/');
   await page

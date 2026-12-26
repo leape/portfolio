@@ -17,6 +17,8 @@ import {
   type Skills,
   visualMedia,
   mediaFiles,
+  heroFiles,
+  videoFiles,
 } from './schema';
 
 export type ContentBundle = {
@@ -227,6 +229,33 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
     }
   }
 
+  // CV project references point to visible projects; CV results only use approved metrics.
+  // Always an error, also in draft mode: the print CV shows only approved figures (Q20).
+  const cvMetric = (where: string, metricId: string) => {
+    const m = metrics.get(metricId);
+    if (!m) add('error', where, `Unknown metric "${metricId}"`);
+    else if (m.approved !== true)
+      add(
+        'error',
+        where,
+        `Metric "${metricId}" is not approved by Lea yet (CV only uses approved metrics)`,
+      );
+  };
+  bundle.cv.projects.forEach((ref, i) => {
+    const where = `cv.yaml › projects[${i}]`;
+    const target = projectsBySlug.get(ref.slug);
+    if (!target) add('error', where, `Unknown project "${ref.slug}"`);
+    else if (target.hidden) add('error', where, `Project "${ref.slug}" is hidden`);
+    ref.print.outcome.metrics.forEach((metricId, j) =>
+      cvMetric(`${where}.print.outcome.metrics[${j}]`, metricId),
+    );
+  });
+  bundle.cv.entries.forEach((entry, i) =>
+    entry.outcome?.metrics.forEach((metricId, j) =>
+      cvMetric(`cv.yaml › entries[${i}].outcome.metrics[${j}]`, metricId),
+    ),
+  );
+
   const approvedInternal = new Set(
     bundle.internalAssets.assets.filter((a) => a.approvedBy && a.approvedOn).map((a) => a.file),
   );
@@ -250,6 +279,16 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
         usedMetric(`${file} › takeaways[${i}].metrics[${j}]`, metricId),
       ),
     );
+    // Project cards fill the figure slot with approved metrics, else cardFacts; without either
+    // the card shows only pill, title and arrow (no metadata fallback, Lea 24.12.2026).
+    const approvedMetric = p.summary.metrics.some((id) => metrics.get(id)?.approved === true);
+    if (p.tier === 'earlier' && !approvedMetric && !p.cardFacts) {
+      add(
+        'warning',
+        `${file} › cardFacts`,
+        'The home card has no entries: add approved summary.metrics or cardFacts',
+      );
+    }
 
     if (!p.approved) add(strict, file, 'Case study texts are not approved by Lea yet');
     if (p.takeaways.length < 3)
@@ -297,21 +336,73 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
       }
     }
 
-    // Project media and image visuals of the changes; each distinct file once.
+    // A dark video without a dark poster would start with the light still image.
+    p.changes.forEach((c, index) => {
+      if (c.visual?.kind === 'video' && c.visual.srcDark && !c.visual.posterDark) {
+        add(
+          'error',
+          `${file} › changes[${index}].visual.posterDark`,
+          'A video with srcDark needs a posterDark',
+        );
+      }
+    });
+
+    // The large entry image falls back to cardImage (Lea, 24.12.2026); without an alt text
+    // it is decorative there, though it should name the motif.
+    if (!p.heroImage && p.cardImage && !p.cardImage.alt) {
+      add(
+        'warning',
+        `${file} › cardImage.alt`,
+        'The case page shows cardImage as its entry image: add heroImage or cardImage.alt',
+      );
+    }
+    // Project media, entry image, image and video visuals of the changes; each distinct file once.
     const mediaItems = [
-      ...p.media.map((m, index) => ({ m, where: `${file} › media[${index}]` })),
+      ...(p.heroImage
+        ? [
+            {
+              internal: p.heroImage.internal,
+              files: heroFiles(p.heroImage),
+              where: `${file} › heroImage`,
+            },
+          ]
+        : []),
+      ...p.media.map((m, index) => ({
+        internal: m.internal,
+        files: mediaFiles(m),
+        where: `${file} › media[${index}]`,
+      })),
       // A slideshow is numbered over all its slides, animations included.
       ...p.changes.flatMap((c, index) =>
         c.visual?.kind === 'images'
           ? c.visual.images.flatMap((m, i) =>
-              'kind' in m ? [] : [{ m, where: `${file} › changes[${index}].visual.images[${i}]` }],
+              'kind' in m
+                ? []
+                : [
+                    {
+                      internal: m.internal,
+                      files: mediaFiles(m),
+                      where: `${file} › changes[${index}].visual.images[${i}]`,
+                    },
+                  ],
             )
-          : visualMedia(c.visual).map((m) => ({ m, where: `${file} › changes[${index}].visual` })),
+          : c.visual?.kind === 'video'
+            ? [
+                {
+                  internal: c.visual.internal,
+                  files: videoFiles(c.visual),
+                  where: `${file} › changes[${index}].visual`,
+                },
+              ]
+            : visualMedia(c.visual).map((m) => ({
+                internal: m.internal,
+                files: mediaFiles(m),
+                where: `${file} › changes[${index}].visual`,
+              })),
       ),
     ];
-    for (const { m, where } of mediaItems) {
-      if (!m.internal) continue;
-      const files = mediaFiles(m);
+    for (const { internal, files, where } of mediaItems) {
+      if (!internal) continue;
       for (const media of files) {
         if (!approvedInternal.has(`${p.slug}/${media}`)) {
           add(

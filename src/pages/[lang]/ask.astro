@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Email from '../../components/Email.astro';
 import LeAI from '../../components/LeAI.astro';
 import { getContent } from '../../lib/content/load';
 import { suggestionTargets } from '../../lib/links';
@@ -39,7 +40,7 @@ const targets = suggestionTargets(locale, focus.slug);
           <a href={targets.skills}>{t(locale, 'nav.skills')}</a>
         </li>
         <li>
-          <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+          <Email email={profile.contact.email} />
         </li>
       </ul>
     </div>

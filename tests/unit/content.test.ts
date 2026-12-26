@@ -1,5 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import {
   checkContent,
   forbiddenUrlReason,
@@ -8,9 +11,13 @@ import {
   type Issue,
 } from '../../src/lib/content/checks';
 import { readContent, validateContent } from '../../src/lib/content/load';
+import contentChecks, { checkSources } from '../../src/integrations/content-checks';
 import * as schema from '../../src/lib/content/schema';
 
 const t = (text: string) => ({ de: text, en: text });
+/** Copy of an object without one key. */
+const without = (value: object, key: string) =>
+  Object.fromEntries(Object.entries(value).filter(([k]) => k !== key));
 
 function project(overrides: Partial<schema.Project> = {}): schema.Project {
   return schema.project.parse({
@@ -110,16 +117,79 @@ describe('real content in src/content', () => {
     expect(content?.projects.map((p) => p.slug)).toEqual([
       'db-design-system',
       'working-with-ai',
-      'aldi-sued-digital',
-      'stihl',
-      'riese-mueller',
+      'stihl-direct',
     ]);
   });
 
-  it('has a file in src/assets/work for every image visual', () => {
+  it('keeps hidden drafts out of the bundle', () => {
+    // ALDI (22.12.2026), STIHL Career and Riese & Müller (Lea, 23.12.2026) stay as drafts.
+    const hidden = ['aldi-sued-digital', 'stihl-career', 'riese-mueller'];
+    const { bundle: content } = readContent();
+    for (const slug of hidden) {
+      const draft = schema.project.parse(
+        parse(readFileSync(`src/content/projects/${slug}.yaml`, 'utf8')),
+      );
+      expect(draft.hidden, slug).toBe(true);
+      expect(content?.projects.map((p) => p.slug)).not.toContain(slug);
+    }
+    // Nothing visible points to a hidden draft: skills evidence, related projects, LeAI links.
+    const refs = [
+      ...(content?.skills.fields.flatMap((f) => f.skills.flatMap((s) => s.evidence)) ?? []),
+      ...(content?.skills.tools.flatMap((g) => g.items.flatMap((i) => i.evidence)) ?? []),
+      ...(content?.projects.flatMap((p) => p.related) ?? []),
+      ...(content?.leai.answers.flatMap((a) => a.links.map((l) => l.target)) ?? []),
+    ];
+    for (const slug of hidden) {
+      expect(
+        refs.filter((ref) => ref.includes(slug)),
+        slug,
+      ).toEqual([]);
+    }
+  });
+
+  it('reports no content-check issues for hidden drafts', () => {
+    // The dev server logged "[TODO] placeholder" warnings for hidden drafts (23.12.2026).
+    const hidden = ['aldi-sued-digital', 'stihl-career', 'riese-mueller'];
+    for (const mode of ['draft', 'release'] as const) {
+      const where = validateContent(undefined, mode).map((i) => i.where);
+      for (const slug of hidden) {
+        expect(
+          where.filter((w) => w.includes(`projects/${slug}.yaml`)),
+          `${slug} (${mode})`,
+        ).toEqual([]);
+      }
+    }
+  });
+
+  it('checks a draft with [TODO] only once it is no longer hidden', () => {
+    const root = mkdtempSync(join(tmpdir(), 'portfolio-content-'));
+    try {
+      cpSync('src/content', root, { recursive: true });
+      const file = join(root, 'projects', 'riese-mueller.yaml');
+      const draft = readFileSync(file, 'utf8');
+      expect(draft).toMatch(/^hidden: true$/m);
+      expect(draft).toContain('[TODO');
+      const todo = (issues: Issue[]) =>
+        issues.filter(
+          (i) => i.where === 'projects/riese-mueller.yaml' && /\[TODO\]/.test(i.message),
+        );
+      expect(todo(validateContent(root, 'draft'))).toEqual([]);
+      writeFileSync(file, draft.replace(/^hidden: true$/m, 'hidden: false'));
+      expect(todo(validateContent(root, 'draft')).length).toBe(1);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('has a file in src/assets/work for every image and video visual', () => {
     const { bundle: content } = readContent();
     for (const p of content?.projects ?? []) {
       for (const c of p.changes) {
+        if (c.visual?.kind === 'video') {
+          for (const file of schema.videoFiles(c.visual)) {
+            expect(existsSync(`src/assets/work/${p.slug}/${file}`), `${p.slug}/${file}`).toBe(true);
+          }
+        }
         for (const m of schema.visualMedia(c.visual)) {
           const files = schema.mediaFiles(m);
           for (const file of files) {
@@ -133,7 +203,20 @@ describe('real content in src/content', () => {
       for (const file of card.flatMap((m) => schema.mediaFiles(m))) {
         expect(existsSync(`src/assets/work/${p.slug}/${file}`), `${p.slug}/${file}`).toBe(true);
       }
+      for (const file of p.heroImage ? schema.heroFiles(p.heroImage) : []) {
+        expect(existsSync(`src/assets/work/${p.slug}/${file}`), `${p.slug}/${file}`).toBe(true);
+      }
     }
+  });
+  it('gives the DB chapters their own entry image, STIHL falls back to its card image', () => {
+    const { bundle: content } = readContent();
+    const bySlug = new Map(content?.projects.map((p) => [p.slug, p]));
+    for (const slug of ['db-design-system', 'working-with-ai']) {
+      expect(schema.caseHero(bySlug.get(slug)!, 'de')?.source, slug).toBe('hero');
+    }
+    const stihl = schema.caseHero(bySlug.get('stihl-direct')!, 'en');
+    expect(stihl?.source).toBe('card');
+    expect(stihl?.alt).not.toBe('');
   });
 });
 
@@ -141,6 +224,10 @@ describe('schemas', () => {
   it('requires both languages (Requirement 7.5)', () => {
     expect(schema.i18n.safeParse({ de: 'Hallo' }).success).toBe(false);
     expect(schema.i18n.safeParse({ de: 'Hallo', en: ' ' }).success).toBe(false);
+  });
+
+  it('shows projects unless they are hidden', () => {
+    expect(project().hidden).toBe(false);
   });
 
   it('allows 1 to 3 changes (Requirement 4.3)', () => {
@@ -229,6 +316,65 @@ describe('schemas', () => {
     expect(media[0]?.src).toBe('a.png');
   });
 
+  it('accepts short videos with poster, alt text and caption; videoFiles lists all files', () => {
+    const base = { what: t('W'), decision: t('D'), constraint: t('C'), myPart: t('M') };
+    const parse = (visual: unknown) =>
+      schema.project.safeParse({ ...project(), changes: [{ ...base, visual }] });
+    const video = {
+      kind: 'video',
+      src: { de: 'clip-de.mp4', en: 'clip-en.mp4' },
+      srcDark: 'clip-dark.webm',
+      poster: 'clip.png',
+      posterDark: 'clip-dark.png',
+      alt: t('Alt'),
+      caption: t('Caption'),
+    };
+    const result = parse(video);
+    expect(result.success).toBe(true);
+    const visual = result.data?.changes[0]?.visual;
+    expect(visual?.kind).toBe('video');
+    if (visual?.kind === 'video') {
+      expect(schema.videoFiles(visual)).toEqual([
+        'clip-de.mp4',
+        'clip-en.mp4',
+        'clip-dark.webm',
+        'clip.png',
+        'clip-dark.png',
+      ]);
+    }
+    // Videos are no images: visualMedia skips them.
+    expect(schema.visualMedia(visual)).toEqual([]);
+    expect(parse({ ...video, src: 'clip.gif' }).success).toBe(false);
+    expect(parse({ ...video, src: { de: 'clip.mp4' } }).success).toBe(false);
+    expect(parse(without(video, 'poster')).success).toBe(false);
+    expect(parse(without(video, 'alt')).success).toBe(false);
+    expect(parse({ ...video, sound: true }).success).toBe(false);
+  });
+
+  it('defaults a video to autoplay without loop; both can be set per video', () => {
+    const base = { what: t('W'), decision: t('D'), constraint: t('C'), myPart: t('M') };
+    const parse = (visual: unknown) =>
+      schema.project.safeParse({ ...project(), changes: [{ ...base, visual }] });
+    const video = {
+      kind: 'video',
+      src: 'clip.webm',
+      poster: 'clip.png',
+      alt: t('Alt'),
+      caption: t('Caption'),
+    };
+    const options = (visual: unknown) => {
+      const v = parse(visual).data?.changes[0]?.visual;
+      return v?.kind === 'video' ? { autoplay: v.autoplay, loop: v.loop } : undefined;
+    };
+    expect(options(video)).toEqual({ autoplay: true, loop: false });
+    expect(options({ ...video, autoplay: false, loop: true })).toEqual({
+      autoplay: false,
+      loop: true,
+    });
+    expect(parse({ ...video, autoplay: 'no' }).success).toBe(false);
+    expect(parse({ ...video, loop: 1 }).success).toBe(false);
+  });
+
   it('accepts only https links', () => {
     expect(() =>
       project({
@@ -271,6 +417,71 @@ describe('checks', () => {
     expect(errors(checkContent(unapproved, 'release'))).toContain(
       'Metric "m1" is not approved by Lea yet',
     );
+  });
+
+  describe('CV references (Q20)', () => {
+    const ref = (slug: string, metrics: string[] = []) => ({
+      slug,
+      responsibility: t('R'),
+      print: { context: t('C'), activity: t('A'), outcome: { text: t('O'), metrics } },
+    });
+    const withCv = (cv: object) =>
+      bundle({
+        cv: schema.cv.parse({
+          entries: [{ period: t('2022'), title: t('Lead'), organisation: 'DB', kind: 'work' }],
+          ...cv,
+        }),
+      });
+
+    it('accepts a reference to a visible project', () => {
+      expect(errors(checkContent(withCv({ projects: [ref('focus', ['m1'])] }), 'release'))).toEqual(
+        [],
+      );
+    });
+
+    it('flags an unknown project slug', () => {
+      expect(errors(checkContent(withCv({ projects: [ref('ghost')] }), 'draft'))).toContain(
+        'Unknown project "ghost"',
+      );
+    });
+
+    it('flags a hidden project', () => {
+      const b = withCv({ projects: [ref('focus')] });
+      b.projects = [project({ hidden: true })];
+      expect(errors(checkContent(b, 'draft'))).toContain('Project "focus" is hidden');
+    });
+
+    it('flags unapproved metrics in a CV result even in draft mode', () => {
+      const b = withCv({
+        projects: [ref('focus', ['m1'])],
+        entries: [
+          {
+            period: t('2022'),
+            title: t('Lead'),
+            organisation: 'DB',
+            kind: 'work',
+            outcome: { metrics: ['m1'] },
+          },
+        ],
+      });
+      b.metrics[0]!.approved = false;
+      const messages = errors(checkContent(b, 'draft'));
+      expect(messages.filter((m) => m.includes('CV only uses approved metrics'))).toHaveLength(2);
+    });
+
+    it('accepts an organisation in both languages', () => {
+      const cv = schema.cv.parse({
+        entries: [
+          {
+            period: t('2006'),
+            title: t('Freelance'),
+            organisation: { de: 'Selbstständig', en: 'Self-employed' },
+            kind: 'freelance',
+          },
+        ],
+      });
+      expect(schema.orgText(cv.entries[0]!.organisation, 'en')).toBe('Self-employed');
+    });
   });
 
   it('flags evidence that points nowhere (Requirement 5.5)', () => {
@@ -365,6 +576,55 @@ describe('checks', () => {
     expect(checkContent(b, 'release')).toEqual([]);
   });
 
+  it('requires approval for each file of an internal hero image', () => {
+    const heroImage = {
+      src: 'hero.png',
+      mobile: { src: { de: 'hero-mobile-de.png', en: 'hero-mobile-en.png' } },
+      alt: t('Alt'),
+      internal: true,
+    };
+    const b = bundle({ projects: [project({ heroImage } as Partial<schema.Project>)] });
+    const messages = errors(checkContent(b, 'release'));
+    expect(messages).toHaveLength(3);
+    expect(messages.join()).toMatch(/focus\/hero\.png/);
+    b.internalAssets = {
+      assets: ['focus/hero.png', 'focus/hero-mobile-de.png', 'focus/hero-mobile-en.png'].map(
+        (file) => ({ file, origin: 'Figma', approvedBy: 'Lea' as const, approvedOn: '2026-12-24' }),
+      ),
+    };
+    expect(checkContent(b, 'release')).toEqual([]);
+  });
+  it('warns when the entry image falls back to a card image without alt text', () => {
+    const cardImage = { src: 'card.png' };
+    const b = bundle({ projects: [project({ cardImage } as Partial<schema.Project>)] });
+    expect(warnings(checkContent(b, 'draft')).join()).toMatch(/add heroImage or cardImage\.alt/);
+    const withAlt = { ...cardImage, alt: t('Card') };
+    b.projects = [project({ cardImage: withAlt } as Partial<schema.Project>)];
+    expect(warnings(checkContent(b, 'draft')).join()).not.toMatch(/cardImage\.alt/);
+  });
+  it('shows heroImage, else cardImage, and never the file the first change already shows', () => {
+    const heroImage = { src: { de: 'hero-de.png', en: 'hero-en.png' }, alt: t('Hero') };
+    const cardImage = { src: 'card.png', srcDark: 'card-dark.png' };
+    const change = { what: t('W'), decision: t('D'), constraint: t('C'), myPart: t('M') };
+    const image = (src: string) => ({ src, alt: t('A'), caption: t('C') });
+    const withVisual = (visual: object, extra: object) =>
+      project({ ...extra, changes: [{ ...change, visual }] } as Partial<schema.Project>);
+    expect(schema.caseHero(project(), 'de')).toBeUndefined();
+    expect(
+      schema.caseHero(project({ heroImage, cardImage } as Partial<schema.Project>), 'de'),
+    ).toMatchObject({ source: 'hero', alt: 'Hero' });
+    expect(schema.caseHero(project({ cardImage } as Partial<schema.Project>), 'de')).toMatchObject({
+      source: 'card',
+      alt: '',
+    });
+    // Same file in the first change's image or slideshow: left out.
+    const single = { kind: 'image', ...image('card-dark.png') };
+    expect(schema.caseHero(withVisual(single, { cardImage }), 'de')).toBeUndefined();
+    const slides = { kind: 'images', images: [image('other.png'), image('hero-en.png')] };
+    expect(schema.caseHero(withVisual(slides, { heroImage }), 'en')).toBeUndefined();
+    // Only the file of the page language counts.
+    expect(schema.caseHero(withVisual(slides, { heroImage }), 'de')?.source).toBe('hero');
+  });
   it('requires approval for each file of an internal image visual', () => {
     const visual = {
       kind: 'image' as const,
@@ -390,6 +650,45 @@ describe('checks', () => {
     expect(errors(checkContent(b, 'release'))).toHaveLength(1);
     b.internalAssets = { assets: [approve('focus/shot-de.png'), approve('focus/shot-en.png')] };
     expect(checkContent(b, 'release')).toEqual([]);
+  });
+
+  it('requires approval for each file of an internal video and a dark poster for a dark video', () => {
+    const visual = {
+      kind: 'video' as const,
+      src: 'clip.webm',
+      srcDark: 'clip-dark.webm',
+      poster: 'clip.png',
+      posterDark: 'clip-dark.png',
+      alt: t('Alt'),
+      caption: t('Caption'),
+      internal: true,
+    };
+    const withVideo = (v: object) =>
+      bundle({
+        projects: [
+          project({
+            changes: [
+              { what: t('W'), decision: t('D'), constraint: t('C'), myPart: t('M'), visual: v },
+            ],
+          } as Partial<schema.Project>),
+        ],
+      });
+    const b = withVideo(visual);
+    expect(errors(checkContent(b, 'release'))).toHaveLength(4);
+    b.internalAssets = {
+      assets: ['clip.webm', 'clip-dark.webm', 'clip.png', 'clip-dark.png'].map((file) => ({
+        file: `focus/${file}`,
+        origin: 'Screen recording',
+        approvedBy: 'Lea' as const,
+        approvedOn: '2026-12-23',
+      })),
+    };
+    expect(checkContent(b, 'release')).toEqual([]);
+    expect(
+      errors(
+        checkContent(withVideo({ ...without(visual, 'posterDark'), internal: false }), 'draft'),
+      ),
+    ).toEqual(['A video with srcDark needs a posterDark']);
   });
 
   it('requires metrics only for projects with AI use (Requirement 4.2)', () => {
@@ -507,6 +806,59 @@ describe('checks', () => {
     expect(warnings(checkContent(b, 'draft')).join()).toMatch(/TODO/);
     expect(errors(checkContent(b, 'release')).join()).toMatch(/TODO/);
   });
+  describe('card facts of project cards (Lea, 24.12.2026)', () => {
+    const earlier = (overrides: Partial<schema.Project> = {}) =>
+      project({
+        slug: 'earlier',
+        tier: 'earlier',
+        order: 2,
+        summary: { text: t('S'), metrics: [] },
+        ...overrides,
+      });
+    const card = (value: string, label: string) => ({ value: t(value), label: t(label) });
+    const noEntries = 'The home card has no entries: add approved summary.metrics or cardFacts';
+    it('allows one to three entries with value and label in both languages', () => {
+      expect(earlier({ cardFacts: [card('V', 'L')] }).cardFacts).toHaveLength(1);
+      expect(() => earlier({ cardFacts: [] })).toThrow();
+      expect(() =>
+        earlier({ cardFacts: Array.from({ length: 4 }, () => card('V', 'L')) }),
+      ).toThrow();
+      expect(() =>
+        earlier({ cardFacts: [{ value: t('V'), label: { de: 'L' } } as never] }),
+      ).toThrow();
+    });
+    it('checks card facts for buzzwords and [TODO] like other texts', () => {
+      const b = bundle({
+        projects: [project(), earlier({ cardFacts: [card('[TODO] later', 'A seamless system')] })],
+      });
+      expect(warnings(checkContent(b, 'draft')).join('\n')).toMatch(/seamless/);
+      expect(errors(checkContent(b, 'release')).join()).toMatch(/TODO/);
+    });
+    it('follows the approval of the case study texts', () => {
+      const b = bundle({
+        projects: [project(), earlier({ approved: false, cardFacts: [card('V', 'L')] })],
+      });
+      expect(errors(checkContent(b, 'release'))).toContain(
+        'Case study texts are not approved by Lea yet',
+      );
+    });
+    it('warns when a visible project card has neither approved metrics nor card facts', () => {
+      const empty = bundle({ projects: [project(), earlier()] });
+      expect(warnings(checkContent(empty, 'release'))).toContain(noEntries);
+      expect(errors(checkContent(empty, 'release'))).not.toContain(noEntries);
+      const withFacts = bundle({ projects: [project(), earlier({ cardFacts: [card('V', 'L')] })] });
+      expect(warnings(checkContent(withFacts, 'release'))).not.toContain(noEntries);
+      const withMetric = bundle({
+        projects: [project(), earlier({ summary: { text: t('S'), metrics: ['m1'] } })],
+      });
+      expect(warnings(checkContent(withMetric, 'release'))).not.toContain(noEntries);
+      const unapproved = bundle({
+        projects: [project(), earlier({ summary: { text: t('S'), metrics: ['m1'] } })],
+      });
+      unapproved.metrics[0]!.approved = false;
+      expect(warnings(checkContent(unapproved, 'draft'))).toContain(noEntries);
+    });
+  });
 });
 
 describe('knowledge excerpt', () => {
@@ -558,5 +910,23 @@ describe('knowledge excerpt', () => {
     walk(excerpt);
     expect(keys).not.toContain('figmaNodeId');
     expect(keys).not.toContain('figmaFileKey');
+  });
+});
+
+describe('content-checks integration', () => {
+  it('restarts the dev server when the check code changes', async () => {
+    const watched: string[] = [];
+    const logger = { info: () => {}, warn: () => {}, error: () => {} };
+    const setup = contentChecks().hooks['astro:config:setup'] as unknown as (options: {
+      command: string;
+      logger: typeof logger;
+      addWatchFile: (path: string) => void;
+    }) => void;
+    setup({ command: 'dev', logger, addWatchFile: (path) => watched.push(path) });
+    expect(watched).toEqual(checkSources);
+    for (const name of ['load.ts', 'checks.ts', 'schema.ts', 'content-checks.ts']) {
+      expect(watched.some((path) => path.endsWith(name))).toBe(true);
+    }
+    for (const path of watched) expect(existsSync(path), path).toBe(true);
   });
 });

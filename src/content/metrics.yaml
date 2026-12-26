@@ -15,11 +15,6 @@
   source: { de: KPI-Auswertung, en: KPI evaluation }
   asOf: '2026'
   approved: true
-- id: ds-figma-components
-  value: { de: '1,4 Mio.+', en: 1.4M+ }
-  label: { de: eingesetzte Komponenten in Figma, en: component instances in Figma }
-  source: { de: KPI-Auswertung, en: KPI evaluation }
-  asOf: '2026'
 # Deliberately without a concrete amount (Lea, 20.12.2026). Basis: model calculation of building
 # and maintaining product-specific design systems instead of using the DB Design System.
 # Label and caption mark it as a projection (Requirement 6.2), so no extra estimate flag.
@@ -56,6 +51,8 @@
     de: für 39 Komponenten in der Wissensdatenbank
     en: for 39 components in the knowledge base
   asOf: 2026-12
+  # Lea 24.12.2026: approved (final)
+  approved: true
 # Projection from Lea's estimates (22.12.2026), deliberately conservative:
 # - Design reviews of new components: 1 h by hand, 15 min with the design power. All three
 #   designers use the power, but reviews do not grow in proportion: 20 a year instead of 10
@@ -75,15 +72,5 @@
     en: less routine work on the design system a year, through own AI workflows
   estimate: true
   asOf: 2026-12
-# Lea's estimate (22.12.2026): without the plugin, designers outside the design system team
-# would have to rebuild the foundation; about 10 products use it.
-- id: theme-import
-  value: { de: 1 Minute, en: 1 minute }
-  label: { de: für einen Theme-Import per Plugin, en: for a theme import with the plugin }
-  asOf: 2026-12
-- id: plugins-time-saved
-  value: '[TODO] ~50 %'
-  label: { de: weniger Zeit für Library-Releases, en: less time for library releases }
-  source: { de: '[TODO] Eigenmessung', en: '[TODO] own measurement' }
-  asOf: 2026-12
-  estimate: true
+  # Lea 24.12.2026: approved (final)
+  approved: true

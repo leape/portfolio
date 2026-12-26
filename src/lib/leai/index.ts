@@ -3,7 +3,7 @@
  * everything on the site). Built at build time from the same content as the pages.
  */
 import type { ContentBundle } from '../content/checks';
-import type { I18n } from '../content/schema';
+import { orgText, type I18n } from '../content/schema';
 import { evidenceHref, projectHref } from '../links';
 import { plain } from '../emphasis';
 import { localizedPath, type Locale } from '../../i18n/ui';
@@ -89,8 +89,13 @@ export function buildSearchIndex(content: ContentBundle, locale: Locale): Search
   for (const [index, entry] of content.cv.entries.entries()) {
     docs.push({
       id: `cv:${index}`,
-      title: `${l(entry.title)}, ${entry.organisation}`,
-      text: [l(entry.period), entry.kind, ...entry.highlights.map(l)].join(' '),
+      title: `${l(entry.title)}, ${orgText(entry.organisation, locale)}`,
+      text: [
+        l(entry.period),
+        entry.kind,
+        ...(entry.summary ? [l(entry.summary)] : []),
+        ...entry.highlights.map(l),
+      ].join(' '),
       href: localizedPath(locale, '/cv/'),
     });
   }
@@ -123,7 +128,9 @@ export function buildSearchIndex(content: ContentBundle, locale: Locale): Search
   docs.push({
     id: 'about',
     title: locale === 'de' ? 'Über mich' : 'About me',
-    text: l(content.profile.about),
+    text: [l(content.profile.about), content.profile.openTo ? l(content.profile.openTo) : '']
+      .filter(Boolean)
+      .join(' '),
     href: `${localizedPath(locale, '/')}#about`,
   });
 
