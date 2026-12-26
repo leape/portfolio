@@ -80,7 +80,8 @@ export function readContent(root = contentDir): { bundle?: ContentBundle; issues
         message: `File name must match slug "${project.slug}"`,
       });
     }
-    projects.push(project);
+    // Hidden drafts are validated but never reach pages, LeAI or the content checks.
+    if (!project.hidden) projects.push(project);
   }
   projects.sort((a, b) => a.order - b.order);
 

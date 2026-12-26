@@ -2,6 +2,8 @@
 slug: aldi-sued-digital
 tier: earlier
 order: 4
+# Hidden draft (decisions.md, 22.12.2026): no home card, no case page, not in LeAI or skills evidence.
+hidden: true
 title:
   de: '[TODO] Ein Digital Brand Design für Website, App und Newsletter'
   en: '[TODO] One digital brand design for website, app and newsletter'
