@@ -9,3 +9,5 @@ pnpm-lock.yaml
 .kiro/
 docs/
 .agents/
+.private/
+content-briefing.md
