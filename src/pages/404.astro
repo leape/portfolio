@@ -1,33 +1,68 @@
 ---
-import '@leape/design-system/styles/components.css';
-import '@fontsource-variable/bricolage-grotesque/opsz.css';
-import '../styles/site.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { notFoundLocaleScript } from '../scripts/inline';
+import { localizedPath, t, type Locale } from '../i18n/ui';
 
-// GitHub Pages serves this file for unknown paths. It is bilingual because the
-// language of the requested path is unknown at build time.
+// GitHub Pages serves this file for every unknown path, so the language of the requested
+// path is unknown at build time (M6, 24.12.2026). The frame (rail, footer) is English, the
+// site default; the copy is in both languages, and an inline script shows the German one
+// for paths under /de/. Without JavaScript the page stays English with a German line.
+const copies: { locale: Locale; other: Locale }[] = [
+  { locale: 'en', other: 'de' },
+  { locale: 'de', other: 'en' },
+];
+const balls = [1, 2, 3, 4, 5];
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Page not found · Lea Perchermeier</title>
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="color-scheme" content="light dark" />
-  </head>
-  <body>
-    <main id="main" class="site-section">
-      <div class="site-container">
-        <h1>Page not found</h1>
-        <p>
-          <a href="/en/">Back to home</a>
-        </p>
-        <h2 lang="de">Seite nicht gefunden</h2>
-        <p lang="de">
-          <a href="/de/">Zur Startseite</a>
-        </p>
+<BaseLayout locale="en" path="/" noindex canonical={false} title={t('en', 'notFound.title')}>
+  <script is:inline set:html={notFoundLocaleScript} />
+  <section class="site-section not-found">
+    <div class="site-container not-found__grid">
+      {copies.map(({ locale, other }) => (
+        <div class="not-found__copy" data-copy={locale} lang={locale}>
+          <p class="hero__eyebrow">{t(locale, 'notFound.eyebrow')}</p>
+          <h1 class="not-found__title">{t(locale, 'notFound.heading')}</h1>
+          <p class="not-found__lead">{t(locale, 'notFound.lead')}</p>
+          <ul class="not-found__actions" role="list">
+            <li>
+              <a class="ds-button ds-button--outline" href={localizedPath(locale, '/')}>
+                {t(locale, 'notFound.back')}
+              </a>
+            </li>
+            <li>
+              <a class="ds-button ds-button--outline" href={`${localizedPath(locale, '/')}#work`}>
+                {t(locale, 'notFound.work')}
+              </a>
+            </li>
+            <li>
+              <a class="ds-button ds-button--outline" href={localizedPath(locale, '/ask/')}>
+                {t(locale, 'notFound.leai')}
+              </a>
+            </li>
+          </ul>
+          <p class="not-found__other" lang={other}>
+            {t(locale, 'lang.switch')}: {t(other, 'notFound.heading')}{' '}
+            <a href={localizedPath(other, '/')} hreflang={other}>
+              {t(other, 'notFound.back')} →
+            </a>
+          </p>
+        </div>
+      ))}
+      <div class="not-found__stage nest" aria-hidden="true">
+        {/* Abstract Newton's cradle: five balls on strings, the outer two swing. */}
+        <svg class="cradle" viewBox="0 0 320 220" focusable="false">
+          <line class="cradle__bar" x1="52" y1="24" x2="268" y2="24" />
+          {balls.map((n) => {
+            const x = 52 + n * 36;
+            return (
+              <g class={`cradle__ball cradle__ball--${n}`}>
+                <line class="cradle__string" x1={x} y1="24" x2={x} y2="150" />
+                <circle class="cradle__mass" cx={x} cy="168" r="18" />
+              </g>
+            );
+          })}
+        </svg>
       </div>
-    </main>
-  </body>
-</html>
+    </div>
+  </section>
+</BaseLayout>

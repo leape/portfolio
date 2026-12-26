@@ -4,6 +4,8 @@
  * exactly these strings. Render them only with `set:html` so the bytes match.
  */
 
+import { t } from '../i18n/ui';
+
 /** Applies a stored colour scheme before first paint (ThemeSwitch stores it). */
 export const themeInitScript = `try{var s=localStorage.getItem('theme');if(s==='light'||s==='dark')document.documentElement.dataset.theme=s}catch(e){}`;
 
@@ -14,4 +16,16 @@ export const themeInitScript = `try{var s=localStorage.getItem('theme');if(s==='
  */
 export const languageRedirectScript = `(function(){var t='';try{t=localStorage.getItem('lang')||''}catch(e){}if(t!=='de'&&t!=='en'){var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];t='en';for(var i=0;i<l.length;i++){var c=String(l[i]).toLowerCase().slice(0,2);if(c==='de'||c==='en'){t=c;break}}}location.replace('/'+t+'/')})();`;
 
-export const inlineScripts = [themeInitScript, languageRedirectScript];
+/** German 404 title, same format as BaseLayout ("title · site name"). */
+const notFoundTitleDe = `${t('de', 'notFound.title')} · ${t('de', 'site.name')}`;
+
+/**
+ * 404 page (M6): GitHub Pages serves one 404.html for every unknown path, so the page picks
+ * the German copy for paths under /de/. Runs inside <main>, before the copy blocks paint.
+ * The page language becomes German; the frame (rail, its popovers and dialogs, footer)
+ * stays English, so <body> is marked English and <main> German. Without JavaScript the
+ * page stays English.
+ */
+export const notFoundLocaleScript = `(function(){if(/^\\/de(\\/|$)/.test(location.pathname)){var d=document.documentElement,m=document.getElementById('main');d.dataset.locale='de';d.lang='de';document.body.lang='en';if(m)m.lang='de';document.title=${JSON.stringify(notFoundTitleDe)}}})();`;
+
+export const inlineScripts = [themeInitScript, languageRedirectScript, notFoundLocaleScript];

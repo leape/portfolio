@@ -17,8 +17,10 @@ type Props = {
 
 /**
  * Language and colour scheme behind one icon (Input Lea 20.12.2026). The panel opens on
- * hover, on keyboard focus and on click or tap; Escape and a click outside close it.
- * CSS also opens it on :hover and :focus-within, so it works before hydration.
+ * hover and on click, tap, Enter or Space, not on keyboard focus (M9, Lea 24.12.2026), so
+ * tabbing past it adds no tab stops. Escape, a click outside and moving the focus out
+ * close it; Escape returns the focus to the button. CSS also opens it on :hover and, until
+ * hydration (data-hydrated), on :focus-within.
  */
 export default function SettingsMenu({
   label,
@@ -30,9 +32,13 @@ export default function SettingsMenu({
   themeLabels,
 }: Props) {
   const [open, setOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+
+  // Ends the CSS :focus-within fallback (site.css) once the keyboard handling below works.
+  useEffect(() => setHydrated(true), []);
 
   useEffect(() => {
     if (!open) return;
@@ -58,8 +64,14 @@ export default function SettingsMenu({
       ref={root}
       className="settings"
       data-open={open ? '' : undefined}
+      data-hydrated={hydrated ? '' : undefined}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
+      onBlur={(event) => {
+        // Tabbing out of an open panel closes it, as :focus-within did before.
+        const next = event.relatedTarget as Node | null;
+        if (next && !root.current?.contains(next)) setOpen(false);
+      }}
     >
       <button
         ref={button}

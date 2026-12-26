@@ -36,6 +36,54 @@ test('settings open on hover and show language and colour scheme', async ({ page
   await expect(panel.getByRole('radiogroup', { name: 'Farbschema' })).toBeVisible();
 });
 
+// M9 (Lea, 24.12.2026): after hydration the keyboard opens the panel only on Enter or Space.
+test.describe('settings with the keyboard', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/de/');
+    await page.locator('.settings[data-hydrated]').waitFor({ state: 'attached' });
+  });
+
+  test('tabbing past the options does not open the panel', async ({ page }) => {
+    const button = page.getByRole('button', { name: /Sprache und Farbschema/ });
+    const panel = page.getByRole('group', { name: 'Sprache und Farbschema' });
+    await button.focus();
+    await expect(panel).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Tab');
+    await expect(panel).toBeHidden();
+    const inSettings = await page.evaluate(() => !!document.activeElement?.closest('.settings'));
+    expect(inSettings).toBe(false);
+  });
+
+  test('Enter opens the panel, Escape closes it and returns the focus', async ({ page }) => {
+    const button = page.getByRole('button', { name: /Sprache und Farbschema/ });
+    const panel = page.getByRole('group', { name: 'Sprache und Farbschema' });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(panel).toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Tab');
+    await expect(panel.getByRole('link', { name: /^DE/ })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('Space opens the panel and tabbing out of it closes it', async ({ page }) => {
+    const button = page.getByRole('button', { name: /Sprache und Farbschema/ });
+    const panel = page.getByRole('group', { name: 'Sprache und Farbschema' });
+    await button.focus();
+    await page.keyboard.press('Space');
+    await expect(panel).toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    // Shift+Tab leaves the settings backwards, before the panel.
+    await page.keyboard.press('Shift+Tab');
+    await expect(panel).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
 test('the LeAI button in the rail opens the chat on any page', async ({ page }) => {
   await page.goto('/de/cv/');
   await page

@@ -2,11 +2,18 @@
 import '@leape/design-system/styles/components.css';
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '../styles/site.css';
+import HeadIcons from '../components/HeadIcons.astro';
 import { languageRedirectScript } from '../scripts/inline';
+import { t } from '../i18n/ui';
 
 // Root page (Requirement 7.4): picks /de/ or /en/ from the browser's preferred
 // languages without cookies. Without JavaScript it stays a plain language choice.
 const indexing = import.meta.env.PUBLIC_INDEXING === 'true';
+// Social preview (M7, 24.12.2026): the same image and tags as BaseLayout, in English.
+const title = `${t('en', 'site.name')} · ${t('en', 'site.role')}`;
+const description = t('en', 'site.description');
+const ogImage = 'https://lea-perchermeier.de/og-image.png';
+const ogImageAlt = t('en', 'meta.ogImageAlt');
 ---
 
 <!doctype html>
@@ -14,12 +21,31 @@ const indexing = import.meta.env.PUBLIC_INDEXING === 'true';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lea Perchermeier · Design Engineer · Design Systems</title>
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <meta name="robots" content={indexing ? 'index, follow' : 'noindex, nofollow'} />
     <meta name="color-scheme" content="light dark" />
     <link rel="alternate" hreflang="de" href="https://lea-perchermeier.de/de/" />
     <link rel="alternate" hreflang="en" href="https://lea-perchermeier.de/en/" />
     <link rel="alternate" hreflang="x-default" href="https://lea-perchermeier.de/en/" />
+    <HeadIcons />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Lea Perchermeier" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://lea-perchermeier.de/" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <script is:inline set:html={languageRedirectScript} />
   </head>
   <body>
