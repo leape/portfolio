@@ -1,0 +1,11 @@
+---
+/**
+ * Running text for the print CV: words with a hyphen ("KI-Agenten") never break at the
+ * hyphen. Text extractors such as pdftotext join a hyphen at the line end with the next line
+ * ("KIAgenten"), so ATS parsers would read a different word. Same characters, only spans.
+ */
+type Props = { text: string };
+const parts = Astro.props.text.split(/(\S+-\S+)/);
+---
+
+{parts.map((part, i) => (i % 2 ? <span class="print-cv__keep">{part}</span> : part))}

@@ -1,11 +1,231 @@
 ---
-import PlaceholderPage from '../../components/PlaceholderPage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Email from '../../components/Email.astro';
+import PrintText from '../../components/PrintText.astro';
+import { getContent } from '../../lib/content/load';
+import { orgText } from '../../lib/content/schema';
+import {
+  outcomeText,
+  printEntryDetails,
+  printSkillGroups,
+  printTalks,
+  projectRefs,
+} from '../../lib/cv';
 import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
-import { t } from '../../i18n/ui';
-
+import { localizedPath, t } from '../../i18n/ui';
 export const getStaticPaths = localeStaticPaths;
-
+/**
+ * Print CV, laid out after Lea's A4 layout in Figma (direction D, Lea 24.12.2026: "as if set
+ * in a layout program"). Page 1: header, profile, experience, education, core skills; page 2:
+ * talks, projects, further skills. Real text only, standard section headings, periods
+ * right-aligned in the title row (DOM order title, period, organisation, so the extracted text
+ * reads naturally). The only graphics are three small contact icons next to their text.
+ * Saved as PDF via the browser's print dialogue. Same data as the web CV.
+ */
 const locale = localeFromParams(Astro.params);
+const content = getContent();
+const { cv, profile, skills, metrics } = content;
+const site = Astro.site ?? new URL('https://lea-perchermeier.de');
+const host = site.host;
+const projects = projectRefs(content, locale);
+const work = cv.entries.filter(
+  (e) => e.kind === 'work' || e.kind === 'freelance' || e.kind === 'teaching',
+);
+const education = cv.entries.filter((e) => e.kind === 'education');
+const sections = [
+  { id: 'experience', title: t(locale, 'cv.experience'), entries: work },
+  { id: 'education', title: t(locale, 'cv.education'), entries: education },
+];
+const talks = printTalks(cv, locale);
+const skillGroups = printSkillGroups(skills, locale);
+const linkedin = profile.contact.linkedin;
+const label = (key: Parameters<typeof t>[1]) => `${t(locale, key)}:`;
+const languages = cv.languages.map((l) => `${l.language[locale]}: ${l.level[locale]}`).join(' · ');
 ---
 
-<PlaceholderPage locale={locale} path="/print-cv/" title={t(locale, 'page.printCv')} noindex bare />
+<BaseLayout locale={locale} path="/print-cv/" title={t(locale, 'page.printCv')} noindex bare>
+  <div class="print-cv">
+    <p class="print-cv__screen-only">
+      <a href={localizedPath(locale, '/cv/')}>{t(locale, 'cv.backToCv')}</a>
+      {' · '}
+      {t(locale, 'cv.printHint')}
+    </p>
+    <header class="print-cv__header">
+      <h1>{profile.name}</h1>
+      <p class="print-cv__role">{profile.role[locale]}</p>
+      <p class="print-cv__contact">
+        {profile.contact.city && (
+          <span class="print-cv__place">
+            {[profile.contact.city[locale], profile.contact.country?.[locale]]
+              .filter(Boolean)
+              .join(', ')}
+          </span>
+        )}{' '}
+        <span class="print-cv__links">
+          <a href={site.href}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"></path>
+            </svg>
+            {host}
+          </a>{' '}
+          {linkedin && (
+            <a href={linkedin}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+              {linkedin.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}
+            </a>
+          )}{' '}
+          <Email email={profile.contact.email}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          </Email>
+        </span>
+      </p>
+    </header>
+    {cv.summary && (
+      <section aria-labelledby="print-profile">
+        <h2 id="print-profile">{t(locale, 'cv.profile')}</h2>
+        <p>
+          <PrintText text={cv.summary[locale]} />
+        </p>
+      </section>
+    )}
+    {sections.map((section) => (
+      <section aria-labelledby={`print-${section.id}`}>
+        <h2 id={`print-${section.id}`}>{section.title}</h2>
+        {section.entries.map((entry) => {
+          const details = printEntryDetails(entry, locale);
+          const result = outcomeText(entry.outcome, metrics, locale);
+          return (
+            <div class="print-cv__item">
+              <div class="print-cv__head">
+                <h3>{entry.title[locale]}</h3>{' '}
+                <span class="print-cv__period">{entry.period[locale]}</span>
+              </div>
+              <p class="print-cv__org">{orgText(entry.organisation, locale)}</p>
+              {details.length > 0 && (
+                <ul>
+                  {details.map((line) => (
+                    <li>
+                      <PrintText text={line} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {result && (
+                <p class="print-cv__result">
+                  <strong>{label('cv.result')}</strong> <PrintText text={result} />
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </section>
+    ))}
+    <section aria-labelledby="print-skills" class="print-cv__skills">
+      <h2 id="print-skills">{t(locale, 'cv.printCoreSkills')}</h2>
+      {cv.languages.length > 0 && (
+        <p>
+          <strong>{t(locale, 'cv.languages')}</strong> — <PrintText text={languages} />
+        </p>
+      )}
+      {skillGroups.core.map((line) => (
+        <p>
+          <strong>{line.label}</strong> — <PrintText text={line.items} />
+        </p>
+      ))}
+    </section>
+    {talks.length > 0 && (
+      <section aria-labelledby="print-talks" class="print-cv__page">
+        <h2 id="print-talks">{t(locale, 'cv.printTalks')}</h2>
+        {talks.map((talk) => (
+          <div class="print-cv__item">
+            <div class="print-cv__head">
+              <p>
+                <strong>{talk.title[locale]}</strong> — {talk.event[locale]}
+              </p>{' '}
+              <span class="print-cv__period">{talk.year}</span>
+            </div>
+            {talk.with && <p>{`${t(locale, 'cv.with')} ${talk.with}`}</p>}
+          </div>
+        ))}
+      </section>
+    )}
+    {projects.length > 0 && (
+      <section aria-labelledby="print-projects">
+        <h2 id="print-projects">{t(locale, 'cv.projects')}</h2>
+        {projects.map((project) => {
+          // Chapters of one case study series: one project, role once, then a sub-point per
+          // chapter with its own link, context, activity and result (Lea, 24.12.2026).
+          const Heading = project.grouped ? 'h4' : 'h3';
+          return (
+            <div class="print-cv__item">
+              {project.grouped && (
+                <div class="print-cv__head">
+                  <h3>{project.title}</h3> <span class="print-cv__period">{project.period}</span>
+                </div>
+              )}
+              {project.grouped && (
+                <p>
+                  <strong>{label('cv.role')}</strong> {project.roleLine}
+                </p>
+              )}
+              {project.chapters.map((chapter) => {
+                const title = (
+                  <div class="print-cv__title">
+                    <Heading>{chapter.title}</Heading>{' '}
+                    {/* Dash and URL stay together, so no dash is left at a line end. */}
+                    <span class="print-cv__url">
+                      — <a href={new URL(chapter.href, site).href}>{`${host}${chapter.href}`}</a>
+                    </span>
+                  </div>
+                );
+                return (
+                  <div class={project.grouped ? 'print-cv__chapter' : 'print-cv__text'}>
+                    {project.grouped ? (
+                      title
+                    ) : (
+                      <div class="print-cv__head">
+                        {title} <span class="print-cv__period">{project.period}</span>
+                      </div>
+                    )}
+                    {!project.grouped && (
+                      <p>
+                        <strong>{label('cv.role')}</strong> {project.roleLine}
+                      </p>
+                    )}
+                    <p>
+                      <strong>{label('cv.context')}</strong> <PrintText text={chapter.context} />
+                    </p>
+                    <p>
+                      <strong>{label('cv.activity')}</strong> <PrintText text={chapter.activity} />
+                    </p>
+                    {chapter.outcome && (
+                      <p>
+                        <strong>{label('cv.result')}</strong> <PrintText text={chapter.outcome} />
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+      </section>
+    )}
+    <section aria-labelledby="print-more-skills" class="print-cv__skills">
+      <h2 id="print-more-skills">{t(locale, 'cv.printMoreSkills')}</h2>
+      {skillGroups.more.map((line) => (
+        <p>
+          <strong>{line.label}</strong> — <PrintText text={line.items} />
+        </p>
+      ))}
+    </section>
+  </div>
+</BaseLayout>

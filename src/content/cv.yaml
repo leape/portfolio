@@ -1,72 +1,168 @@
-# CV (Requirement 1.3). Source: export-portfolio-alt/content/seiten/lea, updated with
-# Lea's decisions of 20.12.2026. [TODO] marks drafts that still need her approval.
+# CV (Requirement 1.3). Generates both the web CV (/cv/) and the print CV (/print-cv/), so
+# periods and titles cannot drift. Sources: export-portfolio-alt/content/seiten/lea, Lea's
+# decisions of 20.12.2026, her answers to the CV questions of 23.12.2026 and her two older
+# PDF CVs (titles, periods, employers, education, city only). Texts are taken from the
+# profile and the case studies; nothing beyond them. [TODO] marks drafts that still need
+# her approval.
+
+# Web CV positioning: built from profile.hero, profile.subline and profile.about (without the
+# home greeting profile.intro), so the home page and the CV stay in sync (Lea, 24.12.2026). Set `positioning` only to override it.
+# Print CV "Profil": positioning instead of adjectives, no years, no numbers (PDF brief, Q5).
+summary:
+  # Launch text (Lea, 24.12.2026): the DB role ends before the launch in January 2027, so the
+  # profile opens with the target role and names the DB role in the past tense.
+  de: 'Design Engineer und Design System Specialist mit UX-Hintergrund und Schwerpunkt Wissensstrukturierung und KI-Integration in Design-Workflows. Hat als Design Lead des DB Design System die Wissensdatenbank aufgebaut, aus der Produktteams und KI-Agenten dasselbe Wissen lesen, und die KI-Werkzeuge für das Team entwickelt. Vorher Senior Art Direction bei Scholz & Volkmer mit digitalen Styleguides und dem Design System für STIHL direct.'
+  en: 'Design engineer and design system specialist with a UX background, focused on knowledge structuring and AI integration in design workflows. As design lead of the DB Design System, set up the knowledge base from which product teams and AI agents read the same knowledge, and developed the AI tools for the team. Previously Senior Art Director at Scholz & Volkmer, with digital style guides and the design system for STIHL direct.'
+# Project references (Q18, Q19, Q21). Title, role and client come from the project file.
+# Web: one sentence on Lea's responsibility. Print: like an experience entry; results only
+# with approved metrics (Q20, enforced by checks.ts).
+projects:
+  - slug: db-design-system
+    responsibility:
+      # What Lea is responsible for in the system; how she fills the role is in the DB
+      # experience line, so the two do not repeat (Lea, 24.12.2026, round 4). Source: case
+      # summary ("von der Konzeption über die Figma-Library bis zur Qualität jeder Komponente").
+      de: Verantwortete Konzeption und Figma-Library des Systems, von den Design Tokens bis zur Qualität jeder Komponente.
+      en: Owned the system’s concept and Figma library, from the design tokens to the quality of every component.
+    print:
+      context:
+        de: 'Ein System, das sich jedem digitalen Produkt der Bahn anpasst: Foundation mit Design Tokens, Komponenten, Patterns und Templates und die Dokumentation.'
+        en: 'One system that adapts to every digital Deutsche Bahn product: the foundation with design tokens, components, patterns and templates, and the documentation.'
+      activity:
+        de: Adaptives Konzept und Token-Struktur mit der Entwicklung erarbeitet und in der Figma-Library umgesetzt. Großteil des Aufbaus der Figma-Library verantwortet. Konzept der Dokumentationsplattform mitentwickelt und Content-Styleguide geschrieben.
+        en: Developed the adaptive concept and token structure with development and built them into the Figma library. Owned most of the Figma library's structure. Co-developed the documentation platform concept and wrote the content style guide.
+      outcome:
+        text:
+          de: Design und Entwicklung arbeiten mit denselben Komponenten, Properties und Tokens und bekommen Updates gleichzeitig.
+          en: Design and development share the same components, properties and tokens and get updates together.
+        metrics: [ds-products, ds-users, ds-savings, ds-community-members]
+  - slug: working-with-ai
+    responsibility:
+      de: Hat die Wissensdatenbank initiiert und initial befüllt und die KI-Werkzeuge für das Team entwickelt.
+      en: Initiated the knowledge base, filled it initially and developed the AI tools for the team.
+    print:
+      context:
+        de: Wissen über das System steckte in Figma, Code, Dokumentation und den Köpfen des Teams, nicht für KI aufbereitet.
+        en: Knowledge about the system sat in Figma, code, documentation and the team's heads, none of it prepared for AI.
+      activity:
+        de: Wissensdatenbank initiiert, Struktur erarbeitet und initial befüllt. Design Power, Figma-Plugins und Steering-Dateien entwickelt und GitHub als Projektmanagement-Umgebung aufgebaut.
+        en: Initiated the knowledge base, worked out its structure and filled it initially. Developed the design power, the Figma plugins and the steering files, and set up GitHub for project management.
+      # Chapter 2 figures approved for the CV for now (Lea, 24.12.2026); the estimate keeps
+      # its marking. The takeaway time savings are running text, not metrics. Without the
+      # theme import figure (Lea, 24.12.2026: odd in the CV); the free slot stays empty.
+      outcome:
+        text:
+          de: Wiederkehrende Arbeit gelingt in gleichbleibender Qualität, egal wer im Team sie übernimmt. Mit festen Schemata je Komponente und Foundation kennen KI-Agenten das System, statt allgemeine Lösungen zu erfinden.
+          en: Recurring work keeps a consistent quality, whoever takes it on. With fixed schemas per component and foundation, AI agents know the system instead of inventing generic solutions.
+        metrics: [kdb-components, power-hours]
+  - slug: stihl-direct
+    responsibility:
+      # Without the Sketch library clause, which the case summary opens with (review, Q49).
+      # Without the role, which the S&V experience line already names (round 4). Source:
+      # case "Ich habe die Library aufgebaut und verantwortet und als Lead die QS übernommen".
+      de: Hat das Design System aufgebaut und verantwortet und als Lead die Qualitätssicherung übernommen.
+      en: Built and owned the design system and led its quality assurance.
+    print:
+      context:
+        de: STIHL direct verbindet Shop und Inhalte und war der erste Kanal, der ganz auf dem neuen Corporate Design von STIHL aufbaut.
+        en: STIHL direct brings shop and content together and was the first channel fully based on STIHL’s new corporate design.
+      activity:
+        de: Library aufgebaut und verantwortet und als Lead die Qualitätssicherung übernommen, gemeinsam mit dem Webdesign-Team. Als Design Lead entschieden, wie Inhaltsseiten, Produktmodule und der Weg zum Fachhandel zusammenspielen.
+        en: Built and owned the library and led quality assurance, together with the web design team. As design lead decided how content pages, product modules and the path to the dealer work together.
+      # Qualitative result, no figures for agency projects (Q21 A).
+      outcome:
+        text:
+          de: Nachfolgende digitale Produkte von STIHL bauten auf dem Design System auf, zum Beispiel Newsletter, Corporate-Seite und Karriereseite.
+          en: Later digital products at STIHL built on the design system, for example the newsletter, the corporate site and the careers site.
+# Positions, newest first. Web shows `summary` (one to two lines), print shows `highlights`
+# (or `summary`) and `outcome`. One-line positions have neither (Q27, Q28).
 entries:
-  - period: { de: '2022–heute', en: '2022–present' }
+  # Real title stays (Q23–Q26); employer from the newest PDF (Lea, 24.12.2026). The role ends
+  # before the launch in January 2027 (Lea, 24.12.2026), so the period closes with 2026 and
+  # the lines are in the past tense. Open: exact end (month or "Ende 2026").
+  # Official job title still open: the 2024 PDF says "UX Visual Designer (Design Lead @ DB UX
+  # Design System)"; Lea keeps "Design Lead Design System" until she knows (24.12.2026).
+  # Web lines (summary) and print lines (highlights) in the same terse style without "ich",
+  # verb first (Lea, 24.12.2026, round 3; replaces the first person in the web CV).
+  # Round 4 (Lea, 24.12.2026): how Lea fills the role, not what the system contains (that is
+  # project 1). Sources: case summary ("Die Grundentscheidungen treibe ich mit dem Team aus
+  # Design und Entwicklung voran"), skills.yaml governance ("Den Design-Review-Prozess im
+  # Team habe ich geprägt"), design-lead ("Onboardings") and community ("halte Vorträge,
+  # gestalte Community-Events mit und arbeite Rückmeldungen aus der DB-Community ein").
+  - period: { de: '2022–2026', en: '2022–2026' }
     title: { de: Design Lead Design System, en: Design Lead Design System }
-    organisation: Deutsche Bahn, DB Design System
+    organisation: DB Fernverkehr AG, DB Design System
     kind: work
+    summary:
+      de: Trieb die Grundentscheidungen mit dem Team aus Design und Entwicklung voran, prägte den Design-Review-Prozess und arbeitete Rückmeldungen aus der Community ein.
+      en: Drove the core decisions with the design and development team, shaped the design review process and worked community feedback into the system.
     highlights:
-      - de: Verantwortet als Design Lead das Design des DB Design System
-        en: Leads the design of the DB Design System
-      - de: 'Prägt die Grundentscheidungen des Systems mit, von Adaptive-Konzept und Token-Struktur über Design Library und Komponenten bis zu Design Review und Dokumentationsplattform'
-        en: 'Shapes the core decisions of the system, from the adaptive concept and token structure to the design library, components, design review and documentation platform'
-      - de: 'Verbindet Design und Entwicklung und automatisiert die Arbeit im Team mit Figma-Plugins, einer Kiro-Power und einer Wissensdatenbank für KI-Agenten'
-        en: 'Connects design and development and automates the team’s work with Figma plugins, a Kiro power and a knowledge base for AI agents'
+      - de: Trieb die Grundentscheidungen des Systems mit dem Team aus Design und Entwicklung voran
+        en: Drove the system’s core decisions with the design and development team
+      # Onboardings for new team members and for the community (Lea, 24.12.2026).
+      - de: Prägte den Design-Review-Prozess und gab Onboardings ins Design System, für neue Kolleg*innen im Team und für die Community
+        en: Shaped the design review process and ran onboardings into the design system, for new team members and for the community
+      - de: Brachte die Nutzer*innen des Systems mit Vorträgen und Community-Events zusammen und arbeitete ihre Rückmeldungen ein
+        en: Brought the system’s users together through talks and community events and worked their feedback into the system
+    # No figures on the position (Lea, 24.12.2026): the results live in the projects.
+  # Ended 2022, so it keeps its lines (brief critique 1).
   - period: { de: '2015–2022', en: '2015–2022' }
     title: { de: Senior Art Direction, en: Senior Art Director }
     organisation: Scholz & Volkmer
     kind: work
+    # Round 4: "geleitet" and "Projektleiterin" said the same twice; skills.yaml design-lead
+    # ("Kundenprojekte als Design Lead und Projektleiterin geführt").
+    summary:
+      de: Führte als Design Lead und Projektleiterin Kundenprojekte für digitale Markenplattformen, unter anderem für STIHL, ALDI SÜD und Riese & Müller.
+      en: Led client projects for digital brand platforms as design lead and project lead, including STIHL, ALDI SÜD and Riese & Müller.
     highlights:
       - de: Design Lead und Projektleitung in Projekten für digitale Markenplattformen, unter anderem für STIHL, ALDI SÜD und Riese & Müller
         en: Design lead and project lead on projects for digital brand platforms, including STIHL, ALDI SÜD and Riese & Müller
       - de: Digitale Styleguides und Brand Design über Website, App und Newsletter hinweg
         en: Digital style guides and brand design across website, app and newsletter
+      # Not in either PDF; confirmed by Lea (24.12.2026).
       - de: Führung von Junior Art Directors und Praktikant*innen
         en: Led junior art directors and interns
-  - period: { de: '2014–2015', en: '2014–2015' }
-    title: { de: Art Direction und Development, en: Art Director and Developer }
+    # No outcome line (round 4): it repeated the result of the STIHL direct project word
+    # for word in the print CV.
+  # 2010–2015 on one line (Q27 A): Junior Art Direction 2010–2012 (both PDFs), Art Direction,
+  # Art Direction und Development. Without the four-month traineeship (Lea, 24.12.2026).
+  - period: { de: '2010–2015', en: '2010–2015' }
+    title:
+      de: Junior Art Direction bis Art Direction und Development
+      en: Junior Art Director to Art Director and Developer
     organisation: Scholz & Volkmer
     kind: work
-    highlights:
-      - de: Frontend-Entwicklung digitaler Kampagnen und Webspecials für Coca-Cola
-        en: Front-end development of digital campaigns and web specials for Coca-Cola
-  - period: { de: '2012–2014', en: '2012–2014' }
-    title: { de: Art Direction, en: Art Director }
-    organisation: Scholz & Volkmer
-    kind: work
-  - period: { de: '2010–2012', en: '2010–2012' }
-    title: { de: Junior Art Direction, en: Junior Art Director }
-    organisation: Scholz & Volkmer
-    kind: work
-  - period: { de: '2010', en: '2010' }
-    title: { de: Trainee Design, en: Design Trainee }
-    organisation: Scholz & Volkmer
-    kind: work
-  - period: { de: '2009–2022', en: '2009–2022' }
-    title: { de: Freiberufliche Webentwicklung, en: Freelance web development }
-    organisation: Selbstständig
-    kind: freelance
-    highlights:
-      - de: Umsetzung diverser Websites mit unterschiedlichen Content-Management-Systemen
-        en: Built various websites on different content management systems
   - period: { de: '2009–2010', en: '2009–2010' }
-    title: { de: Lektorin, en: Lecturer }
+    title:
+      de: Lektorin für Webdesign und Webentwicklung
+      en: Lecturer in web design and development
     organisation: FH Salzburg
     kind: teaching
+  # Internships removed (Lea, 24.12.2026).
+  # Start from both PDFs ("seit 2006"), end 2022 (Lea, 24.12.2026). One line (Q28).
+  - period: { de: '2006–2022', en: '2006–2022' }
+    title:
+      de: Freiberufliche Designerin (Offline und Online, inkl. Webentwicklung)
+      en: Freelance designer (offline and online, incl. web development)
+    organisation: { de: Selbstständig, en: Self-employed }
+    kind: freelance
+  # Education: two lines (Q32 A, study focus Q33).
   - period: { de: '2004–2009', en: '2004–2009' }
     title:
       de: 'Diplomstudium MultiMediaArt, Mag. (FH) mit Auszeichnung'
-      en: 'MultiMediaArt, Mag. (FH) with distinction'
+      en: "MultiMediaArt, Mag. (FH) with distinction (Master's equivalent)"
     organisation: FH Salzburg
     kind: education
+    summary:
+      de: 'Schwerpunkt: Mediendesign, Webprogrammierung'
+      en: 'Focus: media design, web programming'
   - period: { de: '2002–2003', en: '2002–2003' }
     title: { de: Informatikstudium, en: Computer science studies }
     organisation: Universität Salzburg
     kind: education
-training:
-  - title: AI Conference
-    organiser: Into Design Systems
-    date: { de: März 2026, en: March 2026 }
+# Talks and community events, newest first. Web: public first, then DB internal. Print:
+# public talks only (Q35 B).
 talks:
   - kind: event
     title: { de: DB Design Community Events, en: DB Design Community events }
@@ -85,24 +181,22 @@ talks:
     with: Maximilian Franzke
     href: https://friends.figma.com/events/details/figma-frankfurt-presents-special-event-into-design-systems/
   - kind: talk
-    title: { de: '[TODO: Titel]', en: '[TODO: title]' }
-    event: { de: Ting Camp, en: Ting Camp }
-    date: { de: '[TODO: Monat] 2025', en: '[TODO: month] 2025' }
-    with: Maximilian Franzke
-  - kind: talk
     title:
       de: 'DB UX: Ein übergreifendes Zusammenarbeitsmodell'
       en: 'DB UX: A cross-company collaboration model'
     event: { de: 'World Usability Day, Frankfurt', en: 'World Usability Day, Frankfurt' }
     date: { de: November 2023, en: November 2023 }
     with: Tobias Oberpaul
+  # All DB internal talks in one entry, Ting Camp 2025 included without its own line
+  # (Lea, 24.12.2026). Web CV only.
   - kind: talk
     title:
       de: DB-interne Vorträge zum DB Design System
-      en: DB internal talks on the DB Design System
+      en: DB-internal talks on the DB Design System
     event:
       { de: 'z. B. DB TechCon und Skydeck TechFlash', en: 'e.g. DB TechCon and Skydeck TechFlash' }
-    date: { de: seit 2022, en: since 2022 }
+    date: { de: '2022–2026', en: '2022–2026' }
+    internal: true
   - kind: event
     title: { de: DB UX Community Event, en: DB UX Community event }
     event: { de: Frankfurt, en: Frankfurt }
@@ -111,24 +205,16 @@ languages:
   - language: { de: Deutsch, en: German }
     level: { de: Muttersprache, en: Native }
   - language: { de: Englisch, en: English }
-    level: { de: 'Fließend (B2–C1)', en: 'Fluent (B2–C1)' }
+    # Lea (24.12.2026): B2/C1, same in web and print.
+    level: { de: 'Fließend (B2/C1)', en: 'Fluent (B2/C1)' }
+# Web CV only, about eight well-known names (Q16 B); Panasonic back in (Lea, 24.12.2026).
 clients:
   - Deutsche Bahn
-  - Coca-Cola
   - STIHL
   - ALDI SÜD
   - Riese & Müller
+  - Coca-Cola
+  - Mercedes-Benz
   - Panasonic
   - Samsung
-  - Freixenet
-  - Deutscher Nachhaltigkeitspreis
-  - Mercedes-Benz
-  - Scholz & Volkmer
   - Adidas Group
-  - Musikschule Teisendorf
-  - re-cover.de
-  - CVP Rechtsanwälte
-  - SKIDATA
-  - mh cosmetics
-  - Klett Verlag
-  - Schott Verlag

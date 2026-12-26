@@ -1,0 +1,31 @@
+---
+import { hideEmail, splitEmail } from '../lib/email';
+/**
+ * Contact address with spam protection (Lea, 24.12.2026). The static HTML holds only the
+ * non-clickable fallback "hallo [at] lea-perchermeier.de" in an <a> without href. The
+ * script below sets the real address and the mailto link in the browser, so with
+ * JavaScript it looks and behaves like a normal link (also in the printed PDF).
+ * The default slot goes before the address (e.g. an icon).
+ */
+type Props = { email: string; class?: string };
+const { email, class: className } = Astro.props;
+const { user, domain } = splitEmail(email);
+---
+
+<a class={className} data-email-user={user} data-email-domain={domain}>
+  <slot />
+  <span data-email-text>{hideEmail(email)}</span>
+</a>
+<script>
+  const reveal = (root: ParentNode) => {
+    for (const link of root.querySelectorAll<HTMLAnchorElement>('a[data-email-user]')) {
+      const address = `${link.dataset['emailUser']}@${link.dataset['emailDomain']}`;
+      link.href = `mailto:${address}`;
+      const text = link.querySelector('[data-email-text]');
+      if (text) text.textContent = address;
+    }
+  };
+  reveal(document);
+  // Overlays render their content from <template> elements (ProjectOverlay.astro).
+  for (const template of document.querySelectorAll('template')) reveal(template.content);
+</script>

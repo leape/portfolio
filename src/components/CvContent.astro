@@ -1,21 +1,66 @@
 ---
 import { Picture } from 'astro:assets';
+import { Icon } from '@leape/design-system/ui/icon';
+import { Mail, MapPin, Printer, SquareUserRound } from '@leape/design-system/icons';
+import Email from './Email.astro';
 import portrait from '../assets/leai/lea-avatar.jpg';
 import { getContent } from '../lib/content/load';
-import { t, type Locale, type UiKey } from '../i18n/ui';
+import { orgText } from '../lib/content/schema';
+import { cvSkillGroups, projectRefs, webTalks } from '../lib/cv';
+import { localizedPath, t, type Locale } from '../i18n/ui';
 
-/** CV body (Requirement 1.3), used by the CV page and by the overlay on the home page. */
+/**
+ * CV body (Requirement 1.3), used by the CV page and by the overlay on the home page.
+ * Order per the web brief (CV questions Q15, Lea 23.12.2026): positioning, skills, project
+ * references, experience, education, talks; then languages and clients.
+ */
 type Props = { locale: Locale };
 const { locale } = Astro.props;
-const { cv, profile, skills } = getContent();
-const work = cv.entries.filter((e) => e.kind === 'work' || e.kind === 'freelance');
-const teaching = cv.entries.filter((e) => e.kind === 'teaching');
+const content = getContent();
+const { cv, profile, skills } = content;
+const work = cv.entries.filter(
+  (e) => e.kind === 'work' || e.kind === 'freelance' || e.kind === 'teaching',
+);
 const education = cv.entries.filter((e) => e.kind === 'education');
 const sections = [
   { id: 'experience', title: t(locale, 'cv.experience'), entries: work },
-  { id: 'teaching', title: t(locale, 'cv.teaching'), entries: teaching },
   { id: 'education', title: t(locale, 'cv.education'), entries: education },
 ].filter((s) => s.entries.length > 0);
+// Tools look and sit like a skill field, as on the home page (Lea, 23.12.2026: skills and
+// tools look the same everywhere). Two groups: target role first, then further (Q40).
+const skillGroups = cvSkillGroups(skills, locale).filter((group) => group.fields.length > 0);
+const groupTitle = { core: t(locale, 'cv.coreSkills'), more: t(locale, 'cv.moreSkills') };
+const projects = projectRefs(content, locale);
+const talks = webTalks(cv);
+// The "DB-intern" sub-list only pays off with several internal entries. With one, it joins
+// the list at the end; its title carries the internal marking (Lea, 24.12.2026).
+const talkGroups = (
+  talks.internal.length > 1
+    ? [
+        { id: 'public', title: '', talks: talks.public },
+        { id: 'internal', title: t(locale, 'cv.internal'), talks: talks.internal },
+      ]
+    : [{ id: 'all', title: '', talks: [...talks.public, ...talks.internal] }]
+).filter((group) => group.talks.length > 0);
+const linkedin = profile.contact.linkedin;
+// Contact line (Lea, 24.12.2026: "etwas mehr gestaltet"): Lucide icons from the design
+// system, decorative next to the visible text. Links are outlined, the city is a filled
+// static label (outlined = interactive, filled = static). No portfolio link on the site
+// itself (Lea, 24.12.2026, round 4); the print CV keeps it. The e-mail address comes first
+// and is spam-protected (Email.astro).
+const contactLinks = [
+  ...(linkedin ? [{ icon: SquareUserRound, href: linkedin, text: t(locale, 'cv.linkedin') }] : []),
+  { icon: Printer, href: localizedPath(locale, '/print-cv/'), text: t(locale, 'cv.printLink') },
+];
+// Role on two lines on small screens, one line with " · " from 48rem (Lea, 24.12.2026).
+// The separator stays in the text (visually hidden when stacked), so screen readers read
+// one role.
+// Positioning = hero + subline + about, the same text the home page shows (Lea, 24.12.2026),
+// without the home greeting (profile.intro).
+const positioning =
+  cv.positioning?.[locale] ??
+  [profile.hero[locale], profile.subline[locale], profile.about[locale]].join(' ');
+const [roleFirst, ...roleRest] = profile.role[locale].split(' · ');
 ---
 
 <div class="cv">
@@ -32,12 +77,108 @@ const sections = [
     <div>
       <p class="hero__eyebrow">{t(locale, 'page.cv')}</p>
       <h1 id="cv-title">{profile.name}</h1>
-      <p class="cv__role">{profile.role[locale]}</p>
-      <p>
-        <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+      <p class="cv__role">
+        <span class="cv__role-part">{roleFirst}</span>
+        {roleRest.map((part) => (
+          <>
+            <span class="cv__role-separator"> · </span>
+            <span class="cv__role-part">{part}</span>
+          </>
+        ))}
       </p>
+      <ul class="cv__contact" role="list">
+        {profile.contact.city && (
+          <li>
+            <span class="cv__contact-item cv__contact-item--static">
+              <Icon as={MapPin} size="sm" />
+              {profile.contact.city[locale]}
+            </span>
+          </li>
+        )}
+        <li>
+          <Email class="cv__contact-item" email={profile.contact.email}>
+            <Icon as={Mail} size="sm" />
+          </Email>
+        </li>
+        {contactLinks.map((link) => (
+          <li>
+            <a class="cv__contact-item" href={link.href}>
+              <Icon as={link.icon} size="sm" />
+              {link.text}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </header>
+
+  {positioning && (
+    <section class="cv__section" id="profile" aria-labelledby="profile-title">
+      <h2 id="profile-title">{t(locale, 'cv.profile')}</h2>
+      <p class="cv__positioning">{positioning}</p>
+    </section>
+  )}
+
+  <section class="cv__section" id="skills" aria-labelledby="cv-skills-title">
+    <h2 id="cv-skills-title">{t(locale, 'cv.skills')}</h2>
+    {skillGroups.map((group) => (
+      <>
+        <h3 class="cv__group-title">{groupTitle[group.id]}</h3>
+        <div class="cv__skills">
+          {group.fields.map((field) => (
+            <div>
+              <h4 class="cv__subtitle">{field.label}</h4>
+              <ul class="skill-summary__skills" role="list">
+                {field.labels.map((label) => (
+                  <li>
+                    {/* Static label: skills often have evidence in several projects (Input Lea 20.12.2026). */}
+                    <span class="skill-chip skill-chip--plain">{label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </>
+    ))}
+  </section>
+
+  {projects.length > 0 && (
+    <section class="cv__section" id="projects" aria-labelledby="cv-projects-title">
+      <h2 id="cv-projects-title">{t(locale, 'cv.projects')}</h2>
+      <ol class="cv__list" role="list">
+        {projects.map((project) => (
+          <li class="cv__project">
+            {project.grouped ? (
+              <>
+                {/* One project, one sub-point per case study chapter (Lea, 24.12.2026). */}
+                <h3 class="cv__title">{project.title}</h3>
+                <ol class="cv__chapters" role="list">
+                  {project.chapters.map((chapter) => (
+                    <li>
+                      <h4 class="cv__chapter-title">
+                        <a href={chapter.href}>{chapter.title}</a>
+                      </h4>
+                      <p>{chapter.responsibility}</p>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              project.chapters.map((chapter) => (
+                <>
+                  <h3 class="cv__title">
+                    <a href={chapter.href}>{chapter.title}</a>
+                  </h3>
+                  <p>{chapter.responsibility}</p>
+                </>
+              ))
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
 
   {sections.map((section) => (
     <section class="cv__section" id={section.id} aria-labelledby={`${section.id}-title`}>
@@ -48,14 +189,8 @@ const sections = [
             <p class="cv__period">{entry.period[locale]}</p>
             <div>
               <h3 class="cv__title">{entry.title[locale]}</h3>
-              <p class="cv__org">{entry.organisation}</p>
-              {entry.highlights.length > 0 && (
-                <ul class="cv__highlights">
-                  {entry.highlights.map((h) => (
-                    <li>{h[locale]}</li>
-                  ))}
-                </ul>
-              )}
+              <p class="cv__org">{orgText(entry.organisation, locale)}</p>
+              {entry.summary && <p class="cv__summary">{entry.summary[locale]}</p>}
             </div>
           </li>
         ))}
@@ -63,72 +198,33 @@ const sections = [
     </section>
   ))}
 
-  {(cv.training.length > 0 || cv.talks.length > 0) && (
+  {talkGroups.length > 0 && (
     <section class="cv__section" id="talks" aria-labelledby="talks-title">
       <h2 id="talks-title">{t(locale, 'cv.talks')}</h2>
-      <ol class="cv__list" role="list">
-        {cv.talks.map((talk) => (
-          <li class="cv__entry">
-            <p class="cv__period">{talk.date[locale]}</p>
-            <div>
-              <h3 class="cv__title">
-                {talk.href ? <a href={talk.href}>{talk.title[locale]}</a> : talk.title[locale]}
-              </h3>
-              <p class="cv__org">
-                {t(locale, talk.kind === 'talk' ? 'cv.talk' : 'cv.event')}
-                {talk.internal && ` (${t(locale, 'cv.internal')})`} · {talk.event[locale]}
-                {talk.with && ` · ${t(locale, 'cv.with')} ${talk.with}`}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      {cv.training.length > 0 && (
+      {talkGroups.map((group) => (
         <>
-          <h3 class="cv__subtitle">{t(locale, 'cv.training')}</h3>
+          {group.title && <h3 class="cv__group-title">{group.title}</h3>}
           <ol class="cv__list" role="list">
-            {cv.training.map((item) => (
+            {group.talks.map((talk) => (
               <li class="cv__entry">
-                <p class="cv__period">{item.date[locale]}</p>
+                <p class="cv__period">{talk.date[locale]}</p>
                 <div>
-                  <p class="cv__title">{item.title}</p>
-                  <p class="cv__org">{item.organiser}</p>
+                  <p class="cv__title">
+                    {talk.href ? <a href={talk.href}>{talk.title[locale]}</a> : talk.title[locale]}
+                  </p>
+                  <p class="cv__org">
+                    {t(locale, talk.kind === 'talk' ? 'cv.talk' : 'cv.event')} ·{' '}
+                    {talk.event[locale]}
+                    {talk.with && ` · ${t(locale, 'cv.with')} ${talk.with}`}
+                  </p>
                 </div>
               </li>
             ))}
           </ol>
         </>
-      )}
+      ))}
     </section>
   )}
-
-  <section class="cv__section" id="skills" aria-labelledby="cv-skills-title">
-    <h2 id="cv-skills-title">{t(locale, 'cv.skills')}</h2>
-    <div class="cv__skills">
-      {skills.fields.map((field) => (
-        <div>
-          <h3 class="cv__subtitle">{field.label[locale]}</h3>
-          <ul class="skill-summary__skills" role="list">
-            {field.skills.map((skill) => (
-              <li>
-                {/* Static label: skills often have evidence in several projects (Input Lea 20.12.2026). */}
-                <span class="skill-chip skill-chip--plain">{skill.label[locale]}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-    <h3 class="cv__subtitle">{t(locale, 'cv.tools')}</h3>
-    <dl class="cv__tools">
-      {skills.tools.map((group) => (
-        <div>
-          <dt>{t(locale, `cv.toolCategory.${group.category}` as UiKey)}</dt>
-          <dd>{group.items.map((item) => item.label).join(', ')}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
 
   {cv.languages.length > 0 && (
     <section class="cv__section" id="languages" aria-labelledby="languages-title">
