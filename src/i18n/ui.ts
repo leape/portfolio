@@ -85,6 +85,9 @@ const de = {
   'home.skillsMore': 'Alle Skills und Tools',
   'home.contactText': 'Schreib mir direkt.',
   'project.open': 'Case Study ansehen',
+  // Tides, the project in progress: inactive card on the home (Lea, 29.12.2026).
+  'tides.title': 'Ein Gesundheits-Tagebuch, das auf deinem Gerät bleibt',
+  'tides.line': 'Coming soon',
   'case.summary': 'Überblick',
   'case.facts': 'Steckbrief',
   'case.project': 'Projekt',
@@ -267,6 +270,8 @@ const en: Dictionary = {
   'home.skillsMore': 'All skills and tools',
   'home.contactText': 'Write to me directly.',
   'project.open': 'View case study',
+  'tides.title': 'A health journal that stays on your device',
+  'tides.line': 'Coming soon',
   'case.summary': 'Overview',
   'case.facts': 'Fact sheet',
   'case.project': 'Project',

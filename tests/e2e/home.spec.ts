@@ -53,9 +53,15 @@ test('the home has three blocks: work, about, contact (Requirement 1.4)', async 
     .evaluateAll((sections) => sections.map((s) => s.id));
   expect(ids).toEqual(['work', 'about', 'contact']);
   // Work: the DB Design System with two chapters, then the other projects (only STIHL direct
-  // since STIHL Career and Riese & Müller are hidden drafts, Lea 23.12.2026).
+  // since STIHL Career and Riese & Müller are hidden drafts, Lea 23.12.2026), then Tides as an
+  // inactive card without a link (Lea, 29.12.2026).
   await expect(page.locator('#work .project-card--chapter')).toHaveCount(2);
-  await expect(page.locator('#projects .project-card')).toHaveCount(1);
+  await expect(page.locator('#projects .project-card')).toHaveCount(2);
+  await expect(page.locator('#projects .project-card__link')).toHaveCount(1);
+  await expect(page.locator('#projects .project-card--soon a')).toHaveCount(0);
+  await expect(page.locator('#projects .project-card--soon .project-card__soon')).toHaveText(
+    'Coming soon',
+  );
   // About: skills and milestones as parts of the block.
   await expect(page.locator('#about #skills')).toHaveCount(1);
   await expect(page.locator('#about .milestones__item')).toHaveCount(3);

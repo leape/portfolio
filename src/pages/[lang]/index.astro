@@ -5,6 +5,7 @@ import { ArrowRight, ChevronDown } from '@leape/design-system/icons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Email from '../../components/Email.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import TidesCard from '../../components/TidesCard.astro';
 import ProjectName from '../../components/ProjectName.astro';
 import LeAI from '../../components/LeAI.astro';
 import ProjectOverlay from '../../components/case/ProjectOverlay.astro';
@@ -143,16 +144,17 @@ const milestones = [
 
       {/* The other projects: one full-width card per row, like chapter 1 but lower, with the
           image on the right (Lea, 23.12.2026). */}
-      {earlier.length > 0 && (
-        <div class="block__sub" id="projects">
-          <h3 class="block__subtitle">{t(locale, 'home.moreProjects')}</h3>
-          <div class="project-list">
-            {earlier.map((project) => (
-              <ProjectCard project={project} locale={locale} variant="earlier" headingLevel="h4" />
-            ))}
-          </div>
+      {/* Tides closes the list as an inactive card until its case study exists (Lea,
+          29.12.2026). */}
+      <div class="block__sub" id="projects">
+        <h3 class="block__subtitle">{t(locale, 'home.moreProjects')}</h3>
+        <div class="project-list">
+          {earlier.map((project) => (
+            <ProjectCard project={project} locale={locale} variant="earlier" headingLevel="h4" />
+          ))}
+          <TidesCard locale={locale} headingLevel="h4" />
         </div>
-      )}
+      </div>
     </div>
   </section>
 

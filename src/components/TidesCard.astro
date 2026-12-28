@@ -1,0 +1,113 @@
+---
+import { Icon } from '@leape/design-system/ui/icon';
+import { MessageSquareHeart } from '@leape/design-system/icons';
+import { WAVE_LAYERS, corePath, layerOpacity, layerPath } from '../lib/tide-wave';
+import { t, type Locale } from '../i18n/ui';
+/**
+ * Tides, the project in progress: a card in the style of the other projects, but inactive.
+ * No link and no case page yet; the line says so in words ("Coming soon" in both languages,
+ * Lea). The visual is the animated wave of the Tides start screen, without the module pills
+ * and tags (Lea, 29.12.2026). The first frame comes from the server, the script animates it.
+ */
+type Props = {
+  locale: Locale;
+  headingLevel?: 'h3' | 'h4';
+};
+const { locale, headingLevel = 'h4' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<article class="ds-card project-card project-card--earlier project-card--media project-card--soon">
+  <div class="project-card__body">
+    <p class="project-card__badge">
+      <span class="case__teaser-pill">Tides</span>
+    </p>
+    <Heading class="project-card__title">{t(locale, 'tides.title')}</Heading>
+  </div>
+  {/* In the slot and style of the key figures of the other cards (Lea, 29.12.2026). */}
+  <div class="project-card__extra">
+    <p class="project-card__metric-value project-card__soon">
+      <Icon as={MessageSquareHeart} size="md" />
+      {t(locale, 'tides.line')}
+    </p>
+  </div>
+  <div class="project-card__media tides-wave" aria-hidden="true">
+    <svg class="tides-wave__svg" viewBox="-200 -200 400 400" focusable="false">
+      <defs>
+        <radialGradient id="tides-wave-core" cx="40%" cy="35%" r="75%">
+          <stop offset="0" stop-color="#e3f2f2"></stop>
+          <stop offset="0.55" stop-color="#9fcdd0"></stop>
+          <stop offset="1" stop-color="#5e9a9f"></stop>
+        </radialGradient>
+      </defs>
+      {WAVE_LAYERS.map((layer) => (
+        <path
+          data-layer={layer}
+          d={layerPath(layer, 0)}
+          fill="#8cc2c6"
+          opacity={layerOpacity(layer)}
+        />
+      ))}
+      <path data-core d={corePath(0)} fill="url(#tides-wave-core)" />
+      <ellipse
+        cx="-22"
+        cy="-26"
+        rx="18"
+        ry="10"
+        fill="#ffffff"
+        opacity="0.45"
+        transform="rotate(-25 -22 -26)"
+      />
+    </svg>
+  </div>
+</article>
+<script>
+  import { motionLevel } from '@leape/design-system/motion';
+  import { WAVE_MOTION, WAVE_SPEED, corePath, layerPath } from '../lib/tide-wave';
+  // requestAnimationFrame updates the path data, nothing else; it runs only while the card is
+  // in view and the tab is visible. "reduced" slows and calms the motion as in the Tides
+  // concept, "off" keeps the first frame.
+  for (const svg of document.querySelectorAll<SVGSVGElement>('.tides-wave__svg')) {
+    const layers = [...svg.querySelectorAll<SVGPathElement>('path[data-layer]')];
+    const core = svg.querySelector<SVGPathElement>('path[data-core]');
+    if (!core) continue;
+    let time = 0;
+    let last = 0;
+    let raf = 0;
+    let inView = false;
+    const paint = (level: keyof typeof WAVE_MOTION) => {
+      for (const el of layers)
+        el.setAttribute('d', layerPath(Number(el.dataset['layer']), time, level));
+      core.setAttribute('d', corePath(time, level));
+    };
+    const frame = (now: number) => {
+      const level = motionLevel();
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      time += dt * WAVE_SPEED * WAVE_MOTION[level].speed;
+      paint(level);
+      raf = level === 'off' ? 0 : requestAnimationFrame(frame);
+    };
+    const update = () => {
+      const run = inView && !document.hidden;
+      if (run && !raf) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+      } else if (!run && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    new IntersectionObserver(([entry]) => {
+      inView = entry?.isIntersecting ?? false;
+      update();
+    }).observe(svg);
+    document.addEventListener('visibilitychange', update);
+    // The motion setting of the site or the system can change while the page is open.
+    new MutationObserver(update).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-motion'],
+    });
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', update);
+  }
+</script>

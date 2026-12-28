@@ -1082,6 +1082,38 @@ body.has-rail {
   }
 }
 
+/* Tides, inactive until its case study exists (Lea, 29.12.2026): no link, so no hover or
+   focus state; the line "Coming soon" names it in words. The media area shows the animated
+   wave of the Tides start screen on a light turquoise surface in the wave's hue (Lea). */
+.project-card__soon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: 0;
+  white-space: nowrap;
+}
+.project-card--soon:hover {
+  border-color: hsl(var(--border));
+}
+.tides-wave {
+  --tides-wave-surface: 182 36% 93%;
+  background: hsl(var(--tides-wave-surface));
+}
+:root[data-theme='dark'] .tides-wave {
+  --tides-wave-surface: 184 28% 17%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tides-wave {
+    --tides-wave-surface: 184 28% 17%;
+  }
+}
+/* Positioned like the screenshots, so the square viewBox is centred in the area. */
+.tides-wave__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 /* Metric (provisional until the design system's Metric component, task 2.3) */
 
 .metric p {
