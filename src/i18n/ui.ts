@@ -36,6 +36,8 @@ const de = {
   'page.cv': 'Lebenslauf',
   'page.imprint': 'Impressum',
   'page.privacy': 'Datenschutz',
+  'legal.translationNote':
+    'Dies ist eine Übersetzung. Rechtlich verbindlich ist die deutsche Fassung.',
   'page.print': 'Portfolio (Druckfassung)',
   'page.printCv': 'Lebenslauf (Druckfassung)',
   'placeholder.note': 'Platzhalter: Inhalte folgen.',
@@ -221,6 +223,7 @@ const en: Dictionary = {
   'page.cv': 'CV',
   'page.imprint': 'Imprint',
   'page.privacy': 'Privacy',
+  'legal.translationNote': 'This is a translation. Only the German version is legally binding.',
   'page.print': 'Portfolio (print version)',
   'page.printCv': 'CV (print version)',
   'placeholder.note': 'Placeholder: content follows.',

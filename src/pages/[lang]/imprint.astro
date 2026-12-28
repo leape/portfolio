@@ -1,11 +1,92 @@
 ---
-import PlaceholderPage from '../../components/PlaceholderPage.astro';
+import LegalAddress from '../../components/LegalAddress.astro';
+import LegalPage from '../../components/LegalPage.astro';
+import { getContent } from '../../lib/content/load';
 import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
 import { t } from '../../i18n/ui';
-
 export const getStaticPaths = localeStaticPaths;
-
 const locale = localeFromParams(Astro.params);
+const { profile } = getContent();
 ---
 
-<PlaceholderPage locale={locale} path="/imprint/" title={t(locale, 'page.imprint')} />
+<LegalPage locale={locale} path="/imprint/" title={t(locale, 'page.imprint')}>
+  {locale === 'de' ? (
+    <>
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <LegalAddress locale={locale} />
+
+      <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <p>{profile.name}, Anschrift wie oben.</p>
+
+      <h2>Haftung für Inhalte</h2>
+      <p>
+        Ich erstelle die Inhalte dieser Website mit Sorgfalt. Für die Richtigkeit, Vollständigkeit
+        und Aktualität der Inhalte übernehme ich jedoch keine Gewähr. Als Diensteanbieterin bin ich
+        nach den allgemeinen Gesetzen für eigene Inhalte auf diesen Seiten verantwortlich.
+      </p>
+
+      <h2>Haftung für Links</h2>
+      <p>
+        Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen
+        Einfluss habe. Für diese fremden Inhalte übernehme ich deshalb keine Gewähr. Für die Inhalte
+        der verlinkten Seiten ist stets die jeweilige Anbieterin oder der jeweilige Anbieter
+        verantwortlich. Die verlinkten Seiten habe ich zum Zeitpunkt der Verlinkung auf mögliche
+        Rechtsverstöße überprüft; rechtswidrige Inhalte waren nicht erkennbar. Eine dauerhafte
+        Kontrolle der verlinkten Seiten ist ohne konkrete Anhaltspunkte einer Rechtsverletzung nicht
+        zumutbar. Wenn mir Rechtsverletzungen bekannt werden, entferne ich die betroffenen Links
+        umgehend.
+      </p>
+
+      <h2>Urheberrecht</h2>
+      <p>
+        Die Inhalte und Werke auf dieser Website unterliegen dem deutschen Urheberrecht.
+        Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen
+        des Urheberrechts bedürfen der schriftlichen Zustimmung der jeweiligen Urheberin oder des
+        jeweiligen Urhebers. Gezeigte Projektarbeiten, Marken und Logos gehören den jeweiligen
+        Rechteinhabern und werden hier nur zur Darstellung meiner Arbeit verwendet.
+      </p>
+      <p>
+        Wenn dir eine Urheberrechtsverletzung auffällt, bitte ich um einen Hinweis. Sobald mir eine
+        Rechtsverletzung bekannt wird, entferne ich die betroffenen Inhalte umgehend.
+      </p>
+    </>
+  ) : (
+    <>
+      <h2>Information pursuant to Section 5 DDG</h2>
+      <LegalAddress locale={locale} />
+
+      <h2>Responsible for the content pursuant to Section 18 (2) MStV</h2>
+      <p>{profile.name}, address as above.</p>
+
+      <h2>Liability for content</h2>
+      <p>
+        I create the content of this website with care. However, I cannot guarantee that it is
+        correct, complete or up to date. As a service provider, I am responsible for my own content
+        on these pages under general law.
+      </p>
+
+      <h2>Liability for links</h2>
+      <p>
+        This website contains links to external third-party websites whose content I have no
+        influence on. I therefore cannot accept any liability for this content. The respective
+        provider or operator is always responsible for the content of linked pages. I checked the
+        linked pages for possible legal violations at the time of linking; no unlawful content was
+        apparent. Permanent monitoring of linked pages is not reasonable without concrete
+        indications of a violation. If I become aware of any violations, I will remove the links
+        concerned immediately.
+      </p>
+
+      <h2>Copyright</h2>
+      <p>
+        The content and works on this website are subject to German copyright law. Reproduction,
+        editing, distribution and any kind of use beyond the limits of copyright law require the
+        written consent of the respective author. Project work, trademarks and logos shown here
+        belong to their respective owners and are used only to present my work.
+      </p>
+      <p>
+        If you notice a copyright infringement, please let me know. As soon as I become aware of an
+        infringement, I will remove the content concerned immediately.
+      </p>
+    </>
+  )}
+</LegalPage>

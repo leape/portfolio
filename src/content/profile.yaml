@@ -36,3 +36,9 @@ contact:
   city: { de: Frankfurt/Rhein-Main, en: Frankfurt/Rhine-Main }
   country: { de: Deutschland, en: Germany }
   linkedin: https://www.linkedin.com/in/lea-perchermeier/
+# Postal address for the imprint and privacy policy only (§ 5 DDG requires a full address).
+# Not shown in the CV. For now without street (Lea, interim decision); add `street` later.
+address:
+  postalCode: '63322'
+  city: Rödermark
+  country: { de: Deutschland, en: Germany }
