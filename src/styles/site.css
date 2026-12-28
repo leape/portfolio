@@ -3635,6 +3635,27 @@ a.cv__contact-item:not([href]) {
 :root[data-motion='off'] .case-overlay[open] {
   animation: none;
 }
+/* Switching projects inside the overlay, e.g. between the DB chapters: the entry image fades
+   in instead of appearing at once (Lea, 28.12.2026). Opacity only, without movement, so it
+   stays for reduced motion like the other fades; motion "off" turns it off. */
+.case__hero[data-hero-fade] {
+  animation: case-hero-in var(--ds-duration-slow) var(--ds-ease-standard) both;
+}
+@keyframes case-hero-in {
+  from {
+    opacity: 0;
+  }
+}
+.case__hero[data-hero-fade='wait'] {
+  opacity: 0;
+  animation: none;
+}
+:root[data-motion='off'] .case__hero[data-hero-fade] {
+  animation: none;
+}
+:root[data-motion='off'] .case__hero[data-hero-fade='wait'] {
+  opacity: 1;
+}
 
 .case-overlay__bar {
   position: sticky;

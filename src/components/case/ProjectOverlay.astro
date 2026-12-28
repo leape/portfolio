@@ -121,13 +121,72 @@ const { projects } = getContent();
       }
     };
 
+    /** True when the site shows its dark scheme: ThemeSwitch sets data-theme, else the system. */
+    const isDark = () => {
+      const theme = document.documentElement.dataset['theme'];
+      return theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    };
+
+    /** The hero <img> of the current colour scheme in a case study, if it has a hero. */
+    const heroImage = (root: ParentNode) => {
+      const pictures = [...root.querySelectorAll<HTMLElement>('[data-case-hero] picture')];
+      const mode = isDark() ? 'dark' : 'light';
+      const picture = pictures.find((p) => p.dataset['heroMode'] === mode) ?? pictures[0];
+      return picture?.querySelector('img') ?? null;
+    };
+
+    /**
+     * Switching between the chapters of a project flickered: the new hero image is lazy and
+     * decoded asynchronously, so a frame without it was painted (Lea, 28.12.2026). The hero
+     * of the shown scheme now loads eagerly and decodes before the paint, and the heroes of
+     * the other chapters are loaded ahead. The hidden scheme stays lazy and is not loaded.
+     */
+    const preloaded = new Map<string, HTMLElement>();
+    const preloadChapters = () => {
+      for (const link of body.querySelectorAll<HTMLAnchorElement>(
+        '.case__chapter:not([aria-current])',
+      )) {
+        const slug = slugOf(new URL(link.href));
+        const key = `${slug}:${isDark() ? 'dark' : 'light'}`;
+        if (!slug || preloaded.has(key)) continue;
+        const picture = heroImage(
+          template(slug)?.content ?? document.createDocumentFragment(),
+        )?.parentElement;
+        if (!picture) continue;
+        const copy = picture.cloneNode(true) as HTMLElement;
+        copy.querySelector('img')?.setAttribute('loading', 'eager');
+        // Kept, not inserted: a detached picture still picks its source and loads it.
+        preloaded.set(key, document.importNode(copy, true));
+      }
+    };
+
     const render = (slug: string) => {
       const tpl = template(slug);
       if (!tpl) return;
-      body.replaceChildren(tpl.content.cloneNode(true));
+      const content = tpl.content.cloneNode(true) as DocumentFragment;
+      const hero = heroImage(content);
+      hero?.setAttribute('loading', 'eager');
+      hero?.setAttribute('decoding', 'sync');
+      // Switching to another project inside the open overlay: the entry image fades in
+      // instead of appearing at once (Lea, 28.12.2026).
+      const figure = content.querySelector<HTMLElement>('[data-case-hero]');
+      const fade = Boolean(figure && dialog.open && current && current !== slug);
+      body.replaceChildren(content);
+      if (fade && figure) {
+        // Not loaded yet (the very first switch, before the preload is done): the image area
+        // stays empty and fades in once the image is there, instead of popping in.
+        const ready = !hero || (hero.complete && hero.naturalWidth > 0);
+        figure.setAttribute('data-hero-fade', ready ? '' : 'wait');
+        if (!ready) {
+          const show = () => figure.setAttribute('data-hero-fade', '');
+          hero.addEventListener('load', show, { once: true });
+          hero.addEventListener('error', show, { once: true });
+        }
+      }
       name.textContent = tpl.dataset['name'] ?? '';
       dialog.setAttribute('aria-labelledby', tpl.dataset['titleId'] ?? 'case-title');
       current = slug;
+      preloadChapters();
     };
 
     const urlFor = (slug: string, hash: string) =>
