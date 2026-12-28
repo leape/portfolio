@@ -107,7 +107,7 @@ summary:                                # Req 4.2: Projekt, Rolle und Aufgabe
 facts:                                  # Steckbrief
   project: { de, en }
   kind: { de, en }
-  role: { de, en }                      # z. B. „Design Lead Design System“
+  role: { de, en }                      # z. B. „Design Lead des DB UX Design Systems“
   period: "2022–heute"
   team: { de, en }
   links: [{ label: I18n, href }]

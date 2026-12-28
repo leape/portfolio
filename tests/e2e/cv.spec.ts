@@ -116,6 +116,9 @@ for (const locale of ['de', 'en'] as const) {
     // Launch in January 2027 (Lea, 24.12.2026): the DB role is closed, the positioning has no
     // home greeting.
     expect(text).toContain('2022–2026');
+    // Job and role split (Lea, 26.12.2026): the job since 2022, the role 2022–2026.
+    expect(text).toContain(locale === 'de' ? 'seit 2022' : 'since 2022');
+    expect(text).toContain('Senior UX Design Manager');
     expect(text).not.toMatch(/2022–heute|2022–present|Ich bin Lea|I'm Lea/);
     // One internal entry: no "DB-intern" sub-list.
     await expect(cv.locator('#talks h3')).toHaveCount(0);

@@ -22,8 +22,10 @@ projects:
       # What Lea is responsible for in the system; how she fills the role is in the DB
       # experience line, so the two do not repeat (Lea, 24.12.2026, round 4). Source: case
       # summary ("von der Konzeption über die Figma-Library bis zur Qualität jeder Komponente").
-      de: Verantwortete Konzeption und Figma-Library des Systems, von den Design Tokens bis zur Qualität jeder Komponente.
-      en: Owned the system’s concept and Figma library, from the design tokens to the quality of every component.
+      # Follow-up round (Lea, 24.12.2026): subject-matter lead for design, not for the whole
+      # system (the overall lead role was a colleague's).
+      de: Verantwortete fachlich das Design des Systems, von der Konzeption über die Figma-Library bis zur Qualität jeder Komponente.
+      en: Subject-matter lead for the system’s design, from concept and the Figma library to the quality of every component.
     print:
       context:
         de: 'Ein System, das sich jedem digitalen Produkt der Bahn anpasst: Foundation mit Design Tokens, Komponenten, Patterns und Templates und die Dokumentation.'
@@ -80,8 +82,9 @@ entries:
   # Real title stays (Q23–Q26); employer from the newest PDF (Lea, 24.12.2026). The role ends
   # before the launch in January 2027 (Lea, 24.12.2026), so the period closes with 2026 and
   # the lines are in the past tense. Open: exact end (month or "Ende 2026").
-  # Official job title still open: the 2024 PDF says "UX Visual Designer (Design Lead @ DB UX
-  # Design System)"; Lea keeps "Design Lead Design System" until she knows (24.12.2026).
+  # Official job title (Lea, follow-up round 24.12.2026): "Senior UX Design Manager" at DB
+  # Fernverkehr AG since 2022, still employed; the role "Design Lead des DB UX Design Systems" ran
+  # 2022–2026. Two entries (Lea, 26.12.2026): the job without lines, the role with them.
   # Web lines (summary) and print lines (highlights) in the same terse style without "ich",
   # verb first (Lea, 24.12.2026, round 3; replaces the first person in the web CV).
   # Round 4 (Lea, 24.12.2026): how Lea fills the role, not what the system contains (that is
@@ -89,8 +92,12 @@ entries:
   # Design und Entwicklung voran"), skills.yaml governance ("Den Design-Review-Prozess im
   # Team habe ich geprägt"), design-lead ("Onboardings") and community ("halte Vorträge,
   # gestalte Community-Events mit und arbeite Rückmeldungen aus der DB-Community ein").
+  - period: { de: seit 2022, en: since 2022 }
+    title: { de: Senior UX Design Manager, en: Senior UX Design Manager }
+    organisation: DB Fernverkehr AG
+    kind: work
   - period: { de: '2022–2026', en: '2022–2026' }
-    title: { de: Design Lead Design System, en: Design Lead Design System }
+    title: { de: Design Lead des DB UX Design Systems, en: Design Lead of the DB UX Design System }
     organisation: DB Fernverkehr AG, DB Design System
     kind: work
     summary:
@@ -102,8 +109,10 @@ entries:
       # Onboardings for new team members and for the community (Lea, 24.12.2026).
       - de: Prägte den Design-Review-Prozess und gab Onboardings ins Design System, für neue Kolleg*innen im Team und für die Community
         en: Shaped the design review process and ran onboardings into the design system, for new team members and for the community
-      - de: Brachte die Nutzer*innen des Systems mit Vorträgen und Community-Events zusammen und arbeitete ihre Rückmeldungen ein
-        en: Brought the system’s users together through talks and community events and worked their feedback into the system
+      # Follow-up round: "gestaltete mit" like skills.yaml community; the DB Design Community
+      # itself was not Lea's responsibility.
+      - de: Hielt Vorträge, gestaltete Community-Events mit und arbeitete die Rückmeldungen der Nutzer*innen ein
+        en: Gave talks, helped run community events and worked users’ feedback into the system
     # No figures on the position (Lea, 24.12.2026): the results live in the projects.
   # Ended 2022, so it keeps its lines (brief critique 1).
   - period: { de: '2015–2022', en: '2015–2022' }

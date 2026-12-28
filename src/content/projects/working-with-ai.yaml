@@ -51,7 +51,7 @@ facts:
   logo: { id: db, replaces: DB }
   kind: { de: Berufliches Projekt, en: Professional project }
   client: { de: Deutsche Bahn, en: Deutsche Bahn }
-  role: { de: Design Lead, en: Design Lead }
+  role: { de: Design Lead des DB UX Design Systems, en: Design Lead of the DB UX Design System }
   period: { de: '2022–2026', en: '2022–2026' }
 problem:
   business:
@@ -158,8 +158,8 @@ takeaways:
       de: 'Erst standardisieren, dann automatisieren. KI verstärkt den Prozess, den sie vorfindet.'
       en: 'Standardise first, then automate. AI amplifies the process it finds.'
     impact:
-      de: 'Eine Design Review dauert 15 Minuten statt einer Stunde, Release Notes mit Changelog und Teams-Post 5 Minuten statt zwei Stunden. 68 Prüfregeln machen jede Review gleich gründlich.'
-      en: 'A design review takes 15 minutes instead of an hour, release notes with changelog and Teams post 5 minutes instead of two hours. 68 checks make every review equally thorough.'
+      de: 'Eine Design Review dauert 15 Minuten statt einer Stunde, Release Notes mit Changelog und Teams-Post 5 Minuten statt zwei Stunden. Mehr als 60 Prüfregeln machen jede Review gleich gründlich.'
+      en: 'A design review takes 15 minutes instead of an hour, release notes with changelog and Teams post 5 minutes instead of two hours. More than 60 checks make every review equally thorough.'
   - thesis:
       de: 'Die KI führt aus, die Verantwortung bleibt beim Menschen.'
       en: 'AI does the work, people keep the responsibility.'

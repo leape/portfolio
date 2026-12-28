@@ -40,8 +40,8 @@ heroImage:
 # Project, Lea’s role and task, key figures (Requirement 4.2, Input Lea 20.12.2026).
 summary:
   text:
-    de: 'Als **Design Lead** habe ich von 2022 bis 2026 das **Design des gesamten DB Design Systems** verantwortet, von der Konzeption über die **Figma-Library** bis zur Qualität jeder Komponente. Das System umfasst die **Foundation** mit **Design Tokens**, über die es sich per Theme an jede Marke anpasst, **Komponenten, Patterns und Templates** und die **Dokumentation**. Die Grundentscheidungen habe ich mit dem Team aus Design und Entwicklung vorangetrieben.'
-    en: 'As **design lead** I was responsible for the **design of the whole DB Design System** from 2022 to 2026, from concept and the **Figma library** to the quality of every component. The system covers the **foundation** with **design tokens**, which make it themeable for every brand, **components, patterns and templates**, and the **documentation**. I drove the core decisions with the design and development team.'
+    de: 'Als **Design Lead** war ich von 2022 bis 2026 **fachlich für das Design des DB Design Systems** verantwortlich, von der Konzeption über die **Figma-Library** bis zur Qualität jeder Komponente. Das System umfasst die **Foundation** mit **Design Tokens**, über die es sich per Theme an jede Marke anpasst, **Komponenten, Patterns und Templates** und die **Dokumentation**. Die Grundentscheidungen habe ich mit dem Team aus Design und Entwicklung vorangetrieben.'
+    en: 'As **design lead** I was the **subject-matter lead for the design of the DB Design System** from 2022 to 2026, from concept and the **Figma library** to the quality of every component. The system covers the **foundation** with **design tokens**, which make it themeable for every brand, **components, patterns and templates**, and the **documentation**. I drove the core decisions with the design and development team.'
   metrics: [ds-products, ds-users, ds-savings]
 facts:
   project: { de: DB Design System, en: DB Design System }
@@ -49,7 +49,8 @@ facts:
   logo: { id: db, replaces: DB }
   kind: { de: Berufliches Projekt, en: Professional project }
   client: { de: Deutsche Bahn, en: Deutsche Bahn }
-  role: { de: Design Lead, en: Design Lead }
+  # Role, not the job title (Senior UX Design Manager, in the CV).
+  role: { de: Design Lead des DB UX Design Systems, en: Design Lead of the DB UX Design System }
   period: { de: '2022–2026', en: '2022–2026' }
   links:
     - label: { de: design-system.deutschebahn.com, en: design-system.deutschebahn.com }

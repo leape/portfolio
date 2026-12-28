@@ -93,7 +93,7 @@ Jeder Schritt endet in lauffähigem Code. Unteraufgaben mit `*` sind optionale T
     - _Requirements: 5.1, 5.2, 5.5, 5.6_
   - [ ] 6.2 `SkillProfile` auf der Startseite (Kurzfassung) und vollständig auf `/cv/`, jeder Skill mit Link zu seinen Belegen
     - _Requirements: 1.4, 5.3, 5.5_
-  - [ ] 6.3 `cv.yaml` aus `export-portfolio-alt/content/seiten/lea/` übernehmen und aktualisieren (Design Lead Design System seit 2022), Route `/[lang]/cv/`
+  - [ ] 6.3 `cv.yaml` aus `export-portfolio-alt/content/seiten/lea/` übernehmen und aktualisieren (Design Lead des DB UX Design Systems seit 2022), Route `/[lang]/cv/`
     - _Requirements: 1.3_
   - [ ] 6.4 `profile.yaml` mit Hero, About nach Muster und Kontakt (`hallo@lea-perchermeier.de`)
     - _Requirements: 1.2, 1.6_

@@ -83,7 +83,7 @@ Grundlagen:
       - Kapitel 2 „Mit KI am System arbeiten“: KDB, Kiro-Power `db-ux-ds-design`, Projektmanagement mit Kiro und die Figma-Plugins (DB Custom Color Importer, DB Logo Importer, DB Figma Release, DB Icon Studio), die mit KI entstanden sind
    2. Die Startseite zeigt das Fokusprojekt als einen Block mit beiden Kapiteln; jede Case Study eines Kapitels zeigt eine Kapitel-Navigation
 2. THE Site SHALL bei jedem Hauptprojekt außer dem Fokusprojekt in einem Satz zeigen, wie es auf das Fokusprojekt einzahlt
-3. WHERE die Case Study zum DB UX Design System angezeigt wird, THE Site SHALL Leas Rolle „Design Lead Design System“ und ihre Beiträge nach `docs/anteil-design-system.md` (Teil A) nennen und klar von der Arbeit des Teams abgrenzen
+3. WHERE die Case Study zum DB UX Design System angezeigt wird, THE Site SHALL Leas Rolle „Design Lead des DB UX Design Systems“ und ihre Beiträge nach `docs/anteil-design-system.md` (Teil A) nennen und klar von der Arbeit des Teams abgrenzen
 4. WHERE ein Beitrag vollständig von Lea stammt (Plugins, Power, Initiierung und Erstbefüllung der KDB), THE Site SHALL das ausdrücklich so ausweisen
 5. THE Site SHALL den DB Icon Exporter höchstens als Nebenpunkt in der Plugin-Case-Study zeigen
 6. WHERE Lea Tides als vorzeigbar freigibt, THE Site SHALL Tides als Case Study „App, mit KI gebaut“ aufnehmen, mit der Entscheidung, warum und wofür KI eingesetzt wurde; bis dahin SHALL die Site Tides und das eigene Design System nicht als eigenes Projekt führen
@@ -268,4 +268,4 @@ Sie heißt LeAI. Ihr Visual steht noch aus.
 - **Stack:** Astro als statische Site, React nur für interaktive Teile.
 - **Design-System-Paket:** `leape/design-system` ist privat und wird trotzdem genutzt. Fehlende Bausteine dürfen im Design System selbst weiterentwickelt werden.
 - **Persona:** heißt LeAI.
-- **Rolle bei der DB:** Design Lead Design System seit 2022. Die Arbeit am DB UX Design System begann 2022.
+- **Rolle bei der DB:** Design Lead des DB UX Design Systems seit 2022. Die Arbeit am DB UX Design System begann 2022.

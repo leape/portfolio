@@ -64,9 +64,11 @@ if (toolField.skills.length > 0) {
   explorerFields.splice(softSkills >= 0 ? softSkills : explorerFields.length, 0, toolField);
 }
 
-// Milestones: the DB role, the agency years as one line, and the studies.
+// Milestones: the DB role, the agency years as one line, and the studies. The DB role is the
+// entry with the system (Design Lead des DB UX Design Systems 2022–2026), not the job entry "Senior UX
+// Design Manager seit 2022" above it (Lea, 26.12.2026).
 const db = cv.entries.find(
-  (e) => e.kind === 'work' && orgText(e.organisation, 'de').includes('DB'),
+  (e) => e.kind === 'work' && orgText(e.organisation, 'de').includes('DB Design System'),
 );
 const agency = cv.entries.filter((e) => e.organisation === 'Scholz & Volkmer');
 const study = cv.entries.find((e) => e.kind === 'education');

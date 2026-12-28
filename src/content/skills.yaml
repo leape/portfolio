@@ -360,13 +360,13 @@ fields:
           de: [strategie, strategisches denken, design-strategie, roadmap, business-ziele]
           en: [strategy, strategic thinking, design strategy, roadmap, business goals]
         evidence: [db-design-system#summary]
-      # Source: Design Lead Design System since 2022; Scholz & Volkmer: design lead and project
+      # Source: Design Lead of the DB UX Design System since 2022; Scholz & Volkmer: design lead and project
       # lead, led junior art directors; onboarding documents and onboardings (Lea, 20.12.2026)
       - id: design-lead
         label: { de: Design Leadership und Projektleitung, en: Design leadership and project lead }
         context:
-          de: 'Ich gebe die gestalterische Richtung vor und halte sie zusammen, auch wenn viele Menschen beteiligt sind. Beim DB Design System habe ich als Design Lead Onboardings ins Design System gegeben, für neue Kolleg*innen im Team und für die Community. Bei Scholz & Volkmer habe ich Kundenprojekte als Design Lead und Projektleiterin geführt.'
-          en: 'I set the design direction and hold it together, even when many people are involved. At the DB Design System I ran onboardings into the design system as design lead, for new team members and for the community. At Scholz & Volkmer I led client projects as design lead and project lead.'
+          de: 'Ich halte die gestalterische Linie zusammen, auch wenn viele Menschen beteiligt sind. Beim DB Design System war ich als Design Lead fachlich für das Design verantwortlich, ohne disziplinarische Führung, und habe Onboardings ins Design System gegeben, für neue Kolleg*innen im Team und für die Community. Bei Scholz & Volkmer habe ich Kundenprojekte als Design Lead und Projektleiterin geführt.'
+          en: 'I hold the design line together, even when many people are involved. At the DB Design System I was the subject-matter lead for design, without line management, and ran onboardings into the design system, for new team members and for the community. At Scholz & Volkmer I led client projects as design lead and project lead.'
         synonyms:
           de: [design lead, lead, leitung, projektleitung, führung, mentoring, onboarding]
           en: [design lead, lead, project lead, leadership, mentoring, onboarding]

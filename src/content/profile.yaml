@@ -1,7 +1,7 @@
 # Profile: hero, about, contact (Requirement 1). Texts marked [TODO] still need Lea's approval.
 name: Lea Perchermeier
-# Target role as the headline (CV questions Q1 C, Q2, Lea 23.12.2026). "Senior" only here,
-# never as a past job title. "Design System Specialist" added (Lea, 24.12.2026); one title
+# Target role as the headline (CV questions Q1 C, Q2, Lea 23.12.2026). The official DB job
+# title "Senior UX Design Manager" (Lea, follow-up round 24.12.2026) is in the CV and LeAI. "Design System Specialist" added (Lea, 24.12.2026); one title
 # line, the same in de and en.
 role:
   de: Senior Design Engineer · Design System Specialist
