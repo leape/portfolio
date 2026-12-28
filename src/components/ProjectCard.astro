@@ -127,13 +127,16 @@ const imageSizes =
   </div>
   {cardImage && (
     <div class="project-card__media" aria-hidden="true">
-      {/* Wide screenshot; the mobile one replaces it when the area gets narrow (site.css). */}
+      {/* Wide screenshot; the mobile one replaces it when the area gets narrow (site.css).
+          Chapter 1 is open when the page loads, so its image is fetched first (Lea,
+          28.12.2026: it appeared late once the other screenshots loaded too). */}
       <div class="project-card__shot project-card__shot--wide">
         <ThemedImage
           slide={cardImage}
           class="project-card__image"
           sizes={imageSizes}
           widths={[480, 960, 1440]}
+          priority={variant === 'chapter' && chapter === 1}
         />
       </div>
       {cardImageMobile && (

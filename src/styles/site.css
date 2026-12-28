@@ -998,6 +998,9 @@ body.has-rail {
     column-gap: var(--ds-space-6);
   }
 
+  /* The image fades in slower and only once the card has nearly reached its width, so the
+     crossfade from the narrow to the wide screenshot (about 300–450 ms) is mostly done while
+     it is still hidden (Lea, 28.12.2026: the swap flickered, mainly on chapter 2). */
   .chapter-grid:not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
     > .project-card:nth-child(1)
     .project-card__media,
@@ -1005,7 +1008,27 @@ body.has-rail {
     > .project-card:nth-child(2)
     .project-card__media {
     opacity: 1;
-    transition: opacity 250ms ease 150ms;
+    transition: opacity 400ms ease 350ms;
+  }
+
+  /* Both screenshots stay rendered and crossfade instead of switching with display, so a
+     swap while the image is visible (closing card, resizing) is soft, and both are loaded
+     before they are needed. The hidden colour scheme still stays unloaded. */
+  .chapter-grid .project-card__shot {
+    transition: opacity 250ms ease;
+  }
+  .chapter-grid .project-card__shot--narrow {
+    display: block;
+    opacity: 0;
+  }
+  @container (max-aspect-ratio: 9 / 10) {
+    .chapter-grid .project-card__shot--wide:has(+ .project-card__shot--narrow) {
+      display: block;
+      opacity: 0;
+    }
+    .chapter-grid .project-card__shot--narrow {
+      opacity: 1;
+    }
   }
 }
 

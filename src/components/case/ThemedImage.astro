@@ -18,12 +18,16 @@ type Props = {
   class?: string;
   sizes?: string;
   widths?: number[];
+  /** Fetch first, e.g. for the image that is open when the page loads. Stays lazy, so the
+   *  hidden colour scheme is still not loaded. */
+  priority?: boolean;
 };
 const {
   slide,
   class: imageClass = 'case__visual-image',
   sizes = '(min-width: 48rem) 40rem, 100vw',
   widths = [480, 960, 1440, 1920],
+  priority = false,
 } = Astro.props;
 
 const common = {
@@ -32,6 +36,7 @@ const common = {
   formats: ['avif', 'webp'] as ('avif' | 'webp')[],
   alt: slide.alt,
   loading: 'lazy' as const,
+  ...(priority ? { fetchpriority: 'high' as const } : {}),
 };
 ---
 
