@@ -65,6 +65,12 @@ const { projects } = getContent();
     /** URL to go to after closing instead of history.back() (links to the home page). */
     let afterClose: string | null = null;
     let closingByHistory = false;
+    /**
+     * Set while a project opened from the CV is shown: closing it returns to the CV at the
+     * same scroll position instead of the home page. The project gets its own history
+     * entry, so Back does the same.
+     */
+    let returnTo: { slug: string; scrollTop: number; href: string | null } | null = null;
 
     /** Everything except the rail and the overlay itself. */
     const background = () =>
@@ -87,7 +93,7 @@ const { projects } = getContent();
         !document.querySelector('.ds-dialog[data-state="open"]')
       ) {
         event.preventDefault();
-        dialog.close();
+        requestClose();
       }
     });
 
@@ -124,8 +130,39 @@ const { projects } = getContent();
       current = slug;
     };
 
-    const open = (slug: string, hash: string) => {
-      const url = slug === 'cv' ? `${cvPath}${hash}` : `${workPrefix}${slug}/${hash}`;
+    const urlFor = (slug: string, hash: string) =>
+      slug === 'cv' ? `${cvPath}${hash}` : `${workPrefix}${slug}/${hash}`;
+
+    /** Closes the overlay, or goes back to the CV when the project was opened from there. */
+    function requestClose() {
+      if (returnTo) history.back();
+      else dialog?.close();
+    }
+
+    /** Remembers where the reader was in the CV before a project from it replaces it. */
+    const leaveCv = (href: string | null) => {
+      returnTo = { slug: 'cv', scrollTop: dialog.scrollTop, href };
+    };
+
+    /** Shows the CV again where the reader left it and focuses the project link. */
+    const restore = () => {
+      if (!returnTo) return;
+      const { slug, scrollTop, href } = returnTo;
+      returnTo = null;
+      render(slug);
+      const link = href
+        ? [...body.querySelectorAll<HTMLAnchorElement>('a[href]')].find(
+            (a) => a.getAttribute('href') === href,
+          )
+        : undefined;
+      (link ?? dialog.querySelector<HTMLElement>('[data-case-close]'))?.focus({
+        preventScroll: true,
+      });
+      dialog.scrollTo({ top: scrollTop });
+    };
+
+    const open = (slug: string, hash: string, href: string | null = null, push = true) => {
+      const url = urlFor(slug, hash);
       if (!dialog.open) {
         opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         render(slug);
@@ -135,6 +172,15 @@ const { projects } = getContent();
         setBackgroundInert(true);
         document.documentElement.classList.add('ds-scroll-locked');
         dialog.querySelector<HTMLElement>('[data-case-close]')?.focus();
+        if (push) history.pushState({ caseOverlay: true }, '', url);
+      } else if (returnTo && slug === returnTo.slug && !hash) {
+        // A link back to the CV while a project from it is open: same as closing the project.
+        history.back();
+        return;
+      } else if (current === 'cv' && slug !== 'cv') {
+        // A project from the CV gets its own entry, so closing it and Back return to the CV.
+        leaveCv(href);
+        render(slug);
         history.pushState({ caseOverlay: true }, '', url);
       } else {
         if (slug !== current) render(slug);
@@ -149,6 +195,7 @@ const { projects } = getContent();
       document.documentElement.classList.remove('ds-scroll-locked');
       body.replaceChildren();
       current = null;
+      returnTo = null;
       if (afterClose) {
         history.replaceState(null, '', afterClose);
         const id = new URL(afterClose, location.href).hash.slice(1);
@@ -163,13 +210,27 @@ const { projects } = getContent();
       closingByHistory = false;
     });
 
-    dialog.querySelector('[data-case-close]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-case-close]')?.addEventListener('click', requestClose);
 
-    // Back button while the overlay is open closes it.
     window.addEventListener('popstate', () => {
+      const slug = slugOf(new URL(location.href));
       if (dialog.open) {
-        closingByHistory = true;
-        dialog.close();
+        if (returnTo && slug === returnTo.slug) {
+          // Back from a project that was opened from the CV.
+          restore();
+        } else if (current === 'cv' && slug && slug !== 'cv') {
+          // Forward from the CV to the project opened from it.
+          leaveCv(null);
+          render(slug);
+          scrollToHash(location.hash);
+        } else {
+          // Back button while the overlay is open closes it.
+          closingByHistory = true;
+          dialog.close();
+        }
+      } else if (slug && history.state?.caseOverlay) {
+        // Back or forward onto an overlay entry, e.g. after "All work" in a CV project.
+        open(slug, location.hash, null, false);
       }
     });
 
@@ -182,7 +243,7 @@ const { projects } = getContent();
       const slug = slugOf(url);
       if (slug) {
         event.preventDefault();
-        open(slug, url.hash);
+        open(slug, url.hash, link.getAttribute('href'));
       } else if (dialog.open && url.origin === location.origin && url.pathname === homePath) {
         // "All work" and other home links: close the overlay, then jump.
         event.preventDefault();

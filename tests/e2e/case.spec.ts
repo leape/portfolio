@@ -160,6 +160,36 @@ test('the CV opens in the overlay from the home page', async ({ page }) => {
   await expect(page).toHaveURL(/\/de\/(#[a-z-]+)?$/);
 });
 
+test('a project opened from the CV overlay returns to the CV when closed', async ({ page }) => {
+  await page.goto('/de/');
+  await page.getByRole('link', { name: 'Gesamter Lebenslauf' }).click();
+  const overlay = page.getByRole('dialog');
+  const projectLink = overlay.locator('#projects a').first();
+  await projectLink.scrollIntoViewIfNeeded();
+  const scrollTop = await overlay.evaluate((d) => d.scrollTop);
+  const href = await projectLink.getAttribute('href');
+  await projectLink.click();
+  await expect(page).toHaveURL(/\/de\/work\/[a-z-]+\/$/);
+  await expect(overlay.locator('#cv-title')).toHaveCount(0);
+
+  // The close button leads back to the CV, at the same place, with focus on the link.
+  await overlay.getByRole('button', { name: 'Projekt schließen' }).click();
+  await expect(page).toHaveURL(/\/de\/cv\/$/);
+  await expect(overlay.locator('#cv-title')).toBeVisible();
+  await expect(overlay.locator(`#projects a[href="${href}"]`)).toBeFocused();
+  expect(Math.abs((await overlay.evaluate((d) => d.scrollTop)) - scrollTop)).toBeLessThan(2);
+
+  // Back from a project does the same, Escape on the CV then closes the overlay.
+  await overlay.locator('#projects a').first().click();
+  await expect(page).toHaveURL(/\/de\/work\/[a-z-]+\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/de\/cv\/$/);
+  await expect(overlay.locator('#cv-title')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(overlay).toBeHidden();
+  await expect(page).toHaveURL(/\/de\/(#[a-z-]+)?$/);
+});
+
 test('the anchor navigation follows the section in view and jumps on click', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/de/work/db-design-system/');
