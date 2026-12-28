@@ -6,63 +6,146 @@ import { localizedPath, t, type Locale } from '../i18n/ui';
 // GitHub Pages serves this file for every unknown path, so the language of the requested
 // path is unknown at build time (M6, 24.12.2026). The frame (rail, footer) is English, the
 // site default; the copy is in both languages, and an inline script shows the German one
-// for paths under /de/. Without JavaScript the page stays English with a German line.
-const copies: { locale: Locale; other: Locale }[] = [
-  { locale: 'en', other: 'de' },
-  { locale: 'de', other: 'en' },
-];
+// for paths under /de/. Without JavaScript the page stays English.
+// Centred stack (Lea, 29.12.2026): 404, "PAGE NOT FOUND" sitting on the cradle bar, the
+// swinging cradle, one way home.
+const copies: Locale[] = ['en', 'de'];
 const balls = [1, 2, 3, 4, 5];
 ---
 
 <BaseLayout locale="en" path="/" noindex canonical={false} title={t('en', 'notFound.title')}>
   <script is:inline set:html={notFoundLocaleScript} />
   <section class="site-section not-found">
-    <div class="site-container not-found__grid">
-      {copies.map(({ locale, other }) => (
+    <div class="site-container not-found__inner">
+      {copies.map((locale) => (
         <div class="not-found__copy" data-copy={locale} lang={locale}>
-          <p class="hero__eyebrow">{t(locale, 'notFound.eyebrow')}</p>
-          <h1 class="not-found__title">{t(locale, 'notFound.heading')}</h1>
-          <p class="not-found__lead">{t(locale, 'notFound.lead')}</p>
-          <ul class="not-found__actions" role="list">
-            <li>
-              <a class="ds-button ds-button--outline" href={localizedPath(locale, '/')}>
-                {t(locale, 'notFound.back')}
-              </a>
-            </li>
-            <li>
-              <a class="ds-button ds-button--outline" href={`${localizedPath(locale, '/')}#work`}>
-                {t(locale, 'notFound.work')}
-              </a>
-            </li>
-            <li>
-              <a class="ds-button ds-button--outline" href={localizedPath(locale, '/ask/')}>
-                {t(locale, 'notFound.leai')}
-              </a>
-            </li>
-          </ul>
-          <p class="not-found__other" lang={other}>
-            {t(locale, 'lang.switch')}: {t(other, 'notFound.heading')}{' '}
-            <a href={localizedPath(other, '/')} hreflang={other}>
-              {t(other, 'notFound.back')} →
-            </a>
-          </p>
+          <h1 class="not-found__heading">
+            <span class="not-found__code">404</span>
+            <span class="not-found__title">{t(locale, 'notFound.title')}</span>
+          </h1>
+          <div class="not-found__stage" aria-hidden="true">
+            {/* Abstract Newton's cradle: five balls on strings, the outer two swing. */}
+            <svg class="cradle" viewBox="0 22 320 198" focusable="false">
+              <line class="cradle__bar" x1="52" y1="24" x2="268" y2="24" />
+              {balls.map((n) => {
+                const x = 52 + n * 36;
+                return (
+                  <g class={`cradle__ball cradle__ball--${n}`}>
+                    <line class="cradle__string" x1={x} y1="24" x2={x} y2="150" />
+                    <circle class="cradle__mass" cx={x} cy="168" r="18" />
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+          <a
+            class="ds-button ds-button--default ds-button--lg not-found__cta"
+            href={localizedPath(locale, '/')}
+          >
+            {t(locale, 'notFound.back')}
+          </a>
         </div>
       ))}
-      <div class="not-found__stage nest" aria-hidden="true">
-        {/* Abstract Newton's cradle: five balls on strings, the outer two swing. */}
-        <svg class="cradle" viewBox="0 0 320 220" focusable="false">
-          <line class="cradle__bar" x1="52" y1="24" x2="268" y2="24" />
-          {balls.map((n) => {
-            const x = 52 + n * 36;
-            return (
-              <g class={`cradle__ball cradle__ball--${n}`}>
-                <line class="cradle__string" x1={x} y1="24" x2={x} y2="150" />
-                <circle class="cradle__mass" cx={x} cy="168" r="18" />
-              </g>
-            );
-          })}
-        </svg>
-      </div>
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  import { motionLevel } from '@leape/design-system/motion';
+  import {
+    CRADLE_LIFT,
+    CRADLE_PIVOT_Y,
+    CRADLE_PIVOTS,
+    ballX,
+    dragBall,
+    loopState,
+    pushBall,
+    releaseCradle,
+    restingCradle,
+    stepCradle,
+    type Ball,
+  } from '../lib/cradle';
+
+  // Easter egg (Lea, 29.12.2026): the cradle becomes a real one. At full motion the
+  // simulation takes over the running CSS loop without a jump and lets it die down; at
+  // "reduced" and "off" it hangs still until someone drags a ball or taps one. Pointer
+  // only, the cradle stays decorative (aria-hidden). Without JavaScript the CSS loop runs.
+  for (const svg of document.querySelectorAll<SVGSVGElement>('svg.cradle')) {
+    const groups = [...svg.querySelectorAll<SVGGElement>('.cradle__ball')];
+    const full = motionLevel() === 'full';
+    const loopTime = Number(groups[0]?.getAnimations()[0]?.currentTime ?? 0) / 1000;
+    const balls: Ball[] = full ? loopState(loopTime) : restingCradle();
+    if (!full) balls[0]!.angle = CRADLE_LIFT;
+    svg.classList.add('cradle--live');
+
+    const render = () =>
+      groups.forEach((g, i) => {
+        g.style.transform = `rotate(${-balls[i]!.angle}rad)`;
+      });
+    render();
+
+    let running = false;
+    let last = 0;
+    let grab: { ball: number; x: number; y: number; time: number; moved: boolean } | null = null;
+    const frame = (now: number) => {
+      const moving = stepCradle(balls, (now - last) / 1000);
+      last = now;
+      render();
+      if (moving || grab) requestAnimationFrame(frame);
+      else running = false;
+    };
+    const start = () => {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(frame);
+    };
+    if (full) start();
+
+    const toSvg = (e: PointerEvent) => {
+      const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+        svg.getScreenCTM()?.inverse(),
+      );
+      return { x: point.x, y: point.y };
+    };
+
+    svg.addEventListener('pointerdown', (e) => {
+      const g = (e.target as Element).closest('.cradle__ball');
+      const ball = groups.indexOf(g as SVGGElement);
+      if (ball < 0) return;
+      e.preventDefault();
+      svg.setPointerCapture(e.pointerId);
+      svg.classList.add('cradle--grabbing');
+      const { x, y } = toSvg(e);
+      grab = { ball, x, y, time: e.timeStamp, moved: false };
+    });
+
+    svg.addEventListener('pointermove', (e) => {
+      if (!grab) return;
+      const { x, y } = toSvg(e);
+      if (!grab.moved && Math.hypot(x - grab.x, y - grab.y) < 4) return;
+      grab.moved = true;
+      // Angle of the line from the pivot to the pointer, positive to the right.
+      const angle = Math.atan2(x - CRADLE_PIVOTS[grab.ball]!, Math.max(1, y - CRADLE_PIVOT_Y));
+      dragBall(balls, grab.ball, angle, (e.timeStamp - grab.time) / 1000);
+      grab.time = e.timeStamp;
+      render();
+      start();
+    });
+
+    const letGo = (e: PointerEvent) => {
+      if (!grab) return;
+      if (!grab.moved) {
+        // A tap pushes the ball away from the side it was hit on.
+        pushBall(balls, grab.ball, toSvg(e).x < ballX(balls, grab.ball) ? 1 : -1);
+      }
+      // Held still for a moment before letting go: no throw.
+      releaseCradle(balls, grab.moved && e.timeStamp - grab.time > 60);
+      grab = null;
+      svg.classList.remove('cradle--grabbing');
+      start();
+    };
+    svg.addEventListener('pointerup', letGo);
+    svg.addEventListener('pointercancel', letGo);
+  }
+</script>

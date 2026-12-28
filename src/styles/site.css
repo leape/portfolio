@@ -4917,16 +4917,20 @@ picture.case__visual-picture--dark {
   }
 }
 
-/* 404 page (Lea, 24.12.2026): site frame, text and three ways back, an abstract Newton's
-   cradle on a filled (static) stage. Only the copy of the requested language shows. */
-.not-found__grid {
+/* 404 page (Lea, 24.12.2026; centred 29.12.2026): one centred stack in the site frame,
+   the big 404, "Page not found", the swinging cradle and one way home. Only the copy of
+   the requested language shows. */
+.not-found {
   display: grid;
-  gap: var(--ds-space-8);
   align-items: center;
+  min-height: min(48rem, 100svh);
 }
 
 .not-found__copy {
-  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   min-width: 0;
 }
 
@@ -4936,72 +4940,44 @@ picture.case__visual-picture--dark {
 }
 
 :root[data-locale='de'] .not-found__copy[data-copy='de'] {
-  display: block;
-}
-
-.not-found__title {
-  margin: 0 0 var(--ds-space-4);
-  font-family: var(--site-font-display);
-  font-size: clamp(var(--ds-text-3xl), 1.5rem + 2.5vw, 3rem);
-  letter-spacing: var(--ds-tracking-tighter);
-  line-height: 1.1;
-  text-wrap: balance;
-}
-
-.not-found__lead {
-  margin: 0 0 var(--ds-space-6);
-  font-size: var(--ds-text-lg);
-  color: hsl(var(--muted-foreground));
-}
-
-.not-found__actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-3);
-  margin: 0 0 var(--ds-space-6);
-  padding: 0;
-  list-style: none;
 }
 
-.not-found__actions .ds-button {
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.not-found__other {
+.not-found__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin: 0;
-  font-size: var(--ds-text-sm);
-  color: hsl(var(--muted-foreground));
+  font-family: var(--site-font-display);
 }
 
-.not-found__other a {
-  color: inherit;
+.not-found__code {
+  font-size: clamp(6rem, 3rem + 14vw, 13rem);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: var(--ds-tracking-tighter);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+/* In capitals, sitting directly on the cradle bar: the stage below starts at the bar. */
+.not-found__title {
+  margin-top: var(--ds-space-10);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-semibold);
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .not-found__stage {
-  grid-row: 1;
-  justify-self: center;
   width: 100%;
   max-width: 18rem;
-  background: hsl(var(--muted));
+  margin: var(--ds-space-1) 0 var(--ds-space-10);
 }
 
-@media (min-width: 48rem) {
-  .not-found__grid {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: var(--ds-space-12);
-  }
-
-  .not-found__copy {
-    grid-row: 1;
-    grid-column: 1;
-  }
-
-  .not-found__stage {
-    grid-row: 1;
-    grid-column: 2;
-    max-width: none;
-  }
+.not-found__cta {
+  white-space: nowrap;
+  text-decoration: none;
 }
 
 .cradle {
@@ -5019,6 +4995,11 @@ picture.case__visual-picture--dark {
 
 .cradle__bar {
   stroke-width: 2;
+}
+
+/* Trial (Lea, 29.12.2026): without the bar, the strings hang from the title. */
+.not-found .cradle__bar {
+  display: none;
 }
 
 .cradle__string {
@@ -5041,9 +5022,9 @@ picture.case__visual-picture--dark {
 
 .cradle__ball--1 {
   transform-origin: 88px 24px;
-  /* Static pose and end state: the first ball lifted to the left. */
+  /* Static pose: the first ball lifted to the left. */
   transform: rotate(32deg);
-  animation: cradle-first 1.4s 3 both;
+  animation: cradle-first 1.6s infinite;
 }
 
 .cradle__ball--2 {
@@ -5060,21 +5041,64 @@ picture.case__visual-picture--dark {
 
 .cradle__ball--5 {
   transform-origin: 232px 24px;
-  animation: cradle-last 1.4s 3 both;
+  animation: cradle-last 1.6s infinite;
 }
 
-/* Three swings, 4.2 s in total (under the 5 s of WCAG 2.2.2), transform only. */
+/* Endless loop (Lea, 29.12.2026), physics of the pendulum: θ(t) = θ₀ · cos(ωt).
+   The angle follows a cosine, so the speed is highest at the bottom and zero at the
+   turning point, with no hold there. One loop is one full period T, four quarters:
+   ball 1 falls (θ₀ → 0), ball 5 rises (0 → −θ₀) and falls back, ball 1 rises again.
+   Falling quarter: progress 1 − cos(π/2 · x), rising quarter: sin(π/2 · x). linear()
+   samples both curves exactly; the cubic-bezier before it is the classic easeInSine /
+   easeOutSine approximation for browsers without linear(). The middle balls stay still,
+   as in an ideal cradle. The period is slowed down from the real ~0.7 s for this size. */
 @keyframes cradle-first {
   0% {
     transform: rotate(32deg);
-    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+    animation-timing-function: linear(
+      0,
+      0.0048,
+      0.0192,
+      0.0431,
+      0.0761,
+      0.1181,
+      0.1685,
+      0.227,
+      0.2929,
+      0.3656,
+      0.4444,
+      0.5286,
+      0.6173,
+      0.7097,
+      0.8049,
+      0.902,
+      1
+    );
   }
-  25% {
-    transform: rotate(0deg);
-  }
+  25%,
   75% {
     transform: rotate(0deg);
-    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+    animation-timing-function: linear(
+      0,
+      0.098,
+      0.1951,
+      0.2903,
+      0.3827,
+      0.4714,
+      0.5556,
+      0.6344,
+      0.7071,
+      0.773,
+      0.8315,
+      0.8819,
+      0.9239,
+      0.9569,
+      0.9808,
+      0.9952,
+      1
+    );
   }
   100% {
     transform: rotate(32deg);
@@ -5082,21 +5106,76 @@ picture.case__visual-picture--dark {
 }
 
 @keyframes cradle-last {
-  0% {
-    transform: rotate(0deg);
-  }
+  0%,
   25% {
     transform: rotate(0deg);
-    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+    animation-timing-function: linear(
+      0,
+      0.098,
+      0.1951,
+      0.2903,
+      0.3827,
+      0.4714,
+      0.5556,
+      0.6344,
+      0.7071,
+      0.773,
+      0.8315,
+      0.8819,
+      0.9239,
+      0.9569,
+      0.9808,
+      0.9952,
+      1
+    );
   }
   50% {
     transform: rotate(-32deg);
-    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+    animation-timing-function: linear(
+      0,
+      0.0048,
+      0.0192,
+      0.0431,
+      0.0761,
+      0.1181,
+      0.1685,
+      0.227,
+      0.2929,
+      0.3656,
+      0.4444,
+      0.5286,
+      0.6173,
+      0.7097,
+      0.8049,
+      0.902,
+      1
+    );
   }
   75%,
   100% {
     transform: rotate(0deg);
   }
+}
+
+/* Interactive cradle (JavaScript): the script moves the balls, the CSS loop stops. The
+   transparent stroke widens the hit area of each ball to about 24 px. */
+.cradle--live .cradle__ball {
+  animation: none;
+}
+
+.cradle--live .cradle__mass {
+  cursor: grab;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: all;
+  touch-action: none;
+}
+
+.cradle--live.cradle--grabbing,
+.cradle--live.cradle--grabbing .cradle__mass {
+  cursor: grabbing;
 }
 
 :root[data-motion='off'] .cradle__ball,
