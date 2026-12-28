@@ -13,8 +13,41 @@ answers:
   - id: about
     question: { de: Erzähl mir etwas über dich, en: Tell me about yourself }
     variants:
-      de: [Wer bist du, Stell dich vor, Wer ist Lea, Was machst du, Erzähl von dir]
-      en: [Who are you, Introduce yourself, Who is Lea, What do you do]
+      de:
+        [
+          Wer bist du,
+          Stell dich vor,
+          Wer ist Lea,
+          Was machst du,
+          Erzähl von dir,
+          Hallo,
+          Hi,
+          Hey,
+          Moin,
+          Guten Tag,
+          Wer bist du eigentlich,
+          Beschreib dich,
+          Wie würdest du dich beschreiben,
+          Was für eine Designerin bist du,
+          Kurz zu dir,
+          Was ist deine Geschichte,
+        ]
+      en:
+        [
+          Who are you,
+          Introduce yourself,
+          Who is Lea,
+          What do you do,
+          Hello,
+          Hi,
+          Hey,
+          Good morning,
+          Describe yourself,
+          How would you describe yourself,
+          What kind of designer are you,
+          What is your story,
+          Tell me about you,
+        ]
     answer:
       de: 'Ich bin Lea, Design Engineer und Design System Specialist mit Wurzeln im UI- und Visual Design. Seit 2022 bin ich Senior UX Design Manager bei der DB Fernverkehr AG und war dort bis 2026 Design Lead des DB UX Design Systems, davor zwölf Jahre in der Art Direction bei Scholz & Volkmer. Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar.'
       en: 'I’m Lea, Design Engineer and Design System Specialist with roots in UI and visual design. Since 2022 I’ve been Senior UX Design Manager at DB Fernverkehr AG, and until 2026 I was Design Lead of the DB UX Design System there; before that I spent twelve years in art direction at Scholz & Volkmer. I create structure, think holistically and make complex relationships easy to take in.'
@@ -29,6 +62,7 @@ answers:
       de:
         [
           Werdegang,
+          Ausbildung,
           Was hast du vor der DB gemacht,
           Berufserfahrung,
           Studium,
@@ -36,6 +70,22 @@ answers:
           Jobtitel,
           Stellenbezeichnung,
           Was ist dein Jobtitel,
+          Was hast du studiert,
+          Wo hast du studiert,
+          Was hast du gelernt,
+          Welchen Abschluss hast du,
+          Abschluss,
+          Hochschule,
+          Uni,
+          Universität,
+          Studiengang,
+          MultiMediaArt,
+          FH Salzburg,
+          Beruflicher Hintergrund,
+          Bisherige Stationen,
+          Wo hast du vorher gearbeitet,
+          Qualifikation,
+          Lebensweg,
         ]
       en:
         [
@@ -46,6 +96,18 @@ answers:
           Scholz and Volkmer,
           Job title,
           What is your job title,
+          What did you study,
+          Where did you study,
+          Education,
+          Degree,
+          Which degree do you have,
+          University,
+          MultiMediaArt,
+          FH Salzburg,
+          Professional background,
+          Previous jobs,
+          Where did you work before,
+          Qualifications,
         ]
     answer:
       de: 'Ich habe MultiMediaArt an der FH Salzburg studiert und danach zwölf Jahre bei Scholz & Volkmer gearbeitet, zuletzt als Senior Art Director und Design Lead für Marken wie STIHL, ALDI SÜD und Riese & Müller. Seit 2022 bin ich Senior UX Design Manager bei der DB Fernverkehr AG, bis 2026 war ich dort Design Lead des DB UX Design Systems.'
@@ -70,6 +132,11 @@ answers:
           Deine Rolle als Design Lead,
           Wofür warst du verantwortlich,
           Was ist deine Rolle bei der DB,
+          Was macht eine Design Lead,
+          Welche Verantwortung hattest du,
+          Wie sah dein Arbeitsalltag aus,
+          Typischer Arbeitstag,
+          Was war dein Job beim DB Design System,
         ]
       en:
         [
@@ -78,6 +145,11 @@ answers:
           Your role as design lead,
           What were you responsible for,
           What is your role at DB,
+          What does a design lead do,
+          What did your day look like,
+          Typical working day,
+          What was your job at the DB Design System,
+          Which responsibilities did you have,
         ]
     answer:
       de: 'Als Design Lead war ich von 2022 bis 2026 fachlich für das Design des DB Design System verantwortlich, von der Konzeption bis zur Qualität jeder Komponente. Die Grundentscheidungen habe ich mit dem Umsetzungsteam aus Designer*innen und Entwickler*innen vorangetrieben und den Design-Review-Prozess geprägt. Dabei habe ich selbst aktiv mitgearbeitet, vom Aufbau der Figma-Library bis zum Design vieler Komponenten.'
@@ -93,8 +165,35 @@ answers:
   - id: leadership
     question: { de: Hast du Führungserfahrung?, en: Do you have leadership experience? }
     variants:
-      de: [Führung, Führungserfahrung, Hast du ein Team geleitet, Mentoring, Projektleitung]
-      en: [Leadership, Leadership experience, Have you led a team, Mentoring, Project lead]
+      de:
+        [
+          Führung,
+          Führungserfahrung,
+          Hast du ein Team geleitet,
+          Mentoring,
+          Projektleitung,
+          Hast du Mitarbeitende angeleitet,
+          Warst du Teamleitung,
+          Teamlead,
+          Teamleitung,
+          Hast du Leute angeleitet,
+          Nachwuchs fördern,
+          Juniors anleiten,
+        ]
+      en:
+        [
+          Leadership,
+          Leadership experience,
+          Have you led a team,
+          Mentoring,
+          Project lead,
+          Team lead,
+          Have you managed people,
+          People management,
+          Did you lead people,
+          Coaching juniors,
+          Have you mentored anyone,
+        ]
     answer:
       de: 'Bei Scholz & Volkmer habe ich Kundenprojekte als Design Lead und Projektleiterin geführt und Nachwuchs in der Art Direction sowie Praktikant*innen angeleitet. Beim DB Design System war ich fachlich für das Design verantwortlich, ohne disziplinarische Führung. Dort habe ich über gemeinsame Design-Regeln, gegenseitige Reviews und Zusammenarbeit auf Augenhöhe geführt.'
       en: 'At Scholz & Volkmer I led client projects as design lead and project lead and guided junior art directors and interns. At the DB Design System I was the subject-matter lead for design, without line management. There I led through shared design rules, mutual reviews and collaboration as equals.'
@@ -117,6 +216,12 @@ answers:
           Agentur oder Inhouse,
           Inhouse,
           Agentur vs Konzern,
+          Agenturerfahrung,
+          Was hast du in der Agentur gelernt,
+          Agentur vs DB,
+          Konzern oder Agentur,
+          Großunternehmen,
+          Kundenarbeit,
         ]
       en:
         [
@@ -125,6 +230,12 @@ answers:
           Agency or in-house,
           In-house,
           Agency vs corporate,
+          Agency experience,
+          What did you learn at the agency,
+          Agency vs DB,
+          Corporate or agency,
+          Large company,
+          Client work,
         ]
     answer:
       de: 'In der Agentur habe ich für ganz unterschiedliche Kund*innen gearbeitet, dort geht vieles schneller und die Entscheidungswege sind kürzer als in einem großen Unternehmen. Das DB Design System haben wir dagegen über fünf Jahre aufgebaut, mit vielen Beteiligten, deren Anforderungen wir zusammenbringen mussten. Design Systems habe ich in beiden aufgebaut, bei Scholz & Volkmer etwa für STIHL direct.'
@@ -146,6 +257,12 @@ answers:
           Andere Projekte,
           Projekte bei Scholz & Volkmer,
           Sketch Library,
+          Was hast du für STIHL gemacht,
+          Kundenprojekte,
+          Agenturprojekte,
+          Welche Projekte hast du noch gemacht,
+          Zeig mir andere Arbeiten,
+          Andere Arbeiten,
         ]
       en:
         [
@@ -155,6 +272,12 @@ answers:
           More projects,
           Projects at Scholz & Volkmer,
           Sketch library,
+          What did you do for STIHL,
+          Client projects,
+          Agency projects,
+          Which other projects have you done,
+          Show me other work,
+          Other work,
         ]
     answer:
       de: 'Bei Scholz & Volkmer habe ich von 2018 bis 2020 als Senior Art Director und Design Lead das Design System für STIHL direct aufgebaut und verantwortet, mit einer Library in Sketch. STIHL direct verbindet den Onlineshop mit der Produkt- und Markenwelt von STIHL und war der erste Kanal, der ganz auf dem neuen Corporate Design von STIHL aufbaut. Nachfolgende digitale Produkte von STIHL bauten auf dem Design System auf, zum Beispiel Newsletter, Corporate-Seite und Karriereseite.'
@@ -170,8 +293,37 @@ answers:
   - id: talks
     question: { de: Hältst du Vorträge?, en: Do you give talks? }
     variants:
-      de: [Vorträge, Talks, Konferenzen, Friends of Figma, Community Events, Speakerin]
-      en: [Talks, Conferences, Friends of Figma, Community events, Speaker]
+      de:
+        [
+          Vorträge,
+          Talks,
+          Konferenzen,
+          Friends of Figma,
+          Community Events,
+          Speakerin,
+          Bist du Speakerin,
+          Hast du schon Vorträge gehalten,
+          Sprichst du auf Konferenzen,
+          Meetups,
+          Präsentieren,
+          World Usability Day,
+          Vortrag,
+        ]
+      en:
+        [
+          Talks,
+          Conferences,
+          Friends of Figma,
+          Community events,
+          Speaker,
+          Are you a speaker,
+          Have you given talks,
+          Do you speak at conferences,
+          Meetups,
+          Presenting,
+          World Usability Day,
+          Talk,
+        ]
     answer:
       de: 'Ich habe auf Community-Events wie Friends of Figma und dem World Usability Day über Design Systems gesprochen, auch gemeinsam mit Kolleg*innen aus dem Team. Themen waren etwa ein multimodaler Systemansatz und Zusammenarbeitsmodelle über Teams hinweg. Alle Vorträge und Community-Events findest du im Lebenslauf.'
       en: 'I’ve spoken about design systems at community events such as Friends of Figma and World Usability Day, also together with colleagues from the team. Topics included a multimodal system approach and collaboration models across teams. All talks and community events are in my CV.'
@@ -183,8 +335,35 @@ answers:
   - id: languages
     question: { de: Welche Sprachen sprichst du?, en: Which languages do you speak? }
     variants:
-      de: [Sprachen, Sprichst du Englisch, Englischkenntnisse, Deutsch]
-      en: [Languages, Do you speak English, English skills, German]
+      de:
+        [
+          Sprachen,
+          Sprichst du Englisch,
+          Englischkenntnisse,
+          Deutsch,
+          Wie gut ist dein Englisch,
+          Kannst du Englisch,
+          Muttersprache,
+          Fremdsprachen,
+          Sprachkenntnisse,
+          Englisch,
+          Arbeitest du auf Englisch,
+          Sprichst du Deutsch,
+        ]
+      en:
+        [
+          Languages,
+          Do you speak English,
+          English skills,
+          German,
+          How good is your English,
+          Native language,
+          Foreign languages,
+          Language skills,
+          English,
+          Can you work in English,
+          Do you speak German,
+        ]
     answer:
       de: 'Deutsch ist meine Muttersprache, Englisch spreche ich im beruflichen Kontext fließend (B2/C1).'
       en: 'German is my native language, and I speak English fluently in a professional context (B2/C1).'
@@ -203,12 +382,25 @@ answers:
           Jahre Erfahrung,
           Wie viele Jahre Erfahrung hast du,
           Seit wann arbeitest du im Design,
+          Wie viel Erfahrung hast du,
+          Wie erfahren bist du,
+          Seit wann bist du Designerin,
+          Wie lange machst du das schon,
+          Wie lange bist du schon dabei,
+          Seniorität,
+          Wie senior bist du,
         ]
       en:
         [
           Years of experience,
           How many years of experience do you have,
           Since when have you worked in design,
+          How much experience do you have,
+          How experienced are you,
+          How long have you been doing this,
+          Seniority,
+          How senior are you,
+          Since when have you been a designer,
         ]
     answer:
       de: 'Seit 2006 arbeite ich im Design, zuerst freiberuflich parallel zum Studium, auch in der Webentwicklung. 2010 bin ich zu Scholz & Volkmer gegangen und war dort zwölf Jahre, zuletzt als Senior Art Director und in Projekten als Design Lead. Seit 2022 bin ich Senior UX Design Manager bei der DB Fernverkehr AG, bis 2026 war ich dort Design Lead des DB UX Design Systems.'
@@ -226,8 +418,33 @@ answers:
       }
     variants:
       de:
-        [Extensions, Erweiterungen, Reisendeninformation, Data Viz, Datenvisualisierung, Mobilität]
-      en: [Extensions, Passenger information, Data viz, Data visualisation, Mobility]
+        [
+          Extensions,
+          Erweiterungen,
+          Reisendeninformation,
+          Data Viz,
+          Datenvisualisierung,
+          Mobilität,
+          Hast du an Extensions gearbeitet,
+          Fahrgastinformation,
+          Diagramme,
+          Charts,
+          Was gibt es außer dem Core,
+          Weitere Libraries,
+        ]
+      en:
+        [
+          Extensions,
+          Passenger information,
+          Data viz,
+          Data visualisation,
+          Mobility,
+          Did you work on extensions,
+          Charts,
+          Diagrams,
+          Beyond the core,
+          Other libraries,
+        ]
     answer:
       de: 'Neben dem Core des DB Design System habe ich beim Aufbau von Extensions mitgeholfen, die auf seinen Grundlagen aufbauen. Dazu gehören die Figma-Library der Reisendeninformation und die Figma-Library für Datenvisualisierungen.'
       en: 'Beyond the core of the DB Design System I helped build extensions that sit on top of its foundations. These include the Figma library of the passenger information team and the Figma library for data visualisation.'
@@ -250,12 +467,25 @@ answers:
           Erzähl vom Design System,
           Was hast du bei der Bahn gemacht,
           Design System der Deutschen Bahn,
+          Was ist das DB UX Design System,
+          DB UX Design System,
+          DB Design System,
+          Design System der Bahn,
+          Woran hast du bei der DB gearbeitet,
+          Was hast du bei der Deutschen Bahn gemacht,
+          Erzähl mir vom DB Design System,
         ]
       en:
         [
           What is the DB Design System,
           Tell me about the design system,
           What did you do at Deutsche Bahn,
+          What is the DB UX Design System,
+          DB UX Design System,
+          DB Design System,
+          Deutsche Bahn design system,
+          What did you work on at DB,
+          What did you do at DB,
         ]
     answer:
       de: 'Von 2022 bis 2026 war ich Design Lead des DB UX Design Systems und fachlich für das Design verantwortlich, in einem Umsetzungsteam aus mehreren Designer*innen und Entwickler*innen. Ich war an den Grundentscheidungen beteiligt, vom Adaptive-Konzept über die Token-Struktur bis zur Dokumentationsplattform. Ab 2024 lag mein Fokus darauf, Komponenten für Design und Entwicklung gleichwertig bereitzustellen, synchron und mit demselben Aufbau.'
@@ -285,6 +515,11 @@ answers:
           Dein Anteil am DB Design System,
           Was hast du selbst gebaut,
           Welche Entscheidungen hast du getroffen,
+          Was genau hast du beigetragen,
+          Woran hast du konkret gearbeitet,
+          Was davon ist von dir,
+          Dein Beitrag,
+          Beitrag,
         ]
       en:
         [
@@ -292,6 +527,11 @@ answers:
           Your part in the DB Design System,
           What did you build yourself,
           Which decisions did you make,
+          What exactly did you contribute,
+          What part was yours,
+          What did you work on specifically,
+          Your contribution,
+          Contribution,
         ]
     answer:
       de: 'Ich war an den Grundentscheidungen beteiligt, vom Adaptive-Konzept und der Token-Struktur bis zum Aufbau der Design Library und vieler Komponenten. Dazu kam übergreifende Konzeptarbeit, etwa am Design-Review-Prozess und an der Dokumentationsplattform. Die Wissensdatenbank habe ich initiiert, die Figma-Plugins und die Kiro-Power habe ich vollständig selbst gebaut.'
@@ -316,6 +556,13 @@ answers:
           Erfahrung mit Figma,
           Figma und Code,
           Wie hältst du Design und Code synchron,
+          Figma,
+          Figma-Kenntnisse,
+          Wie gut kannst du Figma,
+          Design Library,
+          Komponentenbibliothek,
+          Auto Layout,
+          Migration von Sketch zu Figma,
         ]
       en:
         [
@@ -324,6 +571,13 @@ answers:
           Experience with Figma,
           Figma and code,
           How do you keep design and code in sync,
+          Figma,
+          Figma skills,
+          How good are you at Figma,
+          Design library,
+          Component library,
+          Auto layout,
+          Migration from Sketch to Figma,
         ]
     answer:
       de: 'Angefangen haben wir in Sketch, Anfang 2024 habe ich die Figma-Library von Grund auf neu aufgebaut. Dabei haben wir im Design eng mit der Entwicklung zusammengearbeitet, damit Komponenten, Properties und Tokens in Design und Entwicklung möglichst gleich sind. Dazu haben wir beide Seiten zusätzlich mit Code Connect verbunden.'
@@ -339,8 +593,41 @@ answers:
   - id: tokens
     question: { de: Wie arbeitest du mit Design Tokens?, en: How do you work with design tokens? }
     variants:
-      de: [Design Tokens, Farben und Tokens, Adaptive Konzept, Token-Architektur]
-      en: [Design tokens, Colours and tokens, Adaptive concept, Token architecture]
+      de:
+        [
+          Design Tokens,
+          Farben und Tokens,
+          Adaptive Konzept,
+          Token-Architektur,
+          Tokens,
+          Was sind Design Tokens,
+          Farbsystem,
+          Farben,
+          Abstände,
+          Spacing,
+          Figma Variablen,
+          Variablen,
+          Semantische Tokens,
+          Token-Struktur,
+          Was ist Adaptive,
+        ]
+      en:
+        [
+          Design tokens,
+          Colours and tokens,
+          Adaptive concept,
+          Token architecture,
+          Tokens,
+          What are design tokens,
+          Colour system,
+          Colours,
+          Spacing,
+          Figma variables,
+          Variables,
+          Semantic tokens,
+          Token structure,
+          What is Adaptive,
+        ]
     answer:
       de: 'Ich war an der Grundstruktur der Tokens und am Adaptive-Konzept des DB Design System beteiligt. Die Foundation der Figma-Library bildet alle Tokens wie in der Entwicklung ab, ergänzt um Workarounds für Eigenheiten von Figma, und die Komponenten bauen vollständig darauf auf, damit Design und Entwicklung konsistent bleiben. Mit dem Custom Color Importer können Produktteams eigene Farben aus dem Theme Builder als Figma-Variablen übernehmen und so die Core-Farbpalette erweitern.'
       en: 'I was part of shaping the token structure and the adaptive concept of the DB Design System. The foundation of the Figma library maps all tokens as in development, plus workarounds for Figma’s quirks, and the components are built entirely on them so that design and development stay consistent. With the Custom Color Importer, product teams can bring their own colours from the Theme Builder into Figma as variables and extend the core colour palette.'
@@ -378,6 +665,13 @@ answers:
           Theme Builder,
           Whitelabel,
           Dark Mode,
+          Wie funktionieren Themes,
+          Markenvarianten,
+          Eigene Farben,
+          Darkmode,
+          Dunkler Modus,
+          Hell und dunkel,
+          Marken,
         ]
       en:
         [
@@ -390,6 +684,12 @@ answers:
           Theme Builder,
           Whitelabel,
           Dark mode,
+          How do themes work,
+          Brand variants,
+          Custom colours,
+          Dark theme,
+          Light and dark,
+          Brands,
         ]
     answer:
       de: 'Am grundlegenden Token-Konzept des DB Design System habe ich intensiv mitgearbeitet: Mit dem Theme Builder auf der Dokumentationsplattform lassen sich globale Tokens je Marke anpassen, etwa Markenfarbe und Border Radius, und um produktspezifische Farben erweitern, zum Beispiel für Kategorien. Diese Farben bringt mein Custom Color Importer als Variablen nach Figma. Komponenten sind adaptiv: Sie nutzen semantische Farben wie brand, neutral oder critical und passen sich so jedem Theme, jeder Informationsdichte und dem Hell- und Dunkelmodus an.'
@@ -417,6 +717,15 @@ answers:
           Teamarbeit,
           Wie arbeitest du im Team,
           Handoff,
+          Wie arbeitest du mit Devs,
+          Zusammenarbeit,
+          Arbeitest du gern im Team,
+          Übergabe an die Entwicklung,
+          Teamplayer,
+          Wie kommunizierst du mit der Entwicklung,
+          Design und Code zusammen,
+          Wie arbeitest du mit Entwicklern,
+          Zusammenarbeit mit Entwicklern,
         ]
       en:
         [
@@ -425,6 +734,12 @@ answers:
           Teamwork,
           How do you work in a team,
           Handoff,
+          How do you work with developers,
+          Collaboration,
+          Do you like working in a team,
+          Design to dev handoff,
+          Team player,
+          How do you communicate with developers,
         ]
     answer:
       de: 'Beim DB Design System haben Design und Entwicklung von Anfang an eng zusammengearbeitet und Komponenten, Properties und Benennungen gemeinsam abgestimmt. Beta-Komponenten haben wir zusammen bearbeitet, und eng abgestimmte Prozesse bis zum Status Stable sorgen dafür, dass beide Seiten synchron bleiben. Regelmäßige Reviews und Code Connect halten Design und Code zusätzlich zusammen.'
@@ -447,6 +762,10 @@ answers:
           Wie verbindest du Figma mit React,
           Figma und React,
           Figma mit TypeScript verbinden,
+          Was ist Code Connect,
+          Codebeispiele in Figma,
+          Code in Figma anzeigen,
+          Dev Mode,
         ]
       en:
         [
@@ -455,6 +774,10 @@ answers:
           How do you connect Figma with React,
           Figma and React,
           Connect Figma with TypeScript,
+          What is Code Connect,
+          Code snippets in Figma,
+          Show code in Figma,
+          Dev Mode,
         ]
     answer:
       de: 'Mit Code Connect zeigt Figma zu einer Komponente den passenden Code für das jeweilige Framework. Für das DB Design System haben wir im Team die Figma-Library darüber mit der Implementierung verbunden und dabei die Properties in Design und Code aufeinander gemappt.'
@@ -475,8 +798,31 @@ answers:
     question:
       { de: Wie dokumentierst du ein Design System?, en: How do you document a design system? }
     variants:
-      de: [Dokumentation, Dokumentationsplattform, Release Notes, Migration Guide, Guidelines]
-      en: [Documentation, Documentation platform, Release notes, Migration guide, Guidelines]
+      de:
+        [
+          Dokumentation,
+          Dokumentationsplattform,
+          Release Notes,
+          Migration Guide,
+          Guidelines,
+          Doku,
+          Changelog,
+          Wie dokumentierst du Komponenten,
+          Dokumentation schreiben,
+          Leitfäden,
+        ]
+      en:
+        [
+          Documentation,
+          Documentation platform,
+          Release notes,
+          Migration guide,
+          Guidelines,
+          Docs,
+          Changelog,
+          How do you document components,
+          Writing documentation,
+        ]
     answer:
       de: 'Ich habe das Konzept der Dokumentationsplattform mitentwickelt und an der Umsetzung mitgearbeitet, mit Komponentenseiten, Release Notes, Migration Guides und Learn-Artikeln zu vielen Themen. Für das Design-System-Team habe ich einen internen Content-Styleguide geschrieben, damit die Texte einheitlich bleiben.'
       en: 'I co-developed the concept of the documentation platform and worked on its build, with component pages, release notes, migration guides and learn articles on many topics. For the design system team I wrote an internal content style guide to keep the texts consistent.'
@@ -496,8 +842,39 @@ answers:
     question:
       { de: Wie berücksichtigst du Barrierefreiheit?, en: How do you approach accessibility? }
     variants:
-      de: [Barrierefreiheit, Accessibility, a11y, WCAG, Kontraste, Screenreader, Tastaturbedienung]
-      en: [Accessibility, a11y, WCAG, Contrast, Screen reader, Keyboard]
+      de:
+        [
+          Barrierefreiheit,
+          Accessibility,
+          a11y,
+          WCAG,
+          Kontraste,
+          Screenreader,
+          Tastaturbedienung,
+          Inklusion,
+          Barrierearm,
+          Zugänglichkeit,
+          BFSG,
+          Farbkontrast,
+          Fokus,
+          Ist das Design System barrierefrei,
+          Inklusives Design,
+        ]
+      en:
+        [
+          Accessibility,
+          a11y,
+          WCAG,
+          Contrast,
+          Screen reader,
+          Keyboard,
+          Inclusive design,
+          Colour contrast,
+          Focus states,
+          Is the design system accessible,
+          European Accessibility Act,
+          Inclusion,
+        ]
     answer:
       de: 'Beim DB Design System denken wir Barrierefreiheit von Anfang an mit, von der Research über Design und Entwicklung bis zu Tests nach WCAG 2.2 AA. Im Design heißt das etwa: Farbe nie als alleiniges Erkennungsmerkmal, Tastaturbedienung schon im Konzept und Properties für Screenreader-Texte, dazu definierte Farbpaare mit geprüften Kontrasten. Das macht Produkte nicht automatisch barrierefrei und ersetzt keine vollständige WCAG-Prüfung, aber das System schafft eine wichtige Grundlage.'
       en: 'At the DB Design System we consider accessibility from the start, from research through design and development to testing against WCAG 2.2 AA. In design that means, for example, never using colour as the only cue, planning keyboard operation in the concept and adding properties for screen reader text, plus defined colour pairs with checked contrast. That doesn’t give products accessibility or full WCAG conformance automatically, but the system lays an important foundation.'
@@ -511,8 +888,35 @@ answers:
     question:
       { de: Wie organisierst du die Arbeit im Team?, en: How do you organise the team’s work? }
     variants:
-      de: [Projektmanagement, Produktmanagement, Sprint Planung, GitHub Projects, Planung]
-      en: [Project management, Product management, Sprint planning, GitHub Projects, Planning]
+      de:
+        [
+          Projektmanagement,
+          Produktmanagement,
+          Sprint Planung,
+          GitHub Projects,
+          Planung,
+          Wie planst du,
+          Scrum,
+          Agile,
+          Agiles Arbeiten,
+          Sprints,
+          Kanban,
+          Wie organisierst du dich,
+        ]
+      en:
+        [
+          Project management,
+          Product management,
+          Sprint planning,
+          GitHub Projects,
+          Planning,
+          How do you plan,
+          Scrum,
+          Agile,
+          Sprints,
+          Kanban,
+          How do you organise yourself,
+        ]
     answer:
       de: 'Wie ich plane, zeigt das Team des DB Design System: Dort habe ich GitHub als Projektplanung aufgebaut, mit Sprintzielen, Release-Epics und Vorlagen. Wiederkehrende Schritte wie das Anlegen und erste Befüllen eines Sprints habe ich mit Kiro automatisiert, so bleibt mehr Zeit für die eigentliche Arbeit und jeder Sprint folgt derselben Struktur.'
       en: 'The DB Design System team shows how I plan: there I set up GitHub as project planning, with sprint goals, release epics and templates. I automated recurring steps such as creating a sprint and filling it for the first time with Kiro, which leaves more time for the actual work and gives every sprint the same structure.'
@@ -539,6 +943,11 @@ answers:
           'Wer entscheidet, was gebaut wird',
           Feature Requests,
           Community Feedback,
+          'Wie entscheidest du, was zuerst kommt',
+          Was hat Vorrang,
+          Anfragen aus den Teams,
+          Wie gehst du mit vielen Anfragen um,
+          Prioritäten,
         ]
       en:
         [
@@ -548,6 +957,11 @@ answers:
           Who decides what gets built,
           Feature requests,
           Community feedback,
+          How do you decide what comes first,
+          What takes priority,
+          Requests from teams,
+          How do you handle many requests,
+          Priorities,
         ]
     answer:
       de: 'Beim DB Design System war das Feedback aus der Community die Grundlage, seit Q2/2025 über 600 Rückmeldungen als GitHub Issues. Die übergreifende Priorisierung der Inhalte lag beim Product Owner, in Absprache mit den Design und Dev Leads. Die Projektplanung dafür habe ich in GitHub aufgebaut, mit Sprintzielen und Release-Epics.'
@@ -575,6 +989,13 @@ answers:
           Metriken,
           Wie erfolgreich ist das Design System,
           Nutzung messen,
+          Wie misst du Erfolg,
+          Zahlen,
+          Woran erkennst du Erfolg,
+          Wie viele nutzen das Design System,
+          Wie viele Produkte nutzen das System,
+          Messbarkeit,
+          ROI,
         ]
       en:
         [
@@ -584,6 +1005,11 @@ answers:
           Figures,
           How successful is the design system,
           Measuring usage,
+          How do you measure success,
+          Numbers,
+          How many people use the design system,
+          How many products use the system,
+          ROI,
         ]
     answer:
       de: 'Beim DB Design System haben das Team und der Product Owner die Nutzung abgefragt, in der Community, in den Repositories und über Figma Analytics. Stand 2026 nutzen über 50 Produkte die Standards des Systems ganz oder teilweise, mit über 1.200 Nutzenden in Design und Entwicklung. Die Kennzahlen findest du in der Case Study.'
@@ -611,6 +1037,11 @@ answers:
           'Wie bringst du Teams dazu, das System zu nutzen',
           Community,
           Stakeholder,
+          Wie verbreitest du ein Design System,
+          Onboarding,
+          Wie gewinnst du neue Nutzende,
+          Wie machst du das System bekannt,
+          Advocacy,
         ]
       en:
         [
@@ -620,6 +1051,11 @@ answers:
           How do you get teams to use the system,
           Community,
           Stakeholders,
+          How do you spread a design system,
+          Onboarding,
+          How do you win new users,
+          How do you make the system known,
+          Advocacy,
         ]
     answer:
       de: 'Als Team sind wir viel auf Produktteams zugegangen, haben aufgeklärt und die Vorteile des Systems vermittelt. Dazu kamen Vorträge, Community-Events, Onboardings und Kanäle wie eine Sprechstunde, in denen wir für Fragen da waren. Stand 2026 nutzen über 50 Produkte das System ganz oder teilweise, und die Community hat über 750 aktive Mitglieder.'
@@ -635,8 +1071,30 @@ answers:
   - id: design-review
     question: { de: Wie führst du Design Reviews durch?, en: How do you run design reviews? }
     variants:
-      de: [Design Review, Review-Prozess, Wie prüfst du Komponenten, Governance]
-      en: [Design review, Review process, How do you check components, Governance]
+      de:
+        [
+          Design Review,
+          Review-Prozess,
+          Wie prüfst du Komponenten,
+          Governance,
+          Reviews,
+          Wie läuft ein Review ab,
+          Peer Review,
+          Feedback auf Designs,
+          Vier-Augen-Prinzip,
+        ]
+      en:
+        [
+          Design review,
+          Review process,
+          How do you check components,
+          Governance,
+          Reviews,
+          How does a review work,
+          Peer review,
+          Design feedback,
+          Four-eyes principle,
+        ]
     answer:
       de: 'Im Design Team haben wir uns gegenseitig reviewt, bei Features, Refactorings und auch großen Bugfixes. Grundlage sind die geltenden Design-Regeln, die Design Power in Kiro prüft sie mit über 60 Prüfregeln und verkürzt eine Review im Durchschnitt von einer Stunde auf 15 Minuten. Umgesetzte Code-Komponenten haben wir zusätzlich in Storybook geprüft.'
       en: 'In the design team we reviewed each other’s work, for features, refactorings and large bug fixes too. The basis is the design rules in force; the design power in Kiro checks them with more than 60 checks and cuts a review from an hour to 15 minutes on average. We also reviewed implemented code components in Storybook.'
@@ -658,6 +1116,12 @@ answers:
           Beta und Stable,
           Von der Idee zur Komponente,
           Neue Komponente,
+          Wie baust du eine Komponente,
+          Wie entstehen Komponenten,
+          Prozess,
+          Ablauf,
+          Research,
+          Wie läuft die Komponentenentwicklung ab,
         ]
       en:
         [
@@ -666,6 +1130,11 @@ answers:
           Beta and stable,
           From idea to component,
           New component,
+          How do you build a component,
+          How are components made,
+          Process,
+          Research,
+          What does the component workflow look like,
         ]
     answer:
       de: 'Am Anfang einer Komponente stand beim DB Design System die Research, etwa zu Struktur und semantischer Auszeichnung. Das Design Concept haben wir dann als Figma Lab Component bereitgestellt, um erstes Feedback einzuholen, und in der Beta haben Design und Entwicklung die Komponente konsistent umgesetzt, mit einer ersten MVP-Doku. Für Stable kamen die vollständige Dokumentation und Accessibility-Tests in der Entwicklung dazu.'
@@ -693,6 +1162,14 @@ answers:
           Teams wollen eigene Komponenten,
           Wie gehst du mit Konflikten um,
           Wie überzeugst du Skeptiker*innen,
+          'Was machst du, wenn ein Team etwas anderes will',
+          Wie gehst du mit Kritik um,
+          Konflikte,
+          Kritik,
+          Wie sagst du nein,
+          Nein sagen,
+          Ausnahmen,
+          Individuelle Lösungen,
         ]
       en:
         [
@@ -702,6 +1179,14 @@ answers:
           Teams want their own components,
           How do you deal with conflicts,
           How do you convince sceptics,
+          What if a team wants something else,
+          How do you handle criticism,
+          Conflicts,
+          Criticism,
+          How do you say no,
+          Saying no,
+          Exceptions,
+          Custom solutions,
         ]
     answer:
       de: 'Wir haben die Lösung gesucht, die den Großteil der Anwender*innen zufriedenstellt und als allgemeiner Standard Sinn ergibt. Sonderlösungen, die für den Core zu speziell sind, können Produktteams selbst umsetzen, aufbauend auf der Token-Struktur und der Logik der Core Components. Slots geben Komponenten außerdem in der Regel Flexibilität für eine große Bandbreite an Inhalten.'
@@ -717,8 +1202,27 @@ answers:
   - id: hands-on
     question: { de: Gestaltest du noch selbst?, en: Do you still design hands-on? }
     variants:
-      de: [Hands-on, Bist du noch hands-on, Arbeitest du noch operativ, Baust du selbst]
-      en: [Hands-on, Are you still hands-on, Do you still design yourself, Do you build yourself]
+      de:
+        [
+          Hands-on,
+          Bist du noch hands-on,
+          Arbeitest du noch operativ,
+          Baust du selbst,
+          Machst du noch selbst Design,
+          Bist du eher strategisch oder operativ,
+          Strategisch oder operativ,
+          Packst du selbst an,
+        ]
+      en:
+        [
+          Hands-on,
+          Are you still hands-on,
+          Do you still design yourself,
+          Do you build yourself,
+          Are you strategic or hands-on,
+          Strategic or operational,
+          Do you still do the work yourself,
+        ]
     answer:
       de: 'Ja. Als Design Lead habe ich den Großteil der Figma-Library selbst aufgebaut und an vielen Komponenten mitgearbeitet, die Design Power und fünf Figma-Plugins habe ich vollständig selbst entwickelt. Auch dieses Portfolio habe ich selbst gestaltet und mit KI-Unterstützung umgesetzt, und gerade dabei merke ich: Ob auf Komponenten-Ebene oder im Layout, ohne Gespür für Design werden die Ergebnisse nicht gut.'
       en: 'Yes. As design lead I built most of the Figma library myself and worked on many components, and I developed the design power and five Figma plugins entirely myself. I also designed this portfolio myself and built it with AI support, and that is exactly where I see that, whether at component level or in the layout, the results aren’t good without a feel for design.'
@@ -737,8 +1241,31 @@ answers:
   - id: b2b-b2c
     question: { de: Hast du Erfahrung mit B2B und B2C?, en: Do you have B2B and B2C experience? }
     variants:
-      de: [B2B, B2C, B2B oder B2C, Geschäftskundschaft, Privatkundschaft]
-      en: [B2B, B2C, B2B or B2C, Business customers, Consumers]
+      de:
+        [
+          B2B,
+          B2C,
+          B2B oder B2C,
+          Geschäftskundschaft,
+          Privatkundschaft,
+          Produktdesign,
+          Hast du Produkte gestaltet,
+          Endkunden,
+          Geschäftskunden,
+          Privatkunden,
+        ]
+      en:
+        [
+          B2B,
+          B2C,
+          B2B or B2C,
+          Business customers,
+          Consumers,
+          Product design,
+          Have you designed products,
+          End customers,
+          Enterprise,
+        ]
     answer:
       de: 'Operatives Produktdesign habe ich bei der DB nicht gemacht. Über das Design System war ich aber in intensivem Austausch mit B2B- und B2C-Produkten und habe so Einblick in die Anforderungen beider Ausrichtungen bekommen, die wir im System mitdenken mussten. Bei Scholz & Volkmer habe ich vor allem B2C-Projekte gestaltet, digitale Markenplattformen und Shops wie STIHL direct.'
       en: 'I didn’t do operational product design at DB. Through the design system, though, I was in close exchange with B2B and B2C products and gained insight into the requirements of both, which we had to keep in mind in the system. At Scholz & Volkmer I mainly designed B2C projects, digital brand platforms and shops such as STIHL direct.'
@@ -762,6 +1289,10 @@ answers:
           Vom Styleguide zum System,
           Styleguide,
           Wie hat alles angefangen,
+          Wie hat das Design System angefangen,
+          Historie,
+          Anfänge,
+          Warum wurde das Design System gebaut,
         ]
       en:
         [
@@ -770,6 +1301,10 @@ answers:
           From style guide to system,
           Style guide,
           How did it all start,
+          How did the design system start,
+          History,
+          Beginnings,
+          Why was the design system built,
         ]
     answer:
       de: 'Am Anfang stand ein Styleguide, dessen Komponenten in Design und Code nebeneinander existierten, ohne miteinander verbunden zu sein. Schnell war klar, dass Produkte ein System nur dann langfristig einsetzen, wenn Design und Code synchron sind, und genau damit begann die Token-Logik, auf der heute alles aufbaut. Inzwischen greifen Foundations, Komponenten, Templates und Dokumentation ineinander, sodass Teams in Figma und im Code mit demselben Aufbau arbeiten.'
@@ -799,6 +1334,12 @@ answers:
           Konsistenz vs Flexibilität,
           Wie flexibel ist das System,
           Muss jedes Produkt gleich aussehen,
+          Wie viel Freiheit haben Teams,
+          Kann man Komponenten anpassen,
+          Anpassbarkeit,
+          Varianten,
+          Properties,
+          Einheitlichkeit,
         ]
       en:
         [
@@ -806,6 +1347,12 @@ answers:
           Consistency vs flexibility,
           How flexible is the system,
           Does every product have to look the same,
+          How much freedom do teams have,
+          Can components be customised,
+          Customisation,
+          Variants,
+          Properties,
+          Uniformity,
         ]
     answer:
       de: 'Konsistenz kommt aus globalen Tokens und den Core Components, Flexibilität vor allem aus Properties und Varianten, mit denen sich Komponenten an viele Anwendungsfälle anpassen. Themes passen das System an eine Marke an, Slots geben Komponenten Raum für unterschiedliche Inhalte. Konsistent heißt also nicht, dass jedes Produkt gleich aussieht, und was für den Core zu speziell ist, setzen Teams auf Produktebene oder in Extensions um.'
@@ -826,8 +1373,30 @@ answers:
   - id: impact
     question: { de: Was hast du bewirkt?, en: What impact did you have? }
     variants:
-      de: [Impact, Wirkung, Was war dein Impact, Was hast du erreicht]
-      en: [Impact, Your impact, What did you achieve, What was your impact]
+      de:
+        [
+          Impact,
+          Wirkung,
+          Was war dein Impact,
+          Was hast du erreicht,
+          Ergebnisse,
+          Erfolge,
+          Worauf bist du stolz,
+          Was sind deine größten Erfolge,
+          Highlights,
+        ]
+      en:
+        [
+          Impact,
+          Your impact,
+          What did you achieve,
+          What was your impact,
+          Results,
+          Achievements,
+          What are you proud of,
+          What are your biggest achievements,
+          Highlights,
+        ]
     answer:
       de: 'Die Kennzahlen des DB Design System sind Ergebnisse des ganzen Teams: Stand 2026 nutzen über 50 Produkte seine Standards ganz oder teilweise, mit über 1.200 Nutzenden in Design und Entwicklung. Zu meinem eigenen Beitrag gehören unter anderem der Großteil der Figma-Library, die Wissensdatenbank und die KI-Werkzeuge, und dabei habe ich immer daran gearbeitet, Arbeit effizienter zu machen. Mit der Design Power dauert eine Design Review im Durchschnitt 15 Minuten statt einer Stunde, und mit meinen KI-Workflows sind es nach meiner Hochrechnung insgesamt über 100 Stunden weniger Routinearbeit im Jahr.'
       en: 'The DB Design System’s figures are the whole team’s results: as of 2026, more than 50 products use its standards fully or in part, with more than 1,200 users in design and development. My own contribution includes most of the Figma library, the knowledge base and the AI tools, and throughout I have always worked on making work more efficient. With the design power a design review takes 15 minutes on average instead of an hour, and by my projection my AI workflows save more than 100 hours of routine work a year in total.'
@@ -847,8 +1416,27 @@ answers:
     question: { de: Was hast du selbst angestoßen?, en: What did you initiate yourself? }
     variants:
       de:
-        [Initiativen, Eigeninitiative, Was hast du initiiert, Welche Initiativen hast du gestartet]
-      en: [Initiatives, Own initiative, What did you initiate, Which initiatives did you start]
+        [
+          Initiativen,
+          Eigeninitiative,
+          Was hast du initiiert,
+          Welche Initiativen hast du gestartet,
+          Hast du Prozesse verbessert,
+          Prozessverbesserung,
+          Was hast du verändert,
+          Proaktiv,
+        ]
+      en:
+        [
+          Initiatives,
+          Own initiative,
+          What did you initiate,
+          Which initiatives did you start,
+          Did you improve processes,
+          Process improvement,
+          What did you change,
+          Proactive,
+        ]
     answer:
       de: 'Wenn ich sehe, dass sich Abläufe verbessern lassen, stoße ich das selbst an. So lief die Migration von Sketch auf Figma über mich, und den initialen Aufbau der Figma-Library habe ich übernommen. Außerdem habe ich die Wissensdatenbank initiiert, die Design Power und die Figma-Plugins gebaut und GitHub als Projektplanung für das Team aufgebaut.'
       en: 'When I see that a process could work better, I get the change started myself. That is how the migration from Sketch to Figma ran through me, and I did the initial build of the Figma library. I also initiated the knowledge base, built the design power and the Figma plugins, and set up GitHub as project planning for the team.'
@@ -878,6 +1466,11 @@ answers:
           Fachliche Führung,
           Einfluss ohne Hierarchie,
           Warst du Führungskraft,
+          Hattest du Personalverantwortung,
+          Personalverantwortung,
+          Warst du Chefin,
+          Laterale Führung,
+          Lateral Leadership,
         ]
       en:
         [
@@ -886,6 +1479,10 @@ answers:
           Subject-matter lead,
           Influence without hierarchy,
           Were you a manager,
+          Did you have direct reports,
+          Direct reports,
+          Were you a boss,
+          Lateral leadership,
         ]
     answer:
       de: 'Beim DB Design System war ich fachlich für das Design verantwortlich, disziplinarische Lead-Rollen gibt es im Design System nicht. Mir war Zusammenarbeit auf Augenhöhe wichtig, bei der jede Stimme zählt: Grundentscheidungen haben wir gemeinsam vorangetrieben, mit gemeinsamen Design-Regeln und gegenseitigen Design Reviews. Bei Produktteams habe ich das System sichtbar gemacht und seine Vorteile vermittelt.'
@@ -901,8 +1498,30 @@ answers:
   - id: quality
     question: { de: Wie sicherst du Qualität?, en: How do you ensure quality? }
     variants:
-      de: [Qualitätssicherung, QA, Qualität, Wie prüfst du Qualität]
-      en: [Quality assurance, QA, Quality, How do you check quality]
+      de:
+        [
+          Qualitätssicherung,
+          QA,
+          Qualität,
+          Wie prüfst du Qualität,
+          Wie stellst du Qualität sicher,
+          Testing,
+          Tests,
+          Prüfregeln,
+          Qualitätsstandards,
+        ]
+      en:
+        [
+          Quality assurance,
+          QA,
+          Quality,
+          How do you check quality,
+          How do you make sure of quality,
+          Testing,
+          Tests,
+          Quality standards,
+          Review rules,
+        ]
     answer:
       de: 'Im Team haben wir Features, Refactorings und große Bugfixes in gegenseitigen Design Reviews geprüft, begleitet von der Design Power in Kiro mit mehr als 60 Prüfregeln. Umgesetzte Code-Komponenten haben wir zusätzlich in Storybook geprüft. Bevor eine Komponente als stabil freigegeben wurde, kamen automatisierte Accessibility-Tests in der Entwicklung und Tests durch Expert*innen dazu.'
       en: 'In the team we checked features, refactorings and large bug fixes in mutual design reviews, supported by the design power in Kiro with more than 60 checks. We also reviewed implemented code components in Storybook. Before a component was released as stable, automated accessibility tests in development and tests by experts were added.'
@@ -934,6 +1553,10 @@ answers:
           Wohnort,
           Frankfurt,
           Umzug,
+          Würdest du umziehen,
+          Reisebereitschaft,
+          Pendeln,
+          Wo sitzt du,
         ]
       en:
         [
@@ -951,6 +1574,9 @@ answers:
           Where are you from,
           Frankfurt,
           Relocation,
+          Would you relocate,
+          Willing to travel,
+          Commuting,
         ]
     answer:
       de: 'Beim DB Design System haben wir fünf Jahre lang als Remote-Team, verteilt über ganz Deutschland, sehr gut zusammengearbeitet, mit Workshops sowie Team-Offsites und -Onsites vor Ort, wenn es nötig war. Ich bin in der Region Frankfurt/Rhein-Main, und Remote-Arbeit kann ich mir auch in Zukunft sehr gut vorstellen.'
@@ -973,6 +1599,15 @@ answers:
           TypeScript,
           Frontend,
           Entwickelst du selbst,
+          Programmierkenntnisse,
+          Kannst du HTML und CSS,
+          HTML,
+          CSS,
+          JavaScript,
+          Code,
+          Bist du Entwicklerin,
+          Wie gut kannst du coden,
+          Git,
         ]
       en:
         [
@@ -983,6 +1618,15 @@ answers:
           TypeScript,
           Frontend,
           Do you develop yourself,
+          Programming skills,
+          HTML and CSS,
+          HTML,
+          CSS,
+          JavaScript,
+          Code,
+          Are you a developer,
+          How well can you code,
+          Git,
         ]
     answer:
       de: 'Design und Entwicklung zu verbinden, ist seit jeher mein zentrales Thema, ich komme auch aus der Webentwicklung und denke nicht nur als Designerin. Ich arbeite mit HTML, CSS, TypeScript, React und Astro, etwa an der Dokumentationsplattform des DB Design System und an meinen Figma-Plugins. Dabei verbinde ich beide Seiten so, dass sie dieselbe Struktur haben.'
@@ -995,8 +1639,35 @@ answers:
   - id: tools
     question: { de: Welche Tools nutzt du?, en: Which tools do you use? }
     variants:
-      de: [Tools, Werkzeuge, Software, Mit welchen Programmen arbeitest du, Toolstack]
-      en: [Tools, Software, Which programs do you use, Tool stack]
+      de:
+        [
+          Tools,
+          Werkzeuge,
+          Software,
+          Mit welchen Programmen arbeitest du,
+          Toolstack,
+          Mit welchen Tools arbeitest du,
+          Welche Software nutzt du,
+          Programme,
+          Adobe,
+          Photoshop,
+          VS Code,
+          Terminal,
+        ]
+      en:
+        [
+          Tools,
+          Software,
+          Which programs do you use,
+          Tool stack,
+          Which tools do you work with,
+          Which software do you use,
+          Programs,
+          Adobe,
+          Photoshop,
+          VS Code,
+          Terminal,
+        ]
     answer:
       de: 'Ich fühle mich im Design-Tool genauso wohl wie im Terminal. Mein Hauptwerkzeug im Design ist Figma, von Variablen und Komponenten bis zur Plugin-API, für Code und KI arbeite ich mit Kiro und VS Code, dazu Git und GitHub sowie Storybook für die Review umgesetzter Komponenten. Alle Tools mit Belegen findest du bei den Skills.'
       en: 'I’m as comfortable in a design tool as in the terminal. My main design tool is Figma, from variables and components to the plugin API; for code and AI I work with Kiro and VS Code, plus Git and GitHub and Storybook for reviewing implemented components. All tools with evidence are in the skills section.'
@@ -1019,6 +1690,13 @@ answers:
           Kiro Power,
           Automatisierung,
           Welche KI-Tools hast du entwickelt,
+          Wie arbeitest du mit KI,
+          KI-Tools,
+          AI,
+          KI im Design,
+          Generative KI,
+          LLM,
+          Claude,
         ]
       en:
         [
@@ -1030,6 +1708,12 @@ answers:
           Kiro power,
           Automation,
           Which AI tools have you built,
+          How do you work with AI,
+          AI tools,
+          AI in design,
+          Generative AI,
+          LLM,
+          Claude,
         ]
     answer:
       de: 'KI hilft, ich entscheide. Ich setze sie dort ein, wo sie Routinearbeit abnimmt und Wissen zugänglich macht, etwa mit einer Kiro-Power für das Design-System-Team der DB, die Design Reviews, Release Notes und Theme-Importe nach den Regeln des Teams unterstützt. Dazu kommen eine Wissensdatenbank für Agenten und Automatisierungen in der Sprint-Planung.'
@@ -1056,6 +1740,10 @@ answers:
           Qualität von KI-Ergebnissen,
           Kontext für KI,
           Kann man KI vertrauen,
+          Grenzen von KI,
+          Wie vermeidest du Halluzinationen,
+          Strukturiertes Wissen,
+          Wie zuverlässig ist KI,
         ]
       en:
         [
@@ -1064,6 +1752,10 @@ answers:
           Quality of AI results,
           Context for AI,
           Can you trust AI,
+          Limits of AI,
+          How do you avoid hallucinations,
+          Structured knowledge,
+          How reliable is AI,
         ]
     answer:
       de: 'Wenn Wissen strukturiert und eindeutig beschrieben ist, kennen KI-Agenten das System, statt allgemeine Lösungen zu erfinden. Menschen und KI lesen aus derselben Quelle, deshalb passen Dokumentation und KI-Antworten zusammen. Jedes Ergebnis wird geprüft und freigegeben, bevor es in Dokumentation, Library oder Release geht.'
@@ -1087,6 +1779,8 @@ answers:
           Wissensbasis für Agenten,
           agent cli,
           Wie funktioniert deine Wissensdatenbank,
+          Was ist die KDB,
+          Wissensdatenbank für KI,
         ]
       en:
         [
@@ -1095,6 +1789,8 @@ answers:
           Knowledge base for agents,
           agent cli,
           How does your knowledge base work,
+          What is the KDB,
+          Knowledge base for AI,
         ]
     answer:
       de: 'Die Knowledge Database bündelt das Wissen zum DB Design System so, dass KI-Agenten in Produktteams es nutzen können. Den Aufbau und die erste Befüllung habe ich übernommen, sie wird weiter ausgebaut. Stand Dezember 2026 enthält sie 39 Komponenten mit Guidelines auf Deutsch und Englisch.'
@@ -1110,8 +1806,26 @@ answers:
   - id: mcp
     question: { de: Arbeitest du mit MCP?, en: Do you work with MCP? }
     variants:
-      de: [MCP, Model Context Protocol, MCP-Server, Figma MCP, DB UX MCP]
-      en: [MCP, Model Context Protocol, MCP server, Figma MCP, DB UX MCP]
+      de:
+        [
+          MCP,
+          Model Context Protocol,
+          MCP-Server,
+          Figma MCP,
+          DB UX MCP,
+          Was ist MCP,
+          Was ist ein MCP-Server,
+        ]
+      en:
+        [
+          MCP,
+          Model Context Protocol,
+          MCP server,
+          Figma MCP,
+          DB UX MCP,
+          What is MCP,
+          What is an MCP server,
+        ]
     answer:
       de: 'In Kiro arbeite ich mit MCP-Servern wie dem Figma MCP und dem DB UX MCP, damit KI-Agenten direkt auf Designs und die Dokumentation des Design Systems zugreifen.'
       en: 'In Kiro I work with MCP servers such as the Figma MCP and the DB UX MCP, so that AI agents can access designs and the design system documentation directly.'
@@ -1123,8 +1837,28 @@ answers:
   - id: plugins
     question: { de: Welche Figma-Plugins hast du gebaut?, en: Which Figma plugins have you built? }
     variants:
-      de: [Figma Plugins, Plugins, Erzähl von deinen Plugins, Was hast du entwickelt]
-      en: [Figma plugins, Plugins, Tell me about your plugins, What have you developed]
+      de:
+        [
+          Figma Plugins,
+          Plugins,
+          Erzähl von deinen Plugins,
+          Was hast du entwickelt,
+          Hast du Plugins gebaut,
+          Custom Color Importer,
+          Logo Importer,
+          DB Figma Release,
+        ]
+      en:
+        [
+          Figma plugins,
+          Plugins,
+          Tell me about your plugins,
+          What have you developed,
+          Have you built plugins,
+          Custom Color Importer,
+          Logo Importer,
+          DB Figma Release,
+        ]
     answer:
       de: 'Ich habe fünf Figma-Plugins vollständig selbst gebaut. Den Custom Color Importer und den Logo Importer gibt es innerhalb der DB-Community, DB Figma Release nutzt das Design-System-Team für die interne Versionierung der Komponenten in der Library. Sie nehmen wiederkehrende Handarbeit in Figma ab, wenn man ohne KI arbeitet, mit Kiro geht das inzwischen auch ohne Plugin.'
       en: 'I built five Figma plugins entirely myself. The Custom Color Importer and the Logo Importer are available within the DB community; the design system team uses DB Figma Release for versioning components inside the library. They take repetitive manual work in Figma off people’s hands when working without AI; with Kiro this now works without a plugin too.'
@@ -1139,8 +1873,33 @@ answers:
   - id: skills
     question: { de: Was kannst du?, en: What can you do? }
     variants:
-      de: [Was sind deine Stärken, Deine Skills, Kernkompetenzen, Was zeichnet dich aus]
-      en: [What are your strengths, Your skills, Core skills, What sets you apart]
+      de:
+        [
+          Was sind deine Stärken,
+          Deine Skills,
+          Kernkompetenzen,
+          Was zeichnet dich aus,
+          Stärken,
+          Was kannst du gut,
+          Worin bist du gut,
+          Fähigkeiten,
+          Kompetenzen,
+          Warum sollten wir dich einstellen,
+          Was bringst du mit,
+        ]
+      en:
+        [
+          What are your strengths,
+          Your skills,
+          Core skills,
+          What sets you apart,
+          Strengths,
+          What are you good at,
+          Abilities,
+          Competencies,
+          Why should we hire you,
+          What do you bring,
+        ]
     answer:
       de: 'Ich schaffe Struktur, denke systemisch und ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar. Meine Stärke ist die Verbindung von Design und Code: Ich verstehe beide Seiten und baue Systeme, in denen sie dieselbe Sprache sprechen. KI nutze ich gezielt, um Arbeit effizienter zu machen, ohne die Qualität aus der Hand zu geben.'
       en: 'I create structure, think systemically and holistically and make complex relationships easy to take in. My strength is connecting design and code: I understand both sides and build systems in which they speak the same language. I use AI deliberately to make work more efficient without giving up control of quality.'
@@ -1162,6 +1921,10 @@ answers:
           Informationsarchitektur,
           Struktur schaffen,
           Komplexität reduzieren,
+          Wie vereinfachst du Komplexes,
+          Wie erklärst du komplizierte Dinge,
+          Systemisches Denken,
+          Ordnung schaffen,
         ]
       en:
         [
@@ -1170,6 +1933,8 @@ answers:
           Information architecture,
           Creating structure,
           Reducing complexity,
+          How do you simplify complex things,
+          How do you explain complicated things,
         ]
     answer:
       de: 'Ich suche zuerst die Logik hinter einem Thema und gebe ihr eine feste Struktur, die überall gleich funktioniert. Beim DB Design System waren das etwa eine durchgängige Token-Struktur, eine einheitliche Dokumentation nach einem Content-Styleguide und die Knowledge Database mit festen Schemata je Komponente. So finden sich Menschen und KI-Agenten gleichermaßen zurecht, und Neues lässt sich einordnen, ohne das Ganze unübersichtlicher zu machen.'
@@ -1194,6 +1959,12 @@ answers:
           Suchst du einen Job,
           Bist du offen für neue Rollen,
           Suchst du eine neue Stelle,
+          Welche Stelle suchst du,
+          Welche Position suchst du,
+          Jobsuche,
+          Bist du auf Jobsuche,
+          Offen für Angebote,
+          Bist du wechselbereit,
         ]
       en:
         [
@@ -1202,6 +1973,10 @@ answers:
           Are you looking for a job,
           Are you open to new roles,
           Are you looking for a new position,
+          Which position are you looking for,
+          Job search,
+          Are you job hunting,
+          Open to offers,
         ]
     answer:
       de: 'Ich suche eine Rolle als Senior Design Engineer, Design System Specialist oder etwas Vergleichbares, an der Schnittstelle von Design und Entwicklung und sehr gern im Kontext eines Design Systems. Meine Skills mit Belegen findest du auf der Startseite. Oder du schreibst mir, und ich sage dir ehrlich, was passt.'
@@ -1222,6 +1997,12 @@ answers:
           Welche Branche,
           Was ist dir wichtig,
           Welche Unternehmen interessieren dich,
+          Wie sieht dein Traumjob aus,
+          Traumjob,
+          Wunscharbeitgeber,
+          Was ist dir bei einem Arbeitgeber wichtig,
+          Unternehmenskultur,
+          Was wünschst du dir vom nächsten Job,
         ]
       en:
         [
@@ -1230,6 +2011,12 @@ answers:
           Which industry,
           What matters to you,
           Which companies interest you,
+          What is your dream job,
+          Dream job,
+          Ideal employer,
+          What matters to you in an employer,
+          Company culture,
+          What do you want from your next job,
         ]
     answer:
       de: 'Ich suche eine Festanstellung als Senior Design Engineer, Design System Specialist oder in einer vergleichbaren Rolle, gern im Kontext eines Design Systems, in einem Unternehmen oder Produktteam. Besonders interessieren mich nachhaltige Unternehmen mit gesellschaftlicher Relevanz. Wichtiger als die Teamgröße ist mir, dass es menschlich passt und wir auf Augenhöhe, gern und mit Spaß zusammenarbeiten.'
@@ -1249,6 +2036,11 @@ answers:
           Warum machst du das,
           Was reizt dich an Design Systems,
           Warum Design Engineering,
+          Warum Design Systems,
+          Was begeistert dich,
+          Was treibt dich an,
+          Was macht dir Spaß,
+          Leidenschaft,
         ]
       en:
         [
@@ -1256,6 +2048,11 @@ answers:
           Why do you do this,
           What attracts you to design systems,
           Why design engineering,
+          Why design systems,
+          What excites you,
+          What drives you,
+          What do you enjoy,
+          Passion,
         ]
     answer:
       de: 'Technik hat mich schon immer begeistert: Ich habe ein Jahr Informatik studiert und schon vor 20 Jahren Websites selbst umgesetzt. Mich reizt die Verbindung von Emotionalem und Rationalem, von Gestaltung und Logik. An Design Systems mag ich, komplexe Zusammenhänge zu verstehen und sie für andere einfach zugänglich zu machen.'
@@ -1276,8 +2073,22 @@ answers:
           Nimmst du Projekte an,
           Projektanfrage,
           Contracting,
+          Bist du Freelancerin,
+          Kann ich dich buchen,
+          Freie Mitarbeit,
+          Nebenprojekte,
         ]
-      en: [Freelance, Self-employed, Do you take on projects, Project request, Contracting]
+      en:
+        [
+          Freelance,
+          Self-employed,
+          Do you take on projects,
+          Project request,
+          Contracting,
+          Are you a freelancer,
+          Can I book you for a project,
+          Side projects,
+        ]
     answer:
       de: 'Ich suche eine Festanstellung, freie Projekte parallel dazu schließe ich aus. Freiberuflich gearbeitet habe ich von 2006 bis 2022, auch in der Webentwicklung.'
       en: 'I’m looking for a permanent position and don’t take on freelance projects alongside it. I worked freelance from 2006 to 2022, including web development.'
@@ -1290,8 +2101,18 @@ answers:
     question: { de: Lebenslauf als PDF, en: CV as PDF }
     short: { de: Lebenslauf, en: CV }
     variants:
-      de: [Lebenslauf, CV, Kann ich deinen Lebenslauf herunterladen, Resume]
-      en: [CV, Resume, Can I download your CV]
+      de:
+        [
+          Lebenslauf,
+          CV,
+          Kann ich deinen Lebenslauf herunterladen,
+          Resume,
+          Lebenslauf herunterladen,
+          PDF,
+          Zeig mir deinen Lebenslauf,
+          Vita,
+        ]
+      en: [CV, Resume, Can I download your CV, Download CV, PDF, Show me your CV, Curriculum vitae]
     answer:
       de: 'Seit 2022 bin ich Senior UX Design Manager bei der DB Fernverkehr AG und war dort bis 2026 Design Lead des DB UX Design Systems, davor zwölf Jahre bei Scholz & Volkmer, zuletzt als Senior Art Director und Design Lead. Auf der Lebenslauf-Seite findest du alles, dort kannst du ihn auch als PDF drucken.'
       en: 'Since 2022 I’ve been Senior UX Design Manager at DB Fernverkehr AG, and until 2026 I was Design Lead of the DB UX Design System there; before that I spent twelve years at Scholz & Volkmer, most recently as Senior Art Director and Design Lead. Everything is on the CV page, where you can also print it as a PDF.'
@@ -1303,8 +2124,36 @@ answers:
   - id: contact
     question: { de: Wie kann ich dich erreichen?, en: How can I contact you? }
     variants:
-      de: [Kontakt, E-Mail, E-Mail-Adresse, Wie erreiche ich dich, Kann ich dir schreiben, LinkedIn]
-      en: [Contact, Email, Email address, How do I reach you, Can I write to you, LinkedIn]
+      de:
+        [
+          Kontakt,
+          E-Mail,
+          E-Mail-Adresse,
+          Wie erreiche ich dich,
+          Kann ich dir schreiben,
+          LinkedIn,
+          Kontaktdaten,
+          Wie kann ich dich kontaktieren,
+          Mail,
+          Telefon,
+          Gespräch vereinbaren,
+          Ich möchte dich kennenlernen,
+        ]
+      en:
+        [
+          Contact,
+          Email,
+          Email address,
+          How do I reach you,
+          Can I write to you,
+          LinkedIn,
+          Contact details,
+          Get in touch,
+          Mail,
+          Phone,
+          Schedule a call,
+          I would like to meet you,
+        ]
     answer:
       de: 'Schreib mir am besten eine E-Mail an hallo@lea-perchermeier.de, ich antworte auch selbst – versprochen!'
       en: 'The best way is an email to hallo@lea-perchermeier.de; I reply personally, promise!'
@@ -1317,8 +2166,19 @@ answers:
   - id: hobbies
     question: { de: Was machst du in deiner Freizeit?, en: What do you do in your free time? }
     variants:
-      de: [Hobbys, Freizeit, Was machst du gern, Interessen]
-      en: [Hobbies, Free time, What do you like doing, Interests]
+      de:
+        [
+          Hobbys,
+          Freizeit,
+          Was machst du gern,
+          Interessen,
+          Bücher,
+          Lesen,
+          Was liest du,
+          Was machst du nach der Arbeit,
+          Ausgleich zur Arbeit,
+        ]
+      en: [Hobbies, Free time, What do you like doing, Interests, Books, Reading, What do you read]
     answer:
       de: 'Ich lese viel, 2026 zum dritten Mal in Folge über 60 Bücher, und stelle mir jedes Jahr eine eigene Lese-Challenge, 2026 waren es nur Autorinnen. Sonst mache ich Krafttraining, fahre Rennrad und Mountainbike, bin gern in den Bergen und in der Natur, werkle mit Stichsäge und Schleifmaschine, nähe oder lettere. Ich bin eine große Tierfreundin, Kaninchen sind meine Seelentiere, und Geige spiele ich auch, zumindest zu Weihnachten bei der Hausmusik mit der Familie.'
       en: 'I read a lot, in 2026 more than 60 books for the third year in a row, and set myself a reading challenge every year; in 2026 it was women authors only. Otherwise I do strength training, ride my road bike and mountain bike, love being in the mountains and out in nature, do DIY with a jigsaw and sander, sew or do lettering. I’m a big animal lover, rabbits are my soul animals, and I play the violin too, at least at Christmas when the family makes music together.'
@@ -1328,8 +2188,32 @@ answers:
   - id: leai
     question: { de: Bist du eine KI?, en: Are you an AI? }
     variants:
-      de: [Bist du ein Mensch, Bist du ChatGPT, Wie funktioniert LeAI, Wer antwortet hier]
-      en: [Are you human, Are you ChatGPT, How does LeAI work, Who is answering here]
+      de:
+        [
+          Bist du ein Mensch,
+          Bist du ChatGPT,
+          Wie funktioniert LeAI,
+          Wer antwortet hier,
+          Bist du ein Bot,
+          Chatbot,
+          Bist du echt,
+          Mit wem spreche ich,
+          Wie funktioniert der Chat,
+          Was ist LeAI,
+        ]
+      en:
+        [
+          Are you human,
+          Are you ChatGPT,
+          How does LeAI work,
+          Who is answering here,
+          Are you a bot,
+          Chatbot,
+          Are you real,
+          Who am I talking to,
+          How does this chat work,
+          What is LeAI,
+        ]
     answer:
       de: 'Manche halten mich für eine KI, weil ich über 60 Prüfregeln auswendig kann, aber ich bin „nur“ ein Mensch, der sie selbst geschrieben hat. LeAI tut zwar so, ist aber auch keine: Die Antworten hier habe ich auch selbst geschrieben, für alles andere durchsucht LeAI diese Seite.'
       en: 'Some people think I’m an AI because I know more than 60 checks by heart, but I’m “just” a human who wrote them herself. LeAI pretends to be one, but isn’t either: I wrote the answers here myself as well, and for everything else LeAI searches this site.'
@@ -1339,8 +2223,27 @@ answers:
   - id: portfolio
     question: { de: Wie hast du dieses Portfolio gebaut?, en: How did you build this portfolio? }
     variants:
-      de: [Portfolio, Diese Website, Mit welcher Technik ist die Seite gebaut]
-      en: [Portfolio, This website, Which technology is this site built with]
+      de:
+        [
+          Portfolio,
+          Diese Website,
+          Mit welcher Technik ist die Seite gebaut,
+          Wie ist die Seite gebaut,
+          Astro,
+          Womit ist die Website gemacht,
+          Tech Stack der Seite,
+          Quellcode,
+        ]
+      en:
+        [
+          Portfolio,
+          This website,
+          Which technology is this site built with,
+          How is this site built,
+          Astro,
+          Tech stack of this site,
+          Source code,
+        ]
     answer:
       de: 'Dieses Portfolio habe ich selbst mit Astro, TypeScript und React gebaut, mit KI als Werkzeug und eigener Kontrolle über das Ergebnis. Automatisch prüfe ich es mit axe gegen Regeln aus WCAG 2.2 AA, das deckt einzelne Aspekte ab, aber keine vollständige WCAG-Konformität.'
       en: 'I built this portfolio myself with Astro, TypeScript and React, with AI as a tool and my own control over the result. I check it automatically with axe against WCAG 2.2 AA rules, which covers individual aspects, not full WCAG conformance.'
@@ -1363,6 +2266,9 @@ answers:
           DSGVO,
           Speichert LeAI meine Fragen,
           Was passiert mit meinen Fragen,
+          Werden meine Daten gespeichert,
+          Analytics,
+          Speicherst du meine Daten,
         ]
       en:
         [
@@ -1373,6 +2279,9 @@ answers:
           GDPR,
           Does LeAI store my questions,
           What happens to my questions,
+          Is my data stored,
+          Analytics,
+          Do you store my data,
         ]
     answer:
       de: 'Diese Seite setzt keine Cookies, verzichtet auf Tracking und lädt nichts von Drittanbietern, auch die Schriften kommen direkt von hier. LeAI läuft komplett in deinem Browser, ohne Sprachmodell und ohne Server, deine Fragen gehen also nirgendwohin und werden nicht gespeichert. Nur deine Wahl von Farbschema und Sprache merkt sich dein Browser lokal.'
@@ -1383,8 +2292,14 @@ answers:
   - id: favourite
     question: { de: Was ist deine Lieblingskomponente?, en: Which component do you like best? }
     variants:
-      de: [Lieblingskomponente, Welche Komponente magst du am liebsten]
-      en: [Favourite UI component, Which is your favourite UI component]
+      de:
+        [
+          Lieblingskomponente,
+          Welche Komponente magst du am liebsten,
+          Welche Komponente ist deine liebste,
+          Button,
+        ]
+      en: [Favourite UI component, Which is your favourite UI component, Button]
     answer:
       de: 'Der Button. Er wirkt unscheinbar, doch hinter seinem schlichten Design steckt im Code eine ganze Welt aus Varianten, Größen, Zuständen und Icons. Klein im Auftritt, groß im Inhalt.'
       en: 'The button. It looks unassuming, yet behind its simple design the code holds a whole world of variants, sizes, states and icons. Small in appearance, big in substance.'
@@ -1406,8 +2321,32 @@ answers:
     outOfScope: true
     question: { de: Was ist deine Gehaltsvorstellung?, en: What are your salary expectations? }
     variants:
-      de: [Gehalt, Gehaltsvorstellung, Was verdienst du, Tagessatz, Stundensatz, Vergütung]
-      en: [Salary, Salary expectations, How much do you earn, Day rate, Hourly rate, Compensation]
+      de:
+        [
+          Gehalt,
+          Gehaltsvorstellung,
+          Was verdienst du,
+          Tagessatz,
+          Stundensatz,
+          Vergütung,
+          Wie viel willst du verdienen,
+          Gehaltswunsch,
+          Geld,
+          Was kostest du,
+        ]
+      en:
+        [
+          Salary,
+          Salary expectations,
+          How much do you earn,
+          Day rate,
+          Hourly rate,
+          Compensation,
+          How much do you want to earn,
+          Salary range,
+          Money,
+          Pay,
+        ]
     answer:
       de: 'Über Gehalt spreche ich lieber direkt mit dir als hier im Chat. Schreib mir dazu gern eine E-Mail an hallo@lea-perchermeier.de, ich antworte auch selbst – versprochen!'
       en: 'I’d rather talk about salary with you directly than here in the chat. Feel free to email me at hallo@lea-perchermeier.de, I reply personally, promise!'
@@ -1428,8 +2367,22 @@ answers:
           Wann kannst du starten,
           Kündigungsfrist,
           Startdatum,
+          Wann bist du frei,
+          Frühester Starttermin,
+          Wann bist du verfügbar,
+          Ab wann kannst du anfangen,
         ]
-      en: [Availability, Are you available, When can you start, Notice period, Start date]
+      en:
+        [
+          Availability,
+          Are you available,
+          When can you start,
+          Notice period,
+          Start date,
+          When are you free,
+          Earliest start date,
+          When could you start,
+        ]
     answer:
       de: 'Wann ich starten kann, kläre ich lieber direkt mit dir. Schreib mir dazu gern eine E-Mail an hallo@lea-perchermeier.de, ich antworte auch selbst – versprochen!'
       en: 'I’d rather sort out when I can start with you directly. Feel free to email me at hallo@lea-perchermeier.de, I reply personally, promise!'
@@ -1442,8 +2395,33 @@ answers:
     outOfScope: true
     question: { de: Welche Rahmenbedingungen wünschst du dir?, en: Which terms do you expect? }
     variants:
-      de: [Teilzeit, Vollzeit, Urlaub, Urlaubstage, Benefits, Vertragsart, Befristung]
-      en: [Part-time, Full-time, Holidays, Vacation days, Benefits, Type of contract, Fixed-term]
+      de:
+        [
+          Teilzeit,
+          Vollzeit,
+          Urlaub,
+          Urlaubstage,
+          Benefits,
+          Vertragsart,
+          Befristung,
+          Arbeitszeit,
+          Wochenstunden,
+          Vier-Tage-Woche,
+          Wie viele Stunden willst du arbeiten,
+        ]
+      en:
+        [
+          Part-time,
+          Full-time,
+          Holidays,
+          Vacation days,
+          Benefits,
+          Type of contract,
+          Fixed-term,
+          Working hours,
+          Hours per week,
+          Four-day week,
+        ]
     answer:
       de: 'Details zu den Rahmenbedingungen bespreche ich lieber direkt mit dir. Schreib mir dazu gern eine E-Mail an hallo@lea-perchermeier.de, ich antworte auch selbst – versprochen!'
       en: 'I’d rather discuss the details of the terms with you directly. Feel free to email me at hallo@lea-perchermeier.de, I reply personally, promise!'
@@ -1464,9 +2442,21 @@ answers:
           Organisation der DB,
           Wer entscheidet bei der DB,
           Konflikte bei der DB,
+          Wie ist die DB als Arbeitgeber,
+          Wie ist die Stimmung bei der DB,
+          Arbeiten bei der DB,
         ]
       en:
-        [DB internals, Politics at DB, Budget, DB organisation, Who decides at DB, Conflicts at DB]
+        [
+          DB internals,
+          Politics at DB,
+          Budget,
+          DB organisation,
+          Who decides at DB,
+          Conflicts at DB,
+          What is DB like as an employer,
+          Working at DB,
+        ]
     answer:
       de: 'Zu internen Themen der DB sage ich hier nichts, was ich zum DB Design System erzählen kann, steht in der Case Study. Schreib mir dazu gern eine E-Mail an hallo@lea-perchermeier.de, ich antworte auch selbst – versprochen!'
       en: 'I don’t comment on DB internals here; what I can share about the DB Design System is in the case study. Feel free to email me at hallo@lea-perchermeier.de, I reply personally, promise!'
@@ -1489,8 +2479,20 @@ answers:
           Neue Rolle bei der DB,
           Warum wechselst du,
           Hast du gekündigt,
+          Warum hörst du als Design Lead auf,
+          Warum verlässt du die DB,
+          Bist du noch bei der DB,
         ]
-      en: [What do you do at DB now, New role at DB, Why are you changing jobs, Did you quit]
+      en:
+        [
+          What do you do at DB now,
+          New role at DB,
+          Why are you changing jobs,
+          Did you quit,
+          Why are you leaving,
+          Why are you leaving DB,
+          Are you still at DB,
+        ]
     answer:
       de: 'Über meine nächsten Schritte spreche ich lieber persönlich mit dir. Schreib mir dazu gern eine E-Mail an hallo@lea-perchermeier.de, ich antworte auch selbst – versprochen!'
       en: 'I’d rather talk about my next steps with you in person. Feel free to email me at hallo@lea-perchermeier.de, I reply personally, promise!'
@@ -1504,8 +2506,20 @@ answers:
     outOfScope: true
     question: { de: Warum hat die Bahn so oft Verspätung?, en: Why is Deutsche Bahn so often late? }
     variants:
-      de: [Verspätung, Streik, Bahnticket, Deutschlandticket, Pünktlichkeit, Fahrplan]
-      en: [Delay, Strike, Trains, Punctuality, Timetable]
+      de:
+        [
+          Verspätung,
+          Streik,
+          Bahnticket,
+          Deutschlandticket,
+          Pünktlichkeit,
+          Fahrplan,
+          Zugausfall,
+          Ticketpreise,
+          Warum ist die Bahn so unpünktlich,
+          Bahnfahren,
+        ]
+      en: [Delay, Strike, Trains, Punctuality, Timetable, Train cancellations]
     answer:
       de: 'Zu Zügen, Tickets und Verspätungen kann ich dir leider nichts sagen, ich habe am Design System der DB gearbeitet. Wenn du wissen willst, wie das aussieht, schau dir die Case Study an.'
       en: 'I can’t help with trains, tickets or delays, I worked on the DB’s design system. If you want to see what that looks like, have a look at the case study.'
@@ -1522,8 +2536,31 @@ answers:
     outOfScope: true
     question: { de: Wie alt bist du?, en: How old are you? }
     variants:
-      de: [Lebensalter, Familie, Kinder, Bist du verheiratet, Wo wohnst du genau, Adresse]
-      en: [Age, Family, Children, Are you married, Where exactly do you live, Address]
+      de:
+        [
+          Lebensalter,
+          Familie,
+          Kinder,
+          Bist du verheiratet,
+          Wo wohnst du genau,
+          Adresse,
+          Wann bist du geboren,
+          Geburtstag,
+          Partner,
+          Hast du Kinder,
+        ]
+      en:
+        [
+          Age,
+          Family,
+          Children,
+          Are you married,
+          Where exactly do you live,
+          Address,
+          When were you born,
+          Birthday,
+          Do you have children,
+        ]
     answer:
       de: 'Private Fragen wie Alter, Familie oder Adresse beantworte ich hier nicht. Nur so viel: über sechs Jahre Studium, zwölf Jahre Agentur und schon fünf Jahre bei der DB, den Rest rechnest du selbst aus. Wenn du etwas zu meiner Arbeit wissen willst, schreib mir gern eine E-Mail an hallo@lea-perchermeier.de, ich antworte auch selbst – versprochen!'
       en: 'I don’t answer private questions such as age, family or address here. Just this much: more than six years of studies, twelve years at an agency and already five years at DB, so do the maths yourself. If you’d like to know something about my work, email me at hallo@lea-perchermeier.de, I reply personally, promise!'
@@ -1545,8 +2582,19 @@ answers:
           Kundendaten,
           Vertrauliche Zahlen,
           Konkurrenz,
+          Arbeitszeugnis,
+          Zeugnisse,
         ]
-      en: [Opinion about colleagues, References, Client data, Confidential figures, Competitors]
+      en:
+        [
+          Opinion about colleagues,
+          References,
+          Client data,
+          Confidential figures,
+          Competitors,
+          Reference letter,
+          Testimonials,
+        ]
     answer:
       de: 'Über andere Personen, Kund*innen und vertrauliche Projektdetails spreche ich hier nicht. Für Referenzen schreib mir gern eine E-Mail an hallo@lea-perchermeier.de.'
       en: 'I don’t talk about other people, clients or confidential project details here. For references, feel free to email me at hallo@lea-perchermeier.de.'
