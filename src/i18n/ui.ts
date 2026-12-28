@@ -73,7 +73,7 @@ const de = {
   'home.aboutTitle': 'Lea Perchermeier',
   'home.skillsTitle': 'Skills & Tools',
   'home.skillsIntro':
-    'Eine Auswahl meiner zentralen Skills und Tools. Wähle einen Eintrag, um zu sehen, wo und wie ich ihn einsetze.',
+    'Eine Auswahl meiner zentralen Skills und Tools. Wähle einen Eintrag, um zu sehen, wo und wie ich ihn einsetze. Alle Skills und Tools findest du im Lebenslauf.',
   'home.toolsTitle': 'Tools',
   'home.timeline': 'Stationen',
   'home.cvOpen': 'Gesamter Lebenslauf',
@@ -258,7 +258,7 @@ const en: Dictionary = {
   'home.aboutTitle': 'Lea Perchermeier',
   'home.skillsTitle': 'Skills & tools',
   'home.skillsIntro':
-    'A selection of my core skills and tools. Pick one to see where and how I use it.',
+    'A selection of my core skills and tools. Pick one to see where and how I use it. You can find all of them in my CV.',
   'home.toolsTitle': 'Tools',
   'home.timeline': 'Milestones',
   'home.cvOpen': 'Full CV',
