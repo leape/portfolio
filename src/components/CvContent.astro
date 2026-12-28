@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import { Icon } from '@leape/design-system/ui/icon';
 import { Mail, MapPin, Printer, SquareUserRound } from '@leape/design-system/icons';
 import Email from './Email.astro';
+import Link from './Link.astro';
 import portrait from '../assets/leai/lea-avatar.jpg';
 import { getContent } from '../lib/content/load';
 import { orgText } from '../lib/content/schema';
@@ -102,10 +103,10 @@ const [roleFirst, ...roleRest] = profile.role[locale].split(' · ');
         </li>
         {contactLinks.map((link) => (
           <li>
-            <a class="cv__contact-item" href={link.href}>
+            <Link class="cv__contact-item" href={link.href} locale={locale}>
               <Icon as={link.icon} size="sm" />
               {link.text}
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
@@ -210,7 +211,13 @@ const [roleFirst, ...roleRest] = profile.role[locale].split(' · ');
                 <p class="cv__period">{talk.date[locale]}</p>
                 <div>
                   <p class="cv__title">
-                    {talk.href ? <a href={talk.href}>{talk.title[locale]}</a> : talk.title[locale]}
+                    {talk.href ? (
+                      <Link href={talk.href} locale={locale}>
+                        {talk.title[locale]}
+                      </Link>
+                    ) : (
+                      talk.title[locale]
+                    )}
                   </p>
                   <p class="cv__org">
                     {t(locale, talk.kind === 'talk' ? 'cv.talk' : 'cv.event')} ·{' '}

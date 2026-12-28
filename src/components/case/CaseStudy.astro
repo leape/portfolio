@@ -8,6 +8,7 @@ import ChangeVisual from './ChangeVisual.astro';
 import { getContent } from '../../lib/content/load';
 import type { Project } from '../../lib/content/schema';
 import { projectHref } from '../../lib/links';
+import Link from '../Link.astro';
 import { localizedPath, t, type Locale } from '../../i18n/ui';
 
 /**
@@ -201,9 +202,9 @@ const sharedSource =
                 <ul class="link-list" role="list">
                   {p.facts.links.map((link) => (
                     <li>
-                      <a href={link.href} rel="noopener">
+                      <Link href={link.href} locale={locale}>
                         {link.label[locale]}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>

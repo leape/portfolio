@@ -570,12 +570,39 @@ body.has-rail {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: var(--ds-space-3);
   padding-block: var(--ds-space-6);
 }
 
 .site-footer__inner p {
   margin: 0;
+}
+
+/* Text links and the profile icon links on one line. */
+.site-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+}
+
+.site-footer__social {
+  display: flex;
+  gap: var(--ds-space-2);
+  /* The glyphs, not the button padding, line up with the container edges and keep the
+     same 1rem gap as the text links, also when the row wraps. */
+  margin: 0 calc((1.5rem - 1rem) / -2);
+  padding: 0;
+  list-style: none;
+}
+
+/* 24px target (WCAG 2.2 SC 2.5.8, AA) with a 16px glyph, sized to the small footer text. */
+.site-footer__social .ds-button {
+  --ds-button-height: 1.5rem;
+  --ds-button-icon-size: 1rem;
+  --ds-button-radius: var(--ds-radius-sm);
+  --ds-button-foreground: hsl(var(--muted-foreground));
 }
 
 .site-footer__links {

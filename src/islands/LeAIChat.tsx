@@ -70,10 +70,13 @@ export type ChatLabels = {
   pickTopic: string;
   /** Intro of a topic's questions; "{topic}" is replaced by the topic label. */
   topicIntro: string;
+  /** Screen-reader hint after external links ("öffnet in neuem Tab"). */
+  newTab: string;
 };
 
 import { OPEN_EVENT, type OpenDetail } from '../lib/leai/events';
 import { revealEmails } from '../lib/email';
+import { externalAttrs, isExternal } from '../lib/external';
 export { OPEN_EVENT };
 
 const EMPTY_ANSWER: ChatAnswer = {
@@ -306,7 +309,8 @@ export default function LeAIChat({
 
   /** Links in answers close the dialog first, then navigate (also for same-page anchors). */
   function follow(href: string) {
-    if (href.startsWith('mailto:')) return false;
+    // Mail and external links leave the site; the chat stays open behind them.
+    if (href.startsWith('mailto:') || isExternal(href)) return false;
     pendingHref.current = href;
     setOpen(false);
     return true;
@@ -541,11 +545,15 @@ export default function LeAIChat({
                             <Button asChild variant="link" size="sm">
                               <a
                                 href={link.href}
+                                {...externalAttrs(link.href)}
                                 onClick={(event) => {
                                   if (follow(link.href)) event.preventDefault();
                                 }}
                               >
                                 {link.label} →
+                                {isExternal(link.href) && (
+                                  <span className="visually-hidden"> ({labels.newTab})</span>
+                                )}
                               </a>
                             </Button>
                           </li>

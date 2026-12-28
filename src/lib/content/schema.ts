@@ -444,6 +444,8 @@ export const profile = z.strictObject({
     country: i18n.optional(),
     /** Public LinkedIn profile; shown in the web and print CV header once set. */
     linkedin: z.url({ protocol: /^https$/ }).optional(),
+    /** Public GitHub profile; shown as an icon link in the site footer. */
+    github: z.url({ protocol: /^https$/ }).optional(),
   }),
   /** Postal address for the imprint and privacy policy only (§ 5 DDG, Art. 13 GDPR). The CV
    *  keeps showing the region from `contact.city`. */

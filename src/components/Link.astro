@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { externalAttrs, isExternal } from '../lib/external';
+import { t, type Locale } from '../i18n/ui';
+/**
+ * Text link. External targets open in a new tab and say so to screen readers; internal
+ * links render as a plain <a>.
+ */
+type Props = HTMLAttributes<'a'> & { href: string; locale: Locale };
+const { href, locale, ...rest } = Astro.props;
+const external = isExternal(href);
+---
+
+<a href={href} {...rest} {...externalAttrs(href)}>
+  <slot />
+  {external && <span class="visually-hidden"> ({t(locale, 'link.newTab')})</span>}
+</a>

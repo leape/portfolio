@@ -8,6 +8,7 @@ import VideoControl from './VideoControl.astro';
 import type { AnimationId, VideoVisual } from '../../lib/content/schema';
 import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
+import Link from '../Link.astro';
 import { ChevronLeft, ChevronRight } from '@leape/design-system/icons';
 import { t, type Locale } from '../../i18n/ui';
 
@@ -106,9 +107,9 @@ const position = (n: number) =>
               <figcaption class="slideshow__caption">
                 {parts(slide.caption).map((part) =>
                   part.link && slide.href ? (
-                    <a href={slide.href} rel="noopener">
+                    <Link href={slide.href} locale={locale}>
                       {part.text}
-                    </a>
+                    </Link>
                   ) : (
                     part.text
                   ),

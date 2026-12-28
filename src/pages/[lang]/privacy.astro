@@ -1,6 +1,7 @@
 ---
 import LegalAddress from '../../components/LegalAddress.astro';
 import LegalPage from '../../components/LegalPage.astro';
+import Link from '../../components/Link.astro';
 import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
 import { t } from '../../i18n/ui';
 export const getStaticPaths = localeStaticPaths;
@@ -47,7 +48,10 @@ const githubPrivacy =
         Dabei können Daten in die USA übermittelt werden. GitHub ist nach dem EU-U.S. Data Privacy
         Framework zertifiziert. Die Übermittlung stützt sich auf den Angemessenheitsbeschluss der
         Europäischen Kommission (Art. 45 DSGVO). Weitere Informationen findest du in der{' '}
-        <a href={githubPrivacy}>Datenschutzerklärung von GitHub</a>.
+        <Link href={githubPrivacy} locale={locale}>
+          Datenschutzerklärung von GitHub
+        </Link>
+        .
       </p>
 
       <h2>4. Speicherung von Einstellungen im Browser</h2>
@@ -155,7 +159,10 @@ const githubPrivacy =
         Data may be transferred to the USA in the process. GitHub is certified under the EU-U.S.
         Data Privacy Framework. The transfer is based on the adequacy decision of the European
         Commission (Art. 45 GDPR). You can find more information in{' '}
-        <a href={githubPrivacy}>GitHub’s privacy statement</a>.
+        <Link href={githubPrivacy} locale={locale}>
+          GitHub’s privacy statement
+        </Link>
+        .
       </p>
 
       <h2>4. Settings stored in your browser</h2>

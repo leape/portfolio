@@ -489,8 +489,9 @@ test('slideshow: arrow keys work without focus while it is in view; only the pag
   await page.keyboard.press('ArrowRight');
   await expect(slides.nth(1)).toHaveAttribute('data-current', 'true');
   const caption = show.locator('[data-slideshow-caption]');
-  await expect(caption.getByRole('link')).toHaveText('Größen-Tokens');
-  await expect(caption).toHaveText('Foundation – Größen-Tokens je Dichte');
+  // The link is external: a visually hidden hint says it opens in a new tab.
+  await expect(caption.getByRole('link')).toHaveText('Größen-Tokens (öffnet in neuem Tab)');
+  await expect(caption).toHaveText('Foundation – Größen-Tokens (öffnet in neuem Tab) je Dichte');
   // Out of view, the keys belong to the page again.
   await page.locator('#takeaways').evaluate((e) => e.scrollIntoView());
   await expect
