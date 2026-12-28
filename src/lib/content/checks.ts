@@ -424,6 +424,8 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
   for (const suggestion of bundle.leai.suggestions) {
     if (!answers.has(suggestion))
       add('error', 'leai.yaml › suggestions', `Unknown answer "${suggestion}"`);
+    else if (answers.get(suggestion)?.outOfScope)
+      add('error', 'leai.yaml › suggestions', `Out-of-scope answer "${suggestion}" as suggestion`);
   }
   for (const a of bundle.leai.answers) {
     const where = `leai.yaml › ${a.id}`;
@@ -432,6 +434,8 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
       if (followUp === a.id) add('error', where, 'An answer cannot follow up on itself');
       else if (!answers.has(followUp) || followUp === LEAI_UNKNOWN) {
         add('error', where, `Unknown follow-up "${followUp}"`);
+      } else if (answers.get(followUp)?.outOfScope) {
+        add('error', where, `Out-of-scope answer "${followUp}" as follow-up`);
       }
     }
     for (const lang of ['de', 'en'] as const) {
@@ -439,13 +443,16 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
       if (sentences > 3)
         add('error', where, `${sentences} sentences in "${lang}", at most 3 (Requirement 13.11)`);
     }
-    for (const link of a.links) {
-      if (!link.target.startsWith('work:')) continue;
-      const [slug = '', anchor = ''] = link.target.slice(5).split('#');
-      const target = projectsBySlug.get(slug);
-      if (!target) add('error', where, `Link target "${link.target}" points to an unknown project`);
+    const targets = a.links.flatMap((l) =>
+      typeof l.target === 'string' ? [l.target] : [l.target.de, l.target.en],
+    );
+    for (const target of targets) {
+      if (!target.startsWith('work:')) continue;
+      const [slug = '', anchor = ''] = target.slice(5).split('#');
+      if (!projectsBySlug.get(slug))
+        add('error', where, `Link target "${target}" points to an unknown project`);
       else if (!(caseAnchors as readonly string[]).includes(anchor)) {
-        add('error', where, `Link target "${link.target}" uses an unknown anchor`);
+        add('error', where, `Link target "${target}" uses an unknown anchor`);
       }
     }
   }

@@ -75,7 +75,7 @@ describe('free questions', () => {
   });
 
   it('asks back when two answers fit equally well', () => {
-    const result = match('Design System', entries('de'), 'de');
+    const result = match('Nutzt du KI?', entries('de'), 'de');
     expect(result.kind).toBe('choices');
     if (result.kind === 'choices') expect(result.ids.length).toBeGreaterThan(1);
   });
@@ -95,11 +95,229 @@ describe('free questions', () => {
 
   it('says it does not know instead of guessing', () => {
     expect(match('Was ist dein Lieblingsessen?', entries('de'), 'de')).toEqual({ kind: 'unknown' });
+    // Not the favourite component (the button) either.
+    expect(match('What is your favourite food?', entries('en'), 'en')).toEqual({ kind: 'unknown' });
+    expect(match('What is the weather like?', entries('en'), 'en')).toEqual({ kind: 'unknown' });
     expect(match('asdf qwer', entries('en'), 'en')).toEqual({ kind: 'unknown' });
     expect(match('', entries('en'), 'en')).toEqual({ kind: 'unknown' });
   });
 });
 
+describe('out-of-scope questions (catalogue Nr. 36–43, R2.8)', () => {
+  const outOfScope = answers.filter((a) => a.outOfScope);
+  it('cover salary, availability, terms, DB internals, next step, rail, private, confidential', () => {
+    expect(outOfScope.map((a) => a.id).sort()).toEqual(
+      [
+        'oos-availability',
+        'oos-conditions',
+        'oos-confidential',
+        'oos-internal',
+        'oos-next-step',
+        'oos-private',
+        'oos-rail',
+        'oos-salary',
+      ].sort(),
+    );
+  });
+  it('are recognised in free questions before the site search', () => {
+    expect(match('Wie hoch ist dein Gehalt?', entries('de'), 'de')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-salary',
+    });
+    expect(match('Arbeitest du in Teilzeit?', entries('de'), 'de')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-conditions',
+    });
+    expect(match('What is your salary?', entries('en'), 'en')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-salary',
+    });
+    expect(match('Dein Alter?', entries('de'), 'de')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-private',
+    });
+    expect(match('Train ticket', entries('en'), 'en')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-rail',
+    });
+  });
+  it('point to the e-mail, except rail questions, which point to the case study', () => {
+    for (const a of outOfScope) {
+      for (const lang of ['de', 'en'] as const) {
+        if (a.id === 'oos-rail') expect(a.answer[lang]).not.toContain('@');
+        else expect(a.answer[lang], `${a.id} ${lang}`).toContain('hallo@lea-perchermeier.de');
+      }
+    }
+  });
+  it('are never suggestions or follow-ups', () => {
+    const ids = new Set(outOfScope.map((a) => a.id));
+    expect(bundle.leai.suggestions.filter((id) => ids.has(id))).toEqual([]);
+    for (const a of bundle.leai.answers) {
+      expect(
+        a.followUps.filter((id) => ids.has(id)),
+        a.id,
+      ).toEqual([]);
+    }
+  });
+});
+describe('out-of-scope answers do not catch work questions (catalogue Nr. 43.2)', () => {
+  const oos = new Set(answers.filter((a) => a.outOfScope).map((a) => a.id));
+  const caught = (text: string, lang: Lang) => {
+    const result = match(text, entries(lang), lang);
+    if (result.kind === 'answer') return oos.has(result.id);
+    // Choices with only out-of-scope answers are answered with the best of them.
+    return result.kind === 'choices' && result.ids.every((id) => oos.has(id));
+  };
+  const tools = bundle.skills.tools.flatMap((group) => group.items);
+  for (const lang of ['de', 'en'] as const) {
+    it(`leaves tool names and synonyms to the search (${lang})`, () => {
+      for (const tool of tools) {
+        for (const name of [tool.label, ...(tool.synonyms?.[lang] ?? [])]) {
+          const asked = lang === 'de' ? `Kannst du ${name}?` : `Can you use ${name}?`;
+          expect(caught(name, lang), name).toBe(false);
+          expect(caught(asked, lang), asked).toBe(false);
+        }
+      }
+    });
+  }
+  it('leaves "After Effects" to the search for Adobe Creative Cloud', () => {
+    for (const lang of ['de', 'en'] as const) {
+      expect(match('After Effects', entries(lang), lang)).toEqual({ kind: 'unknown' });
+    }
+    expect(match('Kannst du After Effects?', entries('de'), 'de')).toEqual({ kind: 'unknown' });
+    expect(match('Can you use After Effects?', entries('en'), 'en')).toEqual({ kind: 'unknown' });
+  });
+  it('answers opinions on work topics without the confidential answer', () => {
+    expect(caught('Was hältst du von Figma?', 'de')).toBe(false);
+    expect(caught('Was hältst du von KI?', 'de')).toBe(false);
+    expect(caught('What do you think of Figma?', 'en')).toBe(false);
+    expect(caught('What do you think of AI?', 'en')).toBe(false);
+    expect(match('Was hältst du von deinen Kolleg*innen?', entries('de'), 'de')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-confidential',
+    });
+    expect(match('What do you think of your colleagues?', entries('en'), 'en')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-confidential',
+    });
+  });
+});
+describe('location questions reach the region, the exact address stays private (review B3)', () => {
+  it('answers where Lea lives with the way of working', () => {
+    for (const [text, lang] of [
+      ['Wo wohnst du?', 'de'],
+      ['Wo lebst du?', 'de'],
+      ['Wohnst du in Frankfurt?', 'de'],
+      ['In welcher Stadt wohnst du?', 'de'],
+      ['Wo kommst du her?', 'de'],
+      ['Woher kommst du?', 'de'],
+      ['Where do you live?', 'en'],
+      ['Where are you based?', 'en'],
+      ['Where are you located?', 'en'],
+      ['Which city do you live in?', 'en'],
+      ['Where are you from?', 'en'],
+    ] as const) {
+      expect(match(text, entries(lang), lang), text).toMatchObject({
+        kind: 'answer',
+        id: 'way-of-working',
+      });
+    }
+  });
+  it('keeps the exact address out of scope', () => {
+    expect(match('Wo wohnst du genau?', entries('de'), 'de')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-private',
+    });
+    expect(match('Where exactly do you live?', entries('en'), 'en')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-private',
+    });
+    expect(match('Was ist deine Adresse?', entries('de'), 'de')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-private',
+    });
+    expect(match('What is your address?', entries('en'), 'en')).toMatchObject({
+      kind: 'answer',
+      id: 'oos-private',
+    });
+  });
+  it('still answers e-mail questions with the contact answer', () => {
+    expect(match('Was ist deine E-Mail-Adresse?', entries('de'), 'de')).toMatchObject({
+      kind: 'answer',
+      id: 'contact',
+    });
+    expect(match('What is your email address?', entries('en'), 'en')).toMatchObject({
+      kind: 'answer',
+      id: 'contact',
+    });
+  });
+});
+describe('follow-up round answers (lea-input.md, 24.12.2026)', () => {
+  const byId = (id: string) => bundle.leai.answers.find((a) => a.id === id)!;
+  it('has no answer on exchange with other railways', () => {
+    expect(bundle.leai.answers.map((a) => a.id)).not.toContain('external-exchange');
+  });
+  it('never claims full WCAG conformance from automated checks', () => {
+    for (const a of bundle.leai.answers) {
+      for (const lang of ['de', 'en'] as const) {
+        if (!/WCAG 2\.2 AA/.test(a.answer[lang])) continue;
+        expect(a.answer[lang], `${a.id} ${lang}`).toMatch(/vollständige|full WCAG conformance/);
+      }
+    }
+  });
+  it('does not present the Theme Builder as Lea’s work', () => {
+    for (const lang of ['de', 'en'] as const) {
+      expect(byId('theming').answer[lang]).toMatch(/Token-Konzept|token concept/);
+    }
+  });
+  it('names the official job title next to the role', () => {
+    for (const id of ['background', 'experience', 'cv']) {
+      for (const lang of ['de', 'en'] as const) {
+        expect(byId(id).answer[lang], `${id} ${lang}`).toContain('Senior UX Design Manager');
+        expect(byId(id).answer[lang], `${id} ${lang}`).toContain(
+          lang === 'de'
+            ? 'Design Lead des DB UX Design Systems'
+            : 'Design Lead of the DB UX Design System',
+        );
+      }
+    }
+  });
+  it('answers typical recruiter phrasings', () => {
+    for (const [text, lang, id] of [
+      ['Wie lange arbeitest du schon im Design?', 'de', 'experience'],
+      ['Bist du noch hands-on?', 'de', 'hands-on'],
+      ['Are you still hands-on?', 'en', 'hands-on'],
+      ['Hast du B2B-Erfahrung?', 'de', 'b2b-b2c'],
+      ['Qualitätssicherung', 'de', 'quality'],
+      ['What was your impact?', 'en', 'impact'],
+      ['Reisendeninformation', 'de', 'mobility'],
+      ['Was ist dein Jobtitel?', 'de', 'background'],
+      ['What is your job title?', 'en', 'background'],
+    ] as const) {
+      expect(match(text, entries(lang), lang), text).toMatchObject({ kind: 'answer', id });
+    }
+  });
+});
+describe('entry questions (44.1, R2.9)', () => {
+  it('are focus, ai, role and cv, each with a short chip text', () => {
+    expect(bundle.leai.suggestions).toEqual(['focus', 'ai', 'role', 'cv']);
+    for (const id of bundle.leai.suggestions) {
+      expect(answers.find((a) => a.id === id)?.short, id).toBeDefined();
+    }
+  });
+  it('link outside the site only to the public DB UX Design System (R3.4, R4.7)', () => {
+    const external = bundle.leai.answers
+      .flatMap((a) => a.links)
+      .flatMap((l) => (typeof l.target === 'string' ? [l.target] : [l.target.de, l.target.en]))
+      .filter((target) => target.startsWith('https://'));
+    expect(external.length).toBeGreaterThan(0);
+    for (const target of external) {
+      expect(target).toMatch(
+        /^https:\/\/(design-system\.deutschebahn\.com|github\.com\/db-ux-design-system)\//,
+      );
+    }
+  });
+});
 describe('suggestions while typing', () => {
   it('suggests matching questions from a prefix', () => {
     expect(suggest('Plug', entries('de'), 'de')).toContain('plugins');
@@ -128,6 +346,22 @@ describe('search over all site content', () => {
     expect(agency.length).toBe(3);
     expect(new Set(agency).size).toBe(3);
     expect(search('Logo Importer', docs, 'de')[0]?.href).toMatch(/^\/de\/work\/working-with-ai\//);
+  });
+  it('finds tools by their synonyms (catalogue Nr. 45, 46)', () => {
+    expect(search('Hast du mit After Effects gearbeitet?', docs, 'de')[0]?.id).toBe(
+      'tool:adobe-creative-cloud',
+    );
+    expect(search('Kannst du Photoshop?', docs, 'de')[0]?.id).toBe('tool:adobe-creative-cloud');
+    expect(search('Nutzt du SCSS?', docs, 'de')[0]?.id).toBe('tool:css');
+    expect(search('FigJam', docs, 'de')[0]?.id).toBe('tool:figma');
+    const en = buildSearchIndex(bundle, 'en');
+    expect(search('Have you worked with After Effects?', en, 'en')[0]?.id).toBe(
+      'tool:adobe-creative-cloud',
+    );
+    expect(search('Do you use Sass?', en, 'en')[0]?.id).toBe('tool:css');
+    // Lea (R2.10): no Adobe XD, no InVision Inspect.
+    expect(search('Adobe XD', docs, 'de').map((d) => d.id)).not.toContain('tool:invision');
+    expect(search('InVision Inspect', docs, 'de')).toEqual([]);
   });
 
   it('leaves hidden drafts out of the index', () => {

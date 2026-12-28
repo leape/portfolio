@@ -107,9 +107,9 @@ describe('real content in src/content', () => {
     expect(errors(issues)).toEqual([]);
   });
 
-  it('is not release-ready while TODOs and unapproved metrics remain', () => {
+  it('is release-ready: no TODOs, unapproved texts or unapproved metrics', () => {
     const issues = validateContent(undefined, 'release');
-    expect(errors(issues).length).toBeGreaterThan(0);
+    expect(errors(issues)).toEqual([]);
   });
 
   it('has exactly the agreed projects in order', () => {
@@ -137,7 +137,11 @@ describe('real content in src/content', () => {
       ...(content?.skills.fields.flatMap((f) => f.skills.flatMap((s) => s.evidence)) ?? []),
       ...(content?.skills.tools.flatMap((g) => g.items.flatMap((i) => i.evidence)) ?? []),
       ...(content?.projects.flatMap((p) => p.related) ?? []),
-      ...(content?.leai.answers.flatMap((a) => a.links.map((l) => l.target)) ?? []),
+      ...(content?.leai.answers.flatMap((a) =>
+        a.links.flatMap((l) =>
+          typeof l.target === 'string' ? [l.target] : [l.target.de, l.target.en],
+        ),
+      ) ?? []),
     ];
     for (const slug of hidden) {
       expect(
@@ -734,6 +738,26 @@ describe('checks', () => {
     expect(messages).toContain('Link target "work:nowhere#summary" points to an unknown project');
     expect(messages).toContain('Answer is not approved by Lea yet');
 
+    // Out-of-scope answers are never offered (catalogue Nr. 43).
+    const oos = bundle();
+    oos.leai.answers[0]!.outOfScope = true;
+    oos.leai.answers[1]!.followUps = ['focus'];
+    const oosMessages = errors(checkContent(oos, 'draft'));
+    expect(oosMessages).toContain('Out-of-scope answer "focus" as suggestion');
+    expect(oosMessages).toContain('Out-of-scope answer "focus" as follow-up');
+    // External targets only on the public DB UX Design System (R3.4, R4.7).
+    const target = schema.leai.shape.answers.element.shape.links.unwrap().element.shape.target;
+    expect(target.safeParse('https://design-system.deutschebahn.com/themebuilder/').success).toBe(
+      true,
+    );
+    expect(
+      target.safeParse({
+        de: 'https://design-system.deutschebahn.com/de/dokumentation/',
+        en: 'https://github.com/db-ux-design-system/core-web',
+      }).success,
+    ).toBe(true);
+    expect(target.safeParse('https://example.com/').success).toBe(false);
+    expect(target.safeParse('https://www.figma.com/design/abc/x').success).toBe(false);
     const noFallback = bundle();
     noFallback.leai.answers = noFallback.leai.answers.filter((a) => a.id !== 'unknown');
     expect(errors(checkContent(noFallback, 'draft'))).toContain(

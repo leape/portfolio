@@ -78,7 +78,8 @@ export function buildSearchIndex(content: ContentBundle, locale: Locale): Search
       docs.push({
         id: `tool:${tool.id}`,
         title: tool.label,
-        text: group.category,
+        // Synonyms are search terms only: "After Effects" finds Adobe Creative Cloud.
+        text: [group.category, ...(tool.synonyms?.[locale] ?? [])].join(' '),
         href: tool.evidence[0]
           ? evidenceHref(locale, tool.evidence[0])
           : `${localizedPath(locale, '/cv/')}#skills`,

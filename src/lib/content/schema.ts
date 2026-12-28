@@ -377,6 +377,11 @@ export const skills = z.strictObject({
             context: i18n.optional(),
             /** Skill/tool for the target role: first group on the CV (Q40, Lea 23.12.2026). */
             role: z.boolean().optional(),
+            /** Search terms only, never shown: other names and parts of the tool, so LeAI finds
+             *  "After Effects" under Adobe Creative Cloud (catalogue Nr. 45, 46, Lea 24.12.2026). */
+            synonyms: z
+              .strictObject({ de: z.array(z.string().min(2)), en: z.array(z.string().min(2)) })
+              .optional(),
           }),
         ),
       }),
@@ -521,14 +526,16 @@ export const cv = z.strictObject({
 export type Cv = z.infer<typeof cv>;
 
 /**
- * Link target inside the site, resolved in src/lib/links.ts:
- * "work:<slug>#<anchor>" (case study section), "home#<anchor>", "cv" or "contact".
+ * LeAI link target, resolved in src/lib/links.ts: "work:<slug>#<anchor>" (case study
+ * section), "home#<anchor>", "cv" or "contact" inside the site, or a public page of the
+ * DB UX Design System: its documentation platform or its GitHub organisation (R3.4, R4.7,
+ * Lea 24.12.2026). No other external targets, no Figma links.
  */
 export const leaiTarget = z
   .string()
   .regex(
-    /^(work:[a-z0-9-]+#[a-z0-9-]+|home#[a-z0-9-]+|cv|contact)$/,
-    'Target must be "work:<slug>#<anchor>", "home#<anchor>", "cv" or "contact"',
+    /^(work:[a-z0-9-]+#[a-z0-9-]+|home#[a-z0-9-]+|cv|contact|https:\/\/design-system\.deutschebahn\.com\/[^\s]*|https:\/\/github\.com\/db-ux-design-system\/[^\s]*)$/,
+    'Target must be "work:<slug>#<anchor>", "home#<anchor>", "cv", "contact" or a page on design-system.deutschebahn.com or github.com/db-ux-design-system',
   );
 
 /** Prepared LeAI answers (Requirement 13, stage 1). Lea speaks in the first person. */
@@ -541,6 +548,14 @@ export const leai = z.strictObject({
         id,
         /** Suggestion label and the question shown in the chat. */
         question: i18n,
+        /** Shorter chip text for narrow screens; screen readers still get the question (R2.9). */
+        short: i18n.optional(),
+        /**
+         * Out of scope (salary, availability, DB internals …): answered with a pointer to the
+         * e-mail when someone asks, checked before the site search, but never offered as a
+         * suggestion, follow-up or typing suggestion (catalogue Nr. 43, R2.8, Lea 24.12.2026).
+         */
+        outOfScope: z.boolean().default(false),
         /** Other ways to ask; the matcher and the test bank use them (Requirement 13.8, 13.18). */
         variants: z
           .strictObject({ de: z.array(z.string().min(2)), en: z.array(z.string().min(2)) })
@@ -550,7 +565,13 @@ export const leai = z.strictObject({
         /** Up to three questions LeAI offers after this answer (Requirement 13.9). */
         followUps: z.array(id).max(3).default([]),
         links: z
-          .array(z.strictObject({ label: i18n, target: leaiTarget }))
+          .array(
+            z.strictObject({
+              label: i18n,
+              /** One target, or one per language (e.g. German and English documentation). */
+              target: z.union([leaiTarget, z.strictObject({ de: leaiTarget, en: leaiTarget })]),
+            }),
+          )
           .max(3)
           .default([]),
         /** Only approved answers may be published (Requirement 13.7). */

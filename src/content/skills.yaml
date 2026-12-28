@@ -479,6 +479,8 @@ fields:
 # Tools (Requirement 5.2). "role: true" = tool for the target role, first CV group; all
 # others appear under "Weitere Skills und Tools" (CV questions Q40, Q41). Featured tools are shown on the home page like the skills, with a
 # context text (Input Lea 20.12.2026). Context texts approved by Lea (24.12.2026).
+# synonyms: search terms for LeAI only, never shown (catalogue Nr. 45, 46, R2.10, Lea
+# 24.12.2026): other spellings and parts of a tool. No XD, no InVision Inspect.
 tools:
   - category: design
     items:
@@ -490,15 +492,54 @@ tools:
           de: 'Figma ist mein Hauptwerkzeug, von Variablen und Komponenten über Libraries bis zur Plugin-API. Darin habe ich die Library des DB Design System verantwortet und fünf eigene Plugins gebaut.'
           en: 'Figma is my main tool, from variables and components to libraries and the plugin API. In it I owned the library of the DB Design System and built five plugins of my own.'
         evidence: [db-design-system#changes]
-      - { id: sketch, label: Sketch, evidence: [db-design-system#facts, stihl-direct#changes] }
+        synonyms:
+          de:
+            [
+              Figma-Variablen,
+              Figma-Komponenten,
+              Plugin-API,
+              Figma Library,
+              FigJam,
+              Dev Mode,
+              Figma Make,
+            ]
+          en:
+            [
+              Figma variables,
+              Figma components,
+              Plugin API,
+              Figma library,
+              FigJam,
+              Dev Mode,
+              Figma Make,
+            ]
+      - id: sketch
+        label: Sketch
+        evidence: [db-design-system#facts, stihl-direct#changes]
+        synonyms:
+          de: [Sketch App, Sketch Library]
+          en: [Sketch app, Sketch library]
       # Source: Lea (23.12.2026): STIHL projects used InVision, After Effects for animation dummies.
       # Evidence only from STIHL direct: STIHL Career is a hidden draft (Lea, 23.12.2026).
       - { id: invision, label: InVision, evidence: [stihl-direct#changes] }
       # Source: Lea (23.12.2026): "Adobe Cloud" instead of After Effects alone; the evidence is
       # carried over from After Effects (animation dummies at STIHL).
-      - { id: adobe-creative-cloud, label: Adobe Creative Cloud, evidence: [stihl-direct#changes] }
+      # Synonyms: Lea (24.12.2026, catalogue 46.1, R2.10), without XD.
+      - id: adobe-creative-cloud
+        label: Adobe Creative Cloud
+        evidence: [stihl-direct#changes]
+        synonyms:
+          de:
+            [Adobe, Photoshop, Illustrator, After Effects, Acrobat, Acrobat Pro, Premiere, InDesign]
+          en:
+            [Adobe, Photoshop, Illustrator, After Effects, Acrobat, Acrobat Pro, Premiere, InDesign]
       # Source: Lea (23.12.2026). Tools without a project are fine (evidence: []).
-      - { id: zeplin, label: Zeplin, evidence: [] }
+      - id: zeplin
+        label: Zeplin
+        evidence: []
+        synonyms:
+          de: [zeplin.io]
+          en: [zeplin.io]
   - category: code
     items:
       - id: typescript
@@ -509,6 +550,9 @@ tools:
           de: 'In TypeScript schreibe ich Werkzeuge und Oberflächen, etwa meine Figma-Plugins und dieses Portfolio.'
           en: 'I write tools and interfaces in TypeScript, such as my Figma plugins and this portfolio.'
         evidence: [working-with-ai#change-2]
+        synonyms:
+          de: [TS, JavaScript, JS]
+          en: [TS, JavaScript, JS]
       - id: react
         label: React
         role: true
@@ -516,10 +560,32 @@ tools:
           de: 'Mit React baue ich Oberflächen aus Komponenten. Ich habe es an der Dokumentationsplattform des DB Design System genutzt, etwa für die React Playgrounds, und nutze es in diesem Portfolio.'
           en: 'I build interfaces from components with React. I used it on the documentation platform of the DB Design System, for example for the React playgrounds, and use it in this portfolio.'
         evidence: [db-design-system#changes]
-      - { id: astro, label: Astro, role: true, evidence: [db-design-system#changes] }
+        synonyms:
+          de: [React.js, ReactJS, JSX]
+          en: [React.js, ReactJS, JSX]
+      - id: astro
+        label: Astro
+        role: true
+        evidence: [db-design-system#changes]
+        synonyms:
+          de: [Astro.js]
+          en: [Astro.js]
       # Source: Lea (23.12.2026, CV questions Q42).
-      - { id: html, label: HTML, role: true, evidence: [] }
-      - { id: css, label: CSS, role: true, evidence: [db-design-system#changes] }
+      - id: html
+        label: HTML
+        role: true
+        evidence: []
+        synonyms:
+          de: [HTML5, Markup]
+          en: [HTML5, Markup]
+      # Synonyms SCSS, Sass: Lea (24.12.2026, catalogue 46.2).
+      - id: css
+        label: CSS
+        role: true
+        evidence: [db-design-system#changes]
+        synonyms:
+          de: [CSS3, Custom Properties, CSS-Variablen, SCSS, Sass]
+          en: [CSS3, Custom properties, CSS variables, SCSS, Sass]
       - id: git
         label: Git & GitHub
         featured: 3
@@ -528,6 +594,9 @@ tools:
           de: 'Auf GitHub laufen bei mir Code, Issues, Reviews und Planung zusammen, versioniert mit Git. Für das DB Design System habe ich dort die Projektplanung des Teams aufgebaut.'
           en: 'On GitHub my code, issues, reviews and planning come together, versioned with Git. For the DB Design System I set up the team’s project planning there.'
         evidence: [db-design-system#summary]
+        synonyms:
+          de: [Git, GitHub, Pull Request, Commit]
+          en: [Git, GitHub, Pull request, Commit]
       # Source: Lea (20.12.2026, 23.12.2026: part of DB Design System; 24.12.2026: used e.g. for
       # the design review of implemented code components).
       - id: storybook
@@ -548,6 +617,9 @@ tools:
           de: 'Kiro ist mein zentrales KI-Werkzeug. Damit habe ich die Design Power für das Design-System-Team gebaut und Schritte der Sprintplanung automatisiert.'
           en: 'Kiro is my main AI tool. With it I built the design power for the design system team and automated steps of sprint planning.'
         evidence: [working-with-ai#changes]
+        synonyms:
+          de: [Claude, Kiro Power, Steering-Dateien]
+          en: [Claude, Kiro power, Steering files]
       # Source: Lea (24.12.2026): built nothing for MCP herself, works with the Figma MCP and the
       # DB UX MCP in Kiro.
       - id: mcp
@@ -557,6 +629,9 @@ tools:
           de: 'In Kiro arbeite ich mit MCP-Servern wie dem Figma MCP und dem DB UX MCP, damit KI-Agenten direkt auf Designs und die Dokumentation des Design Systems zugreifen.'
           en: 'In Kiro I work with MCP servers such as the Figma MCP and the DB UX MCP, so that AI agents can access designs and the design system documentation directly.'
         evidence: [working-with-ai#changes]
+        synonyms:
+          de: [Model Context Protocol, MCP-Server, Figma MCP, DB UX MCP]
+          en: [Model Context Protocol, MCP server, Figma MCP, DB UX MCP]
   - category: collaboration
     items:
       - id: code-connect
@@ -568,12 +643,27 @@ tools:
           en: 'With Code Connect, Figma shows the matching code for a component. For the DB Design System we linked the Figma library to the implementation as a team, and I wrote a how-to on the documentation platform.'
         evidence: [db-design-system#changes]
       # Source: Lea (20.12.2026)
-      - { id: confluence, label: Confluence, evidence: [] }
+      - id: confluence
+        label: Confluence
+        evidence: []
+        synonyms:
+          de: [Atlassian, Wiki]
+          en: [Atlassian, Wiki]
   - category: planning
     items:
-      - { id: github-projects, label: GitHub Projects, evidence: [working-with-ai#changes] }
+      - id: github-projects
+        label: GitHub Projects
+        evidence: [working-with-ai#changes]
+        synonyms:
+          de: [Projektboard, Kanban]
+          en: [Project board, Kanban]
       # Source: Lea (20.12.2026), used for project planning
-      - { id: jira, label: Jira, evidence: [] }
+      - id: jira
+        label: Jira
+        evidence: []
+        synonyms:
+          de: [Atlassian, Tickets]
+          en: [Atlassian, Tickets]
 # Gaps for the job match (Requirement 13.13). Empty on purpose: only Lea decides what
 # counts as not covered.
 uncovered: []

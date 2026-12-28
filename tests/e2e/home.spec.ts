@@ -22,14 +22,13 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
       'href',
       '/en/work/db-design-system/',
     );
-    await expect(nav.getByRole('link', { name: 'What can you do?' })).toHaveAttribute(
-      'href',
-      '/en/#skills',
-    );
-    await expect(nav.getByRole('link', { name: 'Do you fit our role?' })).toHaveAttribute(
-      'href',
-      '/en/ask/#job-match',
-    );
+    await expect(
+      nav.getByRole('link', { name: 'How do you use AI in your work?' }),
+    ).toHaveAttribute('href', '/en/work/working-with-ai/');
+    await expect(
+      nav.getByRole('link', { name: 'Which role are you looking for?' }),
+    ).toHaveAttribute('href', '/en/ask/#job-match');
+    await expect(nav.getByRole('link', { name: 'CV as PDF' })).toHaveAttribute('href', '/en/cv/');
 
     await nav.getByRole('link', { name: 'Show me the DB Design System' }).click();
     await expect(page).toHaveURL(/\/en\/work\/db-design-system\/$/);

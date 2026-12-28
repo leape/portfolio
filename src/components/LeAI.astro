@@ -28,6 +28,8 @@ const hide = (text: string) => hideEmailIn(text, profile.contact.email);
 const toAnswer = (a: (typeof leai.answers)[number]): ChatAnswer => ({
   id: a.id,
   question: a.question[locale],
+  ...(a.short ? { short: a.short[locale] } : {}),
+  ...(a.outOfScope ? { outOfScope: true } : {}),
   variants: a.variants[locale],
   answer: hide(a.answer[locale]),
   followUps: a.followUps,
@@ -45,7 +47,8 @@ const fallback = suggestionTargets(locale, focus.slug);
 const fallbackHref: Record<string, string> = {
   focus: fallback.focus,
   skills: fallback.skills,
-  'job-match': fallback.jobMatch,
+  role: fallback.jobMatch,
+  ai: fallback.ai,
   cv: fallback.cv,
 };
 const suggestions = leai.suggestions.map((id) => {
@@ -54,6 +57,7 @@ const suggestions = leai.suggestions.map((id) => {
   return {
     id,
     label: answer.question[locale],
+    ...(answer.short ? { short: answer.short[locale] } : {}),
     href: fallbackHref[id] ?? localizedPath(locale, '/ask/'),
   };
 });

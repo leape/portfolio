@@ -24,6 +24,10 @@ import {
 export type ChatAnswer = {
   id: string;
   question: string;
+  /** Shorter chip text for narrow screens (R2.9); the question stays the accessible name. */
+  short?: string;
+  /** Answered when asked, never offered as a chip (catalogue Nr. 43, Lea 24.12.2026). */
+  outOfScope?: boolean;
   /** Other ways to ask, used by the matcher. */
   variants: string[];
   answer: string;
@@ -34,6 +38,8 @@ export type ChatAnswer = {
 export type ChatSuggestion = {
   id: string;
   label: string;
+  /** Shorter label for narrow screens (R2.9). */
+  short?: string;
   /** Fallback without JavaScript (Requirement 13.5). */
   href: string;
 };
@@ -119,6 +125,22 @@ function useNarrow(): boolean {
   return narrow;
 }
 
+/**
+ * Chip text: on narrow screens the short label is shown and the full question stays the
+ * accessible name, hidden like the long placeholder (R2.9).
+ */
+function ChipLabel({ label, short }: { label: string; short?: string | undefined }) {
+  if (!short || short === label) return <>{label}</>;
+  return (
+    <>
+      <span className="suggestion-chip__long">{label}</span>
+      <span className="suggestion-chip__short" aria-hidden="true">
+        {short}
+      </span>
+    </>
+  );
+}
+
 /** Time "typing" before an answer: longer answers take a little longer. */
 function typingDelay(answer: string, level: 'full' | 'reduced' | 'off'): number {
   if (level === 'off') return 250;
@@ -182,6 +204,12 @@ export default function LeAIChat({
     () => answers.map((a) => ({ id: a.id, phrases: [a.question, ...a.variants] })),
     [answers],
   );
+  /** Questions LeAI may offer: everything except the out-of-scope answers. */
+  const offerable = useMemo(
+    () => entries.filter((e) => !byId.get(e.id)?.outOfScope),
+    [entries, byId],
+  );
+  const isOffered = (id: string) => byId.has(id) && !byId.get(id)?.outOfScope;
 
   const lastAnswer = [...messages].reverse().find((m) => m.from === 'leai');
 
@@ -209,16 +237,23 @@ export default function LeAIChat({
   }
 
   function askFree(text: string) {
+    // Out-of-scope answers take part in the match, so "Gehalt" gets its pointer to the
+    // e-mail before the site search could return a random hit (catalogue Nr. 43).
     const result = match(text, entries, lang);
-    if (result.kind === 'answer') {
+    const choices = result.kind === 'choices' ? result.ids.filter(isOffered) : [];
+    if (result.kind === 'choices' && choices.length === 0) {
+      // Only out-of-scope answers fit: give the best of them instead of offering it as a chip.
+      const answer = byId.get(result.ids[0] ?? '') ?? unknown;
+      respond(text, { from: 'leai', answer }, answer.answer);
+    } else if (result.kind === 'answer') {
       const answer = byId.get(result.id) ?? unknown;
       respond(text, { from: 'leai', answer }, answer.answer);
     } else if (result.kind === 'choices') {
-      respond(text, { from: 'choices', ids: result.ids }, labels.choices);
+      respond(text, { from: 'choices', ids: choices }, labels.choices);
     } else {
       // Not answerable directly: offer the closest questions inside the bubble, or the
       // general follow-ups of the fallback when nothing is close (Input Lea 20.12.2026).
-      const close = related(text, entries, lang);
+      const close = related(text, offerable, lang);
       const found = search(text, docs, lang);
       if (found.length > 0) {
         const answer: ChatAnswer = {
@@ -232,7 +267,7 @@ export default function LeAIChat({
         respond(text, { from: 'leai', answer, related: close }, answer.answer);
         return;
       }
-      const offer = (close.length > 0 ? close : unknown.followUps).filter((id) => byId.has(id));
+      const offer = (close.length > 0 ? close : unknown.followUps).filter(isOffered);
       respond(text, { from: 'leai', answer: unknown, related: offer }, unknown.answer);
     }
   }
@@ -283,14 +318,14 @@ export default function LeAIChat({
   /** Questions offered in the chat footer: while typing, matches; else follow-ups. */
   const typed = draft.trim().length >= 2;
   const offered: { heading: string; ids: string[] } = typed
-    ? { heading: labels.typingSuggestions, ids: suggest(draft, entries, lang) }
+    ? { heading: labels.typingSuggestions, ids: suggest(draft, offerable, lang) }
     : {
         heading: lastAnswer ? labels.related : labels.suggestions,
         ids: (lastAnswer && lastAnswer.from === 'leai'
           ? lastAnswer.answer.followUps
           : suggestions.map((s) => s.id)
         )
-          .filter((id) => !asked.has(id) && byId.has(id))
+          .filter((id) => !asked.has(id) && isOffered(id))
           .slice(0, 3),
       };
   // When all follow-ups were asked already, fall back to the remaining entry questions.
@@ -322,7 +357,7 @@ export default function LeAIChat({
             inputRef.current?.focus();
           }}
         >
-          {answer.question}
+          <ChipLabel label={answer.question} short={answer.short} />
         </Button>
       </li>
     );
@@ -558,7 +593,7 @@ export default function LeAIChat({
                     openWith(s.id);
                   }}
                 >
-                  {s.label}
+                  <ChipLabel label={s.label} short={s.short} />
                 </a>
               </Button>
             </li>

@@ -11,8 +11,17 @@ export function evidenceHref(locale: Locale, ref: string): string {
   return `${projectHref(locale, slug)}#${anchor}`;
 }
 
+/** A LeAI link target: one for both languages or one per language (schema: leai). */
+export type LeaiLinkTarget = string | Record<Locale, string>;
+/** The target of a LeAI link in one language. */
+export function leaiTargetIn(locale: Locale, target: LeaiLinkTarget): string {
+  return typeof target === 'string' ? target : target[locale];
+}
 /** URL of a LeAI link target (schema: leaiTarget). */
-export function leaiHref(locale: Locale, target: string, email: string): string {
+export function leaiHref(locale: Locale, localized: LeaiLinkTarget, email: string): string {
+  const target = leaiTargetIn(locale, localized);
+  // Public pages of the DB UX Design System (schema allows only those external hosts).
+  if (target.startsWith('https://')) return target;
   if (target === 'cv') return localizedPath(locale, '/cv/');
   if (target === 'contact') return `mailto:${email}`;
   if (target.startsWith('home#')) return `${localizedPath(locale, '/')}${target.slice(4)}`;
@@ -29,6 +38,7 @@ export function suggestionTargets(locale: Locale, focusSlug: string) {
     focus: projectHref(locale, focusSlug),
     skills: `${localizedPath(locale, '/')}#skills`,
     jobMatch: `${localizedPath(locale, '/ask/')}#job-match`,
+    ai: projectHref(locale, 'working-with-ai'),
     // Task 8 generates /[lang]/cv.pdf; until then the suggestion leads to the CV page.
     cv: localizedPath(locale, '/cv/'),
   };

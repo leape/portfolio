@@ -32,18 +32,20 @@ test('a suggestion starts the chat instead of jumping', async ({ page }) => {
   await page
     .getByRole('navigation', { name: 'Vorschläge' })
     .first()
-    .getByRole('link', { name: 'Was kannst du?' })
+    .getByRole('link', { name: 'Wie setzt du KI in deiner Arbeit ein?' })
     .click();
 
   await expect(page).toHaveURL(/\/de\/$/);
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   const log = dialog.getByRole('log');
-  await expect(log).toContainText('Was kannst du?');
-  await expect(log).toContainText('Ich schaffe Struktur');
+  await expect(log).toContainText('Wie setzt du KI in deiner Arbeit ein?');
+  await expect(log).toContainText('KI hilft, ich entscheide.');
   // The question already asked is no longer offered in the dialog.
-  await expect(dialog.getByRole('button', { name: 'Was kannst du?' })).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Passt du zu unserer Stelle?' }).click();
-  await expect(log).toContainText('Meine Skills mit Belegen findest du auf der Startseite');
+  await expect(
+    dialog.getByRole('button', { name: 'Wie setzt du KI in deiner Arbeit ein?' }),
+  ).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Was ist die Knowledge Database?' }).click();
+  await expect(log).toContainText('Die Knowledge Database bündelt das Wissen zum DB Design System');
   await expect(dialog.getByRole('textbox', { name: 'Frag LeAI' })).toBeFocused();
 });
 
@@ -51,10 +53,10 @@ test('a free question gets the honest fallback', async ({ page }) => {
   await page.goto('/en/');
   await page.getByRole('button', { name: /Ask me something about my work/ }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
-  await dialog.getByRole('textbox', { name: 'Ask LeAI' }).fill('What is your favourite food?');
+  await dialog.getByRole('textbox', { name: 'Ask LeAI' }).fill('What is the weather like?');
   await dialog.getByRole('button', { name: 'Send question' }).click();
   const log = dialog.getByRole('log');
-  await expect(log).toContainText('What is your favourite food?');
+  await expect(log).toContainText('What is the weather like?');
   await expect(log).toContainText('I cannot answer this question yet.');
   // Fitting questions are offered inside the bubble and start the chat.
   const bubble = log.locator('.chat__row--leai').last();
@@ -68,11 +70,11 @@ test('LeAI shows typing dots before the answer', async ({ page }) => {
   await page
     .getByRole('navigation', { name: 'Suggestions' })
     .first()
-    .getByRole('link', { name: 'What can you do?' })
+    .getByRole('link', { name: 'How do you use AI in your work?' })
     .click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await expect(dialog.locator('.chat__typing')).toBeVisible();
-  await expect(dialog.getByRole('log')).toContainText('I create structure');
+  await expect(dialog.getByRole('log')).toContainText('AI helps, I decide.');
   await expect(dialog.locator('.chat__typing')).toHaveCount(0);
 });
 
@@ -132,7 +134,9 @@ test('the contact answer shows the real e-mail address and link', async ({ page 
   await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill('Wie kann ich dich erreichen?');
   await dialog.getByRole('textbox', { name: 'Frag LeAI' }).press('Enter');
   const log = dialog.getByRole('log');
-  await expect(log).toContainText('E-Mail an hallo@lea-perchermeier.de, ich antworte selbst.');
+  await expect(log).toContainText(
+    'E-Mail an hallo@lea-perchermeier.de, ich antworte auch selbst – versprochen!',
+  );
   await expect(log.getByRole('link', { name: 'E-Mail schreiben' })).toHaveAttribute(
     'href',
     'mailto:hallo@lea-perchermeier.de',
@@ -155,7 +159,7 @@ test('a same-page link closes the dialog and jumps to the section', async ({ pag
   await page
     .getByRole('navigation', { name: 'Vorschläge' })
     .first()
-    .getByRole('link', { name: 'Was kannst du?' })
+    .getByRole('link', { name: 'Welche Rolle suchst du?' })
     .click();
   await page
     .getByRole('dialog')
@@ -181,9 +185,11 @@ for (const scheme of ['light', 'dark'] as const) {
     await page
       .getByRole('navigation', { name: 'Vorschläge' })
       .first()
-      .getByRole('link', { name: 'Was kannst du?' })
+      .getByRole('link', { name: 'Wie setzt du KI in deiner Arbeit ein?' })
       .click();
-    await expect(page.getByRole('dialog').getByRole('log')).toContainText('Ich schaffe Struktur');
+    await expect(page.getByRole('dialog').getByRole('log')).toContainText(
+      'KI hilft, ich entscheide.',
+    );
     // Measure after the dialog's entry animation, not while it fades in.
     await page.waitForFunction(() =>
       document
@@ -202,10 +208,10 @@ test('messages show avatars: Lea’s photo for LeAI, a user icon for visitors', 
   await page
     .getByRole('navigation', { name: 'Vorschläge' })
     .first()
-    .getByRole('link', { name: 'Was kannst du?' })
+    .getByRole('link', { name: 'Wie setzt du KI in deiner Arbeit ein?' })
     .click();
   const log = page.getByRole('dialog').getByRole('log');
-  await expect(log).toContainText('Ich schaffe Struktur');
+  await expect(log).toContainText('KI hilft, ich entscheide.');
   const photo = log.locator('img.chat__avatar').first();
   await expect(photo).toHaveAttribute('alt', '');
   await expect(photo).toHaveAttribute('src', /\.webp$/);
@@ -222,4 +228,74 @@ test('questions without a prepared answer find matching site content', async ({ 
   const log = dialog.getByRole('log');
   await expect(log).toContainText('in meinem Portfolio steht etwas dazu');
   await expect(log.getByRole('link', { name: /Jira/ })).toBeVisible();
+});
+
+test('tool synonyms find the tool: After Effects leads to Adobe Creative Cloud', async ({
+  page,
+}) => {
+  await page.goto('/de/');
+  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'LeAI' });
+  const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
+  await field.fill('Hast du mit After Effects gearbeitet?');
+  await field.press('Enter');
+  const log = dialog.getByRole('log');
+  await expect(log).toContainText('in meinem Portfolio steht etwas dazu');
+  await expect(log.getByRole('link', { name: /Adobe Creative Cloud/ })).toBeVisible();
+});
+
+test('out-of-scope questions point to the e-mail and are never offered', async ({ page }) => {
+  await page.goto('/de/');
+  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'LeAI' });
+  const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
+  // Not suggested while typing (catalogue 43.2).
+  await field.fill('Gehaltsvorstellung');
+  await expect(
+    dialog.getByRole('button', { name: 'Was ist deine Gehaltsvorstellung?' }),
+  ).toHaveCount(0);
+  await field.fill('Wie hoch ist dein Gehalt?');
+  await field.press('Enter');
+  const log = dialog.getByRole('log');
+  await expect(log).toContainText('Über Gehalt spreche ich lieber direkt mit dir');
+  await expect(log.getByRole('link', { name: 'E-Mail schreiben' })).toHaveAttribute(
+    'href',
+    'mailto:hallo@lea-perchermeier.de',
+  );
+  // Afterwards LeAI offers the general entry questions.
+  await expect(dialog.getByRole('button', { name: 'Erzähl mir etwas über dich' })).toBeVisible();
+});
+
+test('answers can link to the public DB UX Design System', async ({ page }) => {
+  await page.goto('/de/');
+  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'LeAI' });
+  const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
+  await field.fill('Theme Builder');
+  await field.press('Enter');
+  await expect(
+    dialog.getByRole('log').getByRole('link', { name: /Zum Theme Builder/ }),
+  ).toHaveAttribute('href', 'https://design-system.deutschebahn.com/themebuilder/');
+});
+
+test.describe('on a narrow screen', () => {
+  test.use({ viewport: { width: 375, height: 740 } });
+  test('entry chips show the short text and keep the full question as name (R2.9)', async ({
+    page,
+  }) => {
+    await page.goto('/de/');
+    const nav = page.getByRole('navigation', { name: 'Vorschläge' }).first();
+    const ai = nav.getByRole('link', { name: 'Wie setzt du KI in deiner Arbeit ein?' });
+    await expect(ai.locator('.suggestion-chip__short')).toBeVisible();
+    await expect(ai.locator('.suggestion-chip__short')).toHaveText('Wie nutzt du KI?');
+    // Every chip stays on one line and inside the screen.
+    for (const chip of await nav.getByRole('link').all()) {
+      const box = await chip.boundingBox();
+      expect(box?.height ?? 0).toBeLessThan(48);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(375);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      375,
+    );
+  });
 });

@@ -3787,6 +3787,27 @@ a.cv__contact-item:not([href]) {
   border-color: hsl(var(--foreground) / 0.4);
   color: hsl(var(--foreground));
 }
+/* Short chip text on narrow screens (R2.9, Lea 24.12.2026), same breakpoint and pattern as
+   the short placeholder: the full question stays the accessible name. */
+.suggestion-chip__short {
+  display: none;
+}
+@media (max-width: 29.99rem) {
+  .suggestion-chip__long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .suggestion-chip__short {
+    display: inline;
+  }
+}
 
 .hero--tool .hero__inner > p,
 .hero--tool .prompt__note {
