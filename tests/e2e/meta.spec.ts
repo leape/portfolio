@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 // Social preview, favicons and theme colour on every page (M7, Lea 24.12.2026).
 const OG_IMAGE = 'https://lea-perchermeier.de/og-image.png';
 const ALT = {
-  de: 'Lea Perchermeier, Senior Design Engineer · Design System Specialist: Name und Logo auf hellem Grund',
-  en: 'Lea Perchermeier, Senior Design Engineer · Design System Specialist: name and logo on a light background',
+  de: 'Lea Perchermeier, Senior Design Engineer · Design System Specialist: Name, Rolle und das LeAI-Eingabefeld mit der Adresse lea-perchermeier.de auf hellem Grund',
+  en: 'Lea Perchermeier, Senior Design Engineer · Design System Specialist: name, role and the LeAI prompt field with the address lea-perchermeier.de on a light background',
 };
 const OG_LOCALE = { de: 'de_DE', en: 'en_GB' };
 

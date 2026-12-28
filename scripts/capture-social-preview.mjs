@@ -1,9 +1,10 @@
 // Social preview and icons (M7, Lea 24.12.2026): one image for all pages and both languages.
 // Run: node scripts/capture-social-preview.mjs
 // Writes to public/ (served at the site root):
-// - og-image.png: 1200 × 630, light like the site: the LP logo, name, role and domain, and
-//   the abstract Newton's cradle of the 404 page as the only ornament. Language-neutral
-//   text, so one image fits de and en. Palette PNG, must stay under 300 KB.
+// - og-image.png: 1200 × 630, styled like the home page hero (Lea 28.12.2026): centred,
+//   the name as the display headline, the role as the muted subline and the LeAI prompt
+//   field with the domain. No Newton's cradle, it belongs to the 404 page only.
+//   Language-neutral text, so one image fits de and en. Palette PNG, must stay under 300 KB.
 // - apple-touch-icon.png: 180 × 180, the logo tile full bleed.
 // - favicon.ico: 32 × 32 PNG in an ICO container (favicon.svg is written by hand).
 // Rendered locally with the design system tokens and the self-hosted Bricolage font, no network.
@@ -21,11 +22,11 @@ const FONT = new URL(
   '../node_modules/@fontsource-variable/bricolage-grotesque/opsz.css',
   import.meta.url,
 );
+const AVATAR = new URL('../src/assets/leai/lea-avatar.jpg', import.meta.url);
 const LOGO = new URL('../src/components/Logo.astro', import.meta.url);
 const MAX_BYTES = 300_000;
-// --site-accent in light mode (site.css).
-const ACCENT = 'hsl(262 72% 52%)';
 
+const avatarData = (await readFile(AVATAR)).toString('base64');
 const logoSource = await readFile(LOGO, 'utf8');
 const letters = [...logoSource.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
 if (letters.length !== 2) throw new Error('Expected the two letter paths in Logo.astro');
@@ -34,24 +35,6 @@ const logo = (size, rounded) => `<svg width="${size}" height="${size}" viewBox="
   <rect width="50" height="50" fill="hsl(var(--foreground))"/>
   <g fill="#fff">${letters.map((d) => `<path d="${d}"/>`).join('')}</g>
 </svg>`;
-
-// The 404 cradle (src/pages/404.astro): five balls on strings, the first one lifted.
-const cradle = () => {
-  const balls = [1, 2, 3, 4, 5]
-    .map((n) => {
-      const x = 52 + n * 36;
-      const lifted = n === 1;
-      return `<g transform="rotate(${lifted ? 32 : 0} ${x} 24)">
-        <line x1="${x}" y1="24" x2="${x}" y2="150" stroke="hsl(var(--muted-foreground))" stroke-width="1.5" stroke-linecap="round"/>
-        <circle cx="${x}" cy="168" r="18" fill="${lifted ? ACCENT : 'hsl(var(--foreground) / 0.15)'}"/>
-      </g>`;
-    })
-    .join('');
-  return `<svg class="cradle" viewBox="0 0 320 220">
-    <line x1="52" y1="24" x2="268" y2="24" stroke="hsl(var(--muted-foreground))" stroke-width="2" stroke-linecap="round"/>
-    ${balls}
-  </svg>`;
-};
 
 const page = (body, size) => `<!doctype html>
 <html lang="en" data-theme="light">
@@ -68,30 +51,60 @@ const page = (body, size) => `<!doctype html>
     color: hsl(var(--foreground));
     font-family: var(--ds-font-sans);
   }
-  .og { height: 100%; padding: 72px; box-sizing: border-box; display: grid; align-content: space-between; }
-  .og__text { display: grid; gap: 14px; }
-  .og__name {
-    margin: 0;
-    font: 700 104px/1 'Bricolage Grotesque Variable', var(--ds-font-sans);
-    letter-spacing: -0.03em;
+  /* Mirrors .hero--tool in site.css, scaled to the 1200 × 630 canvas. */
+  .og {
+    height: 100%;
+    box-sizing: border-box;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
   }
-  .og__role { margin: 0; font: 500 44px/1.2 var(--ds-font-sans); color: hsl(var(--muted-foreground)); }
-  .og__url { margin: 6px 0 0; font: 600 30px/1.2 var(--ds-font-sans); color: ${ACCENT}; }
-  .cradle { position: absolute; top: 40px; right: 56px; width: 440px; height: auto; overflow: visible; }
+  .og__name {
+    margin: 0 0 22px;
+    font: 700 112px/1.05 'Bricolage Grotesque Variable', var(--ds-font-sans);
+    /* Pinned to the size the hero headline gets: the site's 68 px h1 at 1440 px wide. */
+    font-variation-settings: 'opsz' 68;
+    letter-spacing: -0.035em;
+  }
+  .og__role { margin: 0 0 56px; font: 400 36px/1.3 var(--ds-font-sans); color: hsl(var(--muted-foreground)); }
+  .og__field {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 720px;
+    box-sizing: border-box;
+    padding: 12px 12px 12px 18px;
+    border: 1.5px solid hsl(var(--foreground) / 0.55);
+    border-radius: 18px;
+    text-align: start;
+  }
+  .og__avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+  .og__url { flex: 1; font: 400 30px/1.2 var(--ds-font-sans); color: hsl(var(--foreground)); }
+  .og__send {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 6px;
+    background: hsl(var(--foreground));
+  }
 </style>
 </head>
 <body>${body}</body>
 </html>`;
 
 const ogBody = `<div class="og">
-  ${logo(112, true)}
-  <div class="og__text">
-    <p class="og__name">Lea Perchermeier</p>
-    <p class="og__role">Senior Design Engineer · Design System Specialist</p>
-    <p class="og__url">lea-perchermeier.de</p>
+  <p class="og__name">Lea Perchermeier</p>
+  <p class="og__role">Senior Design Engineer · Design System Specialist</p>
+  <div class="og__field">
+    <img class="og__avatar" src="data:image/jpeg;base64,${avatarData}" alt="">
+    <span class="og__url">lea-perchermeier.de</span>
+    <span class="og__send"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+      stroke="hsl(var(--background))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
   </div>
-</div>
-${cradle()}`;
+</div>`;
 
 /** ICO container with one 32 × 32 PNG (PNG-in-ICO, supported by all current browsers). */
 const ico = (png) => {
@@ -119,7 +132,13 @@ const render = async (body, size, scale = 1) => {
   const tab = await context.newPage();
   await writeFile(file, page(body, size), 'utf8');
   await tab.goto(pathToFileURL(file).href, { waitUntil: 'load' });
-  await tab.evaluate(() => document.fonts.ready);
+  // Load the headline font explicitly and fail if it is missing, so the name never falls back
+  // to the system sans unnoticed.
+  await tab.evaluate(async () => {
+    const faces = await document.fonts.load('700 112px "Bricolage Grotesque Variable"', 'Lea');
+    if (faces.length === 0) throw new Error('Bricolage Grotesque did not load');
+    await document.fonts.ready;
+  });
   const shot = await tab.screenshot();
   await context.close();
   return shot;

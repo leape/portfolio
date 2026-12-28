@@ -49,7 +49,7 @@ const de = {
   'notFound.work': 'Case Studies',
   'notFound.leai': 'Frag LeAI',
   'meta.ogImageAlt':
-    'Lea Perchermeier, Senior Design Engineer · Design System Specialist: Name und Logo auf hellem Grund',
+    'Lea Perchermeier, Senior Design Engineer · Design System Specialist: Name, Rolle und das LeAI-Eingabefeld mit der Adresse lea-perchermeier.de auf hellem Grund',
   'leai.name': 'LeAI',
   'leai.formLabel': 'Frag LeAI',
   'leai.placeholder': 'Frag mich etwas über meine Arbeit',
@@ -235,7 +235,7 @@ const en: Dictionary = {
   'notFound.work': 'Case studies',
   'notFound.leai': 'Ask LeAI',
   'meta.ogImageAlt':
-    'Lea Perchermeier, Senior Design Engineer · Design System Specialist: name and logo on a light background',
+    'Lea Perchermeier, Senior Design Engineer · Design System Specialist: name, role and the LeAI prompt field with the address lea-perchermeier.de on a light background',
   'leai.name': 'LeAI',
   'leai.formLabel': 'Ask LeAI',
   'leai.placeholder': 'Ask me something about my work',
