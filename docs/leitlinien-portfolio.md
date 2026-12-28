@@ -105,7 +105,7 @@ Nur Vorschläge. Zahlen in eckigen Klammern sind ungeprüft oder offen.
 | About nach Muster | Das About besteht aus drei bis vier Sätzen: was ich für wen tue, Belege mit Zahlen, wofür ich offen bin. | Requirement 1 |
 | DBDS als Fokusprojekt | Das DBDS steht auf der Startseite an erster Stelle und erhält die meiste Fläche. Die anderen Projekte stehen darunter als Belege. | Requirements 1, 2 |
 | Eine Stärke, Fokus | Jedes Projekt bekommt einen Satz, wie es auf „Design Engineer für Design Systems“ einzahlt. Was nicht einzahlt, fällt weg oder kommt unter „Weitere Arbeiten“. | Requirements 2, 3 |
-| Zahlen, „lowered engineering time“ | Jede Case Study braucht einen Key Impact mit Zahl und Quelle. Lücken: Welche Zeit- oder Kostenersparnis lässt sich für Plugins, Power und KDB belegen oder schätzen? | Requirement 6, `anteil-design-system.md` |
+| Zahlen, „lowered engineering time“ | Jede Case Study braucht einen Key Impact mit Zahl und Quelle. Lücken: Welche Zeit- oder Kostenersparnis lässt sich für Plugins, Power und KDB belegen oder schätzen? | Requirement 6, Leas Notizen zu ihrem Anteil (nur lokal) |
 | KI-Workflow und App mit KI zeigen | Der KI-Workflow ist durch die Case Study zu Kiro abgedeckt. Die App mit KI ist offen: Tides wäre der Kandidat und wäre damit nicht mehr optional. Alternativ könnte das Portfolio selbst diese Rolle übernehmen. | Requirement 2.5 |
 | Begründung für KI | Jede Engineering-Case-Study erhält die Entscheidung „Warum KI hier, und was entscheide ich selbst?“ | Requirement 4 |
 | USP | Offen. Kandidaten sind die Persona als Navigatorin mit Mappe (siehe `research-kreative-chatbots.md`) oder ein besonderer Einstieg. | Requirement 1, 13 |

@@ -13,7 +13,7 @@ Die Startseite ist aufgebaut wie ein LLM-Chat: eine Intro-Zeile, darunter ein Ei
 Einzige Zielrolle ist „Design Engineer in Design Systems“, nicht zwingend als Lead. Das Fokusprojekt ist das DB UX Design System, alle anderen Projekte stützen es.
 
 Grundlagen:
-- `docs/anteil-design-system.md` mit Leas Rollen und Beiträgen im DB UX Design System
+- Leas Notizen zu ihren Rollen und Beiträgen im DB UX Design System (nur lokal, nicht im Repo)
 - `docs/leitlinien-portfolio.md` mit Leitlinien, Kennzahlen-Plan und Textentwürfen
 - `docs/research-kreative-chatbots.md` mit dem Konzept der Persona
 - `export-portfolio-alt/` mit Texten und Medien des alten Portfolios lea-perchermeier.de
@@ -83,7 +83,7 @@ Grundlagen:
       - Kapitel 2 „Mit KI am System arbeiten“: KDB, Kiro-Power `db-ux-ds-design`, Projektmanagement mit Kiro und die Figma-Plugins (DB Custom Color Importer, DB Logo Importer, DB Figma Release, DB Icon Studio), die mit KI entstanden sind
    2. Die Startseite zeigt das Fokusprojekt als einen Block mit beiden Kapiteln; jede Case Study eines Kapitels zeigt eine Kapitel-Navigation
 2. THE Site SHALL bei jedem Hauptprojekt außer dem Fokusprojekt in einem Satz zeigen, wie es auf das Fokusprojekt einzahlt
-3. WHERE die Case Study zum DB UX Design System angezeigt wird, THE Site SHALL Leas Rolle „Design Lead des DB UX Design Systems“ und ihre Beiträge nach `docs/anteil-design-system.md` (Teil A) nennen und klar von der Arbeit des Teams abgrenzen
+3. WHERE die Case Study zum DB UX Design System angezeigt wird, THE Site SHALL Leas Rolle „Design Lead des DB UX Design Systems“ und ihre Beiträge nach Leas Notizen zu ihrem Anteil (Teil A, nur lokal) nennen und klar von der Arbeit des Teams abgrenzen
 4. WHERE ein Beitrag vollständig von Lea stammt (Plugins, Power, Initiierung und Erstbefüllung der KDB), THE Site SHALL das ausdrücklich so ausweisen
 5. THE Site SHALL den DB Icon Exporter höchstens als Nebenpunkt in der Plugin-Case-Study zeigen
 6. WHERE Lea Tides als vorzeigbar freigibt, THE Site SHALL Tides als Case Study „App, mit KI gebaut“ aufnehmen, mit der Entscheidung, warum und wofür KI eingesetzt wurde; bis dahin SHALL die Site Tides und das eigene Design System nicht als eigenes Projekt führen

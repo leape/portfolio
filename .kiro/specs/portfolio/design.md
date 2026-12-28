@@ -10,7 +10,7 @@ Das Portfolio ist eine statische Astro-Site mit zwei Sprachversionen. Alle Inhal
 
 Gestaltet wird mit `@leape/design-system`. React kommt nur dort zum Einsatz, wo Interaktion nötig ist.
 
-Grundlage sind `requirements.md` sowie `docs/leitlinien-portfolio.md`, `docs/anteil-design-system.md` und `docs/research-kreative-chatbots.md`.
+Grundlage sind `requirements.md` sowie `docs/leitlinien-portfolio.md`, `docs/research-kreative-chatbots.md` und Leas Notizen zu ihren Rollen und Beiträgen im DB UX Design System (nur lokal, nicht im Repo).
 
 ### Leitentscheidungen
 
