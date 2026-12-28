@@ -59,6 +59,41 @@ changes:
       caption:
         de: Platzhaltervideo, startet per Button und läuft in Schleife
         en: Placeholder video, starts with its button and loops
+  # Videos as slides of a slideshow, switched by hand like images (Lea, 28.12.2026).
+  - what: { de: 'Video: Galerie', en: 'Video: Gallery' }
+    decision: { de: 'Bild und Videos in einer Galerie.', en: 'Image and videos in one gallery.' }
+    constraint: { de: Keine, en: None }
+    ownWork: true
+    visual:
+      kind: images
+      images:
+        - src: placeholder-video-light.png
+          alt:
+            de: 'Platzhalterbild: Ein Quadrat auf einer Karte.'
+            en: 'Placeholder image: a square on a card.'
+          caption:
+            de: Platzhalterbild
+            en: Placeholder image
+        - kind: video
+          src: placeholder-video-light.webm
+          poster: placeholder-video-light.png
+          loop: true
+          alt:
+            de: 'Platzhaltervideo in Schleife: Ein Quadrat gleitet über eine Karte.'
+            en: 'Looping placeholder video: a square glides across a card.'
+          caption:
+            de: Platzhaltervideo in der Galerie, Schleife
+            en: Placeholder video in the gallery, loop
+        - kind: video
+          src: placeholder-video-dark.webm
+          poster: placeholder-video-dark.png
+          autoplay: false
+          alt:
+            de: 'Dunkles Platzhaltervideo: Ein Quadrat gleitet über eine Karte.'
+            en: 'Dark placeholder video: a square glides across a card.'
+          caption:
+            de: Platzhaltervideo in der Galerie, startet per Button
+            en: Placeholder video in the gallery, starts with its button
 takeaways:
   - thesis: { de: Keine, en: None }
     impact: { de: Keine, en: None }

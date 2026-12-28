@@ -3,7 +3,9 @@ import ThemedImage, { type ThemedSlide } from './ThemedImage.astro';
 import DesignReviewRun from './DesignReviewRun.astro';
 import ReleaseNotesVisual from './ReleaseNotesVisual.astro';
 import RunControl from './RunControl.astro';
-import type { AnimationId } from '../../lib/content/schema';
+import CaseVideo from './CaseVideo.astro';
+import VideoControl from './VideoControl.astro';
+import type { AnimationId, VideoVisual } from '../../lib/content/schema';
 import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
 import { ChevronLeft, ChevronRight } from '@leape/design-system/icons';
@@ -20,15 +22,21 @@ import { t, type Locale } from '../../i18n/ui';
  * (Input Lea 22.12.2026): the animated DesignReviewRun.astro or ReleaseNotesVisual.astro,
  * each of which plays only while its slide is current. Its pause/replay control sits in the
  * caption row, aligned right, outside the slide's box (Input Lea 22.12.2026); it shows only
- * for the current slide.
+ * for the current slide. A slide can also be a short muted video (CaseVideo.astro, Lea
+ * 28.12.2026): the user switches to and from it by hand like an image; it plays only while
+ * current, and its pause/play control is a ghost button in the same caption row. When a
+ * slideshow holds videos, the arrows say "item" instead of "image".
  */
-type Slide = (ThemedSlide | { animation: AnimationId; alt: string }) & {
+type Slide = (
+  ThemedSlide | { animation: AnimationId; alt: string } | { video: VideoVisual; id: string }
+) & {
   caption: string;
   href?: string | undefined;
 };
-type Props = { slides: Slide[]; locale: Locale; label: string };
-const { slides, locale, label } = Astro.props;
+type Props = { slides: Slide[]; locale: Locale; label: string; slug: string };
+const { slides, locale, label, slug } = Astro.props;
 const total = slides.length;
+const hasVideo = slides.some((slide) => 'video' in slide);
 /** Caption parts: "[word]" marks the page name that links to the page (Input Lea 20.12.2026). */
 const parts = (caption: string) =>
   caption
@@ -51,12 +59,20 @@ const position = (n: number) =>
     </p>
     <div class="slideshow__stage" data-slideshow-stage>
       <div class="slideshow__arrow slideshow__arrow--prev" data-slideshow-controls hidden>
-        <IconButton variant="default" label={t(locale, 'slideshow.previous')} data-slideshow-prev>
+        <IconButton
+          variant="default"
+          label={t(locale, hasVideo ? 'slideshow.previousItem' : 'slideshow.previous')}
+          data-slideshow-prev
+        >
           <Icon as={ChevronLeft} size="md" />
         </IconButton>
       </div>
       <div class="slideshow__arrow slideshow__arrow--next" data-slideshow-controls hidden>
-        <IconButton variant="default" label={t(locale, 'slideshow.next')} data-slideshow-next>
+        <IconButton
+          variant="default"
+          label={t(locale, hasVideo ? 'slideshow.nextItem' : 'slideshow.next')}
+          data-slideshow-next
+        >
           <Icon as={ChevronRight} size="md" />
         </IconButton>
       </div>
@@ -70,7 +86,15 @@ const position = (n: number) =>
               aria-label={position(index + 1)}
               data-slideshow-slide
             >
-              {'animation' in slide ? (
+              {'video' in slide ? (
+                <CaseVideo
+                  visual={slide.video}
+                  slug={slug}
+                  locale={locale}
+                  index={slide.id}
+                  control={String(index)}
+                />
+              ) : 'animation' in slide ? (
                 slide.animation === 'release-notes' ? (
                   <ReleaseNotesVisual locale={locale} alt={slide.alt} runId={String(index)} />
                 ) : (
@@ -96,12 +120,15 @@ const position = (n: number) =>
       </div>
     </div>
     {/* With JavaScript one caption below the track, faded in for the current slide, and on
-        the same line the control of the current slide's animation. */}
+        the same line the control of the current slide's animation or video. */}
     <div class="slideshow__caption-row">
       <p class="slideshow__caption slideshow__caption--current" data-slideshow-caption hidden />
-      {slides.map(
-        (slide, index) =>
-          'animation' in slide && <RunControl locale={locale} run={String(index)} />,
+      {slides.map((slide, index) =>
+        'animation' in slide ? (
+          <RunControl locale={locale} run={String(index)} />
+        ) : (
+          'video' in slide && <VideoControl locale={locale} id={String(index)} variant="ghost" />
+        ),
       )}
     </div>
     <div class="slideshow__dots" data-slideshow-controls hidden>

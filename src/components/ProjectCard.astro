@@ -141,7 +141,7 @@ const imageSizes =
           <ThemedImage
             slide={cardImageMobile}
             class="project-card__image"
-            sizes="(min-width: 64rem) 16rem, 60vw"
+            sizes={variant === 'earlier' ? '100vw' : '(min-width: 64rem) 16rem, 60vw'}
             widths={[390, 780, 1170]}
           />
         </div>

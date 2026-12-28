@@ -1034,6 +1034,16 @@ body.has-rail {
 .project-list .project-card__media {
   aspect-ratio: 16 / 10;
 }
+/* Stacked cards below 768 px show the mobile image when there is one; the wide one is cut for
+   the side-by-side area (Lea, 28.12.2026). */
+@media (max-width: 47.99rem) {
+  .project-list .project-card__shot--wide:has(+ .project-card__shot--narrow) {
+    display: none;
+  }
+  .project-list .project-card__shot--narrow {
+    display: block;
+  }
+}
 
 /* Side by side from 768 px on purpose, while the chapter grid waits for 1024 px: a single
    full-width card has room for text and image at tablet width, and stacking would make it
@@ -3426,6 +3436,27 @@ a.cv__contact-item:not([href]) {
 .case-video__control[data-state='paused'] [data-video-icon='play'],
 .case-video__control[data-state='ended'] [data-video-icon='replay'] {
   display: inline-block;
+}
+/* A video as a slide (Lea, 28.12.2026): no grey frame, the same thin border and frame as the
+   slideshow images; its ghost control sits in the caption row like the run control. */
+.slideshow .case-video__frame {
+  padding: 0;
+  background: none;
+}
+.slideshow .case-video__media {
+  border: var(--ds-border-width) solid hsl(var(--border));
+  border-radius: var(--ds-radius-md);
+}
+.slideshow[data-ready] .slideshow__slide .case-video__media {
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  background: #fff;
+}
+.slideshow__caption-row .case-video__control {
+  flex: none;
+  margin-inline-start: auto;
+  margin-top: var(--ds-space-3);
+  white-space: nowrap;
 }
 /* Light and dark version of a video, like the images below. */
 .case-video__media--dark {

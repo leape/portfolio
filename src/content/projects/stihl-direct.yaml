@@ -14,15 +14,26 @@ title:
 oneLiner:
   de: 'Ein Design System für STIHL direct: die Library in Sketch als zentrale Quelle für das Design, Dokumentation und Übergabe in InVision.'
   en: 'A design system for STIHL direct: the library in Sketch as the central source for design, documentation and handover in InVision.'
-# Image on the home card (Lea, 23.12.2026: project cards with an image on the right). Product
-# page of the case (product-page.png) cropped below the site navigation. Light only: the
-# designs exist in light mode only.
+# Image on the home card (Lea, 23.12.2026: project cards with an image on the right) and the
+# large entry image (Lea, 28.12.2026): one calm crop of the home page stage, no labels, no
+# component sheets. 1:1 crops of the Figma frame "Startseite" below the header bars (Figma page
+# "Portfolio – Case Study", report .agents/tasks/portfolio-main-stihl-direct-rework/figma-report.md).
+# Light only: the designs exist in light mode only.
+# Amendment 3 (Lea, 28.12.2026): wide card from her Figma frame "stihl-card-wide 1" (15:15,
+# 3641 × 1465, exported at 2400 px) for the ~2.2:1 card area from 768 px; below that the
+# "Weitere Projekte" card keeps the square card-home.jpg through the mobile slot (site.css).
 cardImage:
-  src: card-product-page.png
-  # The case page shows this image large until Lea delivers a heroImage (Lea, 24.12.2026).
+  src: card-home-wide.jpg
+  mobile: { src: card-home.jpg }
   alt:
-    de: Produktseite der Motorsäge MS 231 mit Varianten-Tabs, Produktfoto, Preis und orangem Button „Add to cart“ (englischer Entwurf).
-    en: Product page of the MS 231 chainsaw with variant tabs, product photo, price and orange “Add to cart” button.
+    de: Bühne der Startseite von STIHL direct mit einem Baumkletterer in oranger Schutzkleidung, der an einem Fichtenstamm hinaufblickt.
+    en: Home page stage of STIHL direct with a tree climber in orange protective gear looking up a spruce trunk.
+heroImage:
+  src: hero-home.jpg
+  mobile: { src: hero-home-mobile.jpg }
+  alt:
+    de: 'Bühne der Startseite von STIHL direct: ein Baumkletterer in oranger Schutzkleidung an einem Fichtenstamm vor einem bewaldeten Hang, links die Headline „Pioneering for 50 years“ und die schwarzen Buttons „Tools & Machinery“ und „Product Advisor“.'
+    en: 'Home page stage of STIHL direct: a tree climber in orange protective gear on a spruce trunk in front of a wooded slope, on the left the headline “Pioneering for 50 years” and the black “Tools & Machinery” and “Product Advisor” buttons.'
 # Entries on the home card in place of key figures, content only, no period or role (Lea,
 # 24.12.2026). Drafts by Kiro for Lea's review, sourced from this file: entry 1 from oneLiner
 # and changes[0].decision, entry 2 from takeaways[0].impact, entry 3 from summary.text.
@@ -43,8 +54,8 @@ cardFacts:
 # Project, Lea’s role and task (Requirement 4.2). Own share: decisions.md point 1 and Lea's answers.
 summary:
   text:
-    de: '**STIHL direct** verbindet **Shop und Inhalte** und war der **erste Kanal, der ganz auf dem neuen Corporate Design** von STIHL aufbaut. Als **Senior Art Director und Design Lead** habe ich von 2018 bis 2020 dafür das **Design System** mit einer **Library in Sketch** aufgebaut und verantwortet, gemeinsam mit dem Webdesign-Team. Parallel dazu haben wir den **inhaltlichen Aufbau der Seite** gestaltet.'
-    en: '**STIHL direct** brings **shop and content** together and was the **first channel fully based on STIHL’s new corporate design**. As **senior art director and design lead** I built and owned its **design system** with a **library in Sketch** from 2018 to 2020, together with the web design team. In parallel we designed the **content structure of the site**.'
+    de: '**STIHL direct** verbindet **Shop und Inhalte** und war der **erste Kanal, der ganz auf dem neuen Corporate Design** von STIHL aufbaut. Als **Senior Art Director und Design Lead** habe ich von 2018 bis 2020 dafür das **Design System** mit einer **Library in Sketch** aufgebaut und verantwortet, gemeinsam mit dem Webdesign-Team. Parallel dazu habe ich im Sparring mit der Informationsarchitektur den **konzeptionellen Rahmen der Seite** entwickelt.'
+    en: '**STIHL direct** brings **shop and content** together and was the **first channel fully based on STIHL’s new corporate design**. As **senior art director and design lead** I built and owned its **design system** with a **library in Sketch** from 2018 to 2020, together with the web design team. In parallel I developed the **conceptual framework of the site** in sparring with information architecture.'
   # No figures for agency projects (Lea, 20.12.2026).
   metrics: []
 facts:
@@ -54,8 +65,8 @@ facts:
   client: { de: 'STIHL', en: 'STIHL' }
   role: { de: Senior Art Direction / Design Lead, en: Senior Art Director / Design Lead }
   period: { de: '2018–2020', en: '2018–2020' }
-  # No team field, like the other case studies (Lea, 24.12.2026). Till Nowak stays named in
-  # change 1 (myPart), as decisions.md requires.
+  # No team field, like the other case studies (Lea, 24.12.2026). No colleague is named; the
+  # information architect is described by role (Lea, 28.12.2026, Amendment 3).
 problem:
   business:
     de: STIHL hatte ein neues Corporate Design und setzte die globale Website neu auf, mit Marke, Produkten und Unternehmen an einem Ort. Verkauft wird online und über den Fachhandel.
@@ -82,11 +93,91 @@ changes:
     # Lea's answer 1 (23.12.2026): "aufgebaut und verantwortet, gemeinsam mit dem Team dran
     # gearbeitet, als Lead QS". Team work with Lea as design lead: decisions.md.
     myPart:
-      de: Ich habe die Library aufgebaut und verantwortet und als Lead die Qualitätssicherung übernommen. Daran gearbeitet haben wir gemeinsam im Webdesign-Team, am Animationskonzept gemeinsam mit Till Nowak.
-      en: I built and owned the library and led quality assurance. We worked on it together as the web design team, and on the animation concept together with Till Nowak.
-    # Old portfolio images ("Liebe fürs Detail"); the micro-animation GIF as a still of its last
-    # frame. product-page = stihl-direct_pdp@2x.png, gallery-module = _detail2-edited.png,
-    # dialog-module = first frame of _dialogmodul.mp4 (1538 × 1016, sharper than _detail5b.png).
+      de: Ich habe die Library aufgebaut und verantwortet und als Lead die Qualitätssicherung übernommen. Daran gearbeitet haben wir gemeinsam im Webdesign-Team, am Animationskonzept gemeinsam mit dem verantwortlichen Informationsarchitekten.
+      en: I built and owned the library and led quality assurance. We worked on it together as the web design team, and on the animation concept together with the responsible information architect.
+    # Part 1 "Design System" (Lea, 28.12.2026): components and systemic structure, then the
+    # microanimations and the channels built on the same system. Sheets 1–3 are exports of the
+    # Figma page "Portfolio – Case Study" (crops of the original screens, labels in Bricolage
+    # Grotesque). Raw sources (input/) live outside the repo in .private/. The microanimations
+    # clip is re-encoded from input/alles/50DF07F0.mp4 (the same clip as the GIF 50DE72D8, which stays as source); poster = its last frame as before.
+    # Career screens: a German career page overview (Lea, 28.12.2026). Newsletter: crops of
+    # input/stihl-newsletter/stihl-newsletter1.png only (Lea, 28.12.2026, Amendment 3): email column,
+    # header and hero, then the content modules; welcome text, voucher, confirmation mail
+    # (stihl-newsletter2.png) and the imprint footer are left out.
+    visual:
+      kind: images
+      images:
+        - src: ds-components.png
+          alt:
+            de: 'Komponentenübersicht aus Ausschnitten der Entwürfe: Meta- und Hauptnavigation mit STIHL-Logo, Filter und Sortierung, Varianten-Reiter, Mengenauswahl, runde Icon-Buttons, Tags „Offer“ und „2 Versions“, Bewertungssterne, Verfügbarkeit, Preise, Headline, der orange Button „Add to cart“, ein Zurück-Link, technische Daten und rechts eine Produktkachel der MS 231.'
+            en: 'Component overview made of crops from the designs: meta and main navigation with the STIHL logo, filter and sort, variant tabs, a quantity counter, round icon buttons, the “Offer” and “2 versions” tags, rating stars, availability, prices, a headline, the orange “Add to cart” button, a back link, specifications and, on the right, a product tile of the MS 231.'
+          caption:
+            de: Design System – Komponentenübersicht
+            en: Design system – component overview
+        - src: ds-module-anatomy.png
+          alt:
+            de: 'Aufbau zweier Module: Die Produktkachel der MS 231 mit gestrichelten Markierungen und Linien zu ihren Komponenten Tag, Produktname, Preis und Icon-Button. Daneben das Dialog-Modul „Please help me via live chat“ mit Markierungen für Headline, Dropdown und Button.'
+            en: 'Structure of two modules: the MS 231 product tile with dashed outlines and lines to its components tag, product name, price and icon button. Next to it the dialog module “Please help me via live chat” with outlines for headline, dropdown and button.'
+          caption:
+            de: Design System – Module aus Komponenten
+            en: Design system – modules made of components
+        - src: ds-screens.jpg
+          alt:
+            de: 'Drei Screens nebeneinander: die Startseite mit Baumkletterer, die Produktliste mit Kacheln und Beratungs-Teaser und die Produktseite der MS 231. Blau markiert sind die Komponenten, die sie teilen, etwa Navigation, Headlines, Tags, Preise und Buttons.'
+            en: 'Three screens side by side: the home page with a tree climber, the product listing with tiles and an advice teaser, and the MS 231 product page. Highlighted in blue are the components they share, such as navigation, headlines, tags, prices and buttons.'
+          caption:
+            de: Design System – Screens aus denselben Komponenten
+            en: Design system – screens made of the same components
+        - kind: video
+          src: microanimations.mp4
+          poster: microanimations.png
+          loop: true
+          alt:
+            de: 'Micro-Animationen im Stil des neuen Corporate Designs: Einkaufstasche und Paket mit STIHL-„S“, ein Formular und ein oranger Ladekreis bewegen sich; darunter wechseln Warenkorb-, Merkzettel- und Chat-Icon ihren Zustand, etwa mit einem Häkchen, und der Button „Add to cart“ wird beim Klick kurz schwarz.'
+            en: 'Micro-animations in the new corporate design: a shopping bag and a parcel with the STIHL “S”, a form and an orange loading circle move; below them the cart, wish list and chat icons change state, for example with a check mark, and the “Add to cart” button briefly turns black when clicked.'
+          caption:
+            de: Design System – Icons und Micro-Animationen
+            en: Design system – icons and micro-animations
+        - src: career-screens.jpg
+          alt:
+            de: 'Screens der deutschen Karriereseite von STIHL: die Bühne „Warum STIHL.“ mit einem Forstteam in oranger Schutzkleidung, Story-Teaser, die Seite für Schüler*innen, die Stellenangebote mit Jobsuche und die mobile Ansicht, mit derselben Navigation, Typografie und denselben orangen Flächen wie STIHL direct.'
+            en: 'Screens of the German STIHL careers site: the “Warum STIHL.” stage with a forestry team in orange protective gear, story teasers, the page for school students, the job offers with job search and the mobile view, with the same navigation, typography and orange areas as STIHL direct.'
+          caption:
+            de: STIHL Karriere – auf demselben System gebaut
+            en: STIHL careers – built on the same system
+        - src: newsletter.jpg
+          alt:
+            de: 'Drei Ausschnitte aus einem STIHL-Newsletter: oben STIHL-Logo und „My STIHL“ über einem Gartenfoto mit Akku-Geräten, darunter die Foto-Teaser „Garten- und Gerätetipps“ und „Angebote und Aktionen“ und das Modul „STIHL Akku-Geräte für jeden Einsatz“; der Markenshop-Teaser, Produktkacheln mit Bewertung, Verfügbarkeit und Preis, der schwarze Button „Alle Markenshop-Artikel“ und die Teaser „Messen und Events“ und „Fachhandel“; der orange Block zur Garantieverlängerung, Service-Icons und eine orange Social-Media-Leiste.'
+            en: 'Three crops of a STIHL newsletter: at the top the STIHL logo and “My STIHL” above a garden photo with battery tools, below them the photo teasers “Garten- und Gerätetipps” and “Angebote und Aktionen” and the module “STIHL Akku-Geräte für jeden Einsatz”; the brand shop teaser, product tiles with rating, availability and price, the black “Alle Markenshop-Artikel” button and the teasers “Messen und Events” and dealer locator; the orange warranty extension block, service icons and an orange social media bar.'
+          caption:
+            de: STIHL Newsletter – auf demselben System gebaut
+            en: STIHL newsletter – built on the same system
+  # Lea (23.12.2026): UX/UI with the content structure of the site, done in parallel to the
+  # design system. Content from the former changes "Branded Commerce" and "Produktwissen".
+  # Lea (28.12.2026, Amendment 2): the team did not create the content. Lea (design) built the
+  # conceptual framework (page types, which modules serve which content, content structure) in
+  # close sparring with information architecture. Drafts by Kiro for Lea's review.
+  - what:
+      de: 'UX/UI: Der konzeptionelle Rahmen der Seite'
+      en: 'UX/UI: The conceptual framework of the site'
+    decision:
+      de: 'Parallel zum Design System habe ich in engem Sparring mit der Informationsarchitektur den Rahmen für die Inhalte entwickelt: welche Seitentypen es gibt, welche Module welche Inhalte tragen und wie Inhalte aufgebaut sind. Statt Shop und Markeninhalte zu trennen, führen Ratgeber, Inspiration und Service immer zu konkreten Produktvorschlägen. Module für Infografiken und interaktive Schaubilder machen das Produktwissen zugänglich.'
+      en: 'In parallel to the design system I developed the framework for the content in close sparring with information architecture: which page types exist, which modules carry which content and how content is structured. Instead of separating shop and brand content, guides, inspiration and service always lead to specific product suggestions. Modules for infographics and interactive diagrams make the product knowledge accessible.'
+    constraint:
+      de: Weil auch der Fachhandel verkauft, gehören Händlersuche und Beratung vor Ort in denselben Weg.
+      en: Because dealers sell too, the dealer locator and in-store advice belong on the same path.
+    # Draft for Lea's review (Amendments 2 and 3, 28.12.2026): framework by Lea in sparring with
+    # information architecture, which the responsible information architect owned (described by
+    # role, not by name); the content itself did not come from the team.
+    myPart:
+      de: Als Design Lead habe ich entschieden, wie Inhaltsseiten, Produktmodule und der Weg zum Fachhandel zusammenspielen. Die Informationsarchitektur hat der verantwortliche Informationsarchitekt verantwortet, in enger Abstimmung mit mir. Die Inhalte selbst hat nicht unser Team erstellt.
+      en: As design lead I decided how content pages, product modules and the path to the dealer work together. The responsible information architect owned the information architecture, in close alignment with me. Our team did not create the content itself.
+    # Part 2 "UI" (Lea, 28.12.2026): screens, content layouts and module animations, switched by
+    # hand in one gallery. Clips re-encoded from input/alles/ as H.264 without audio, 25 fps:
+    # 08A84000 → teaser-info-hero, 50D867F0 → teaser-carousel, 50DA8E08 → filter-bar,
+    # 50DF0BC8 → dialog-module; content-page = old stihl-direct_produktgalerie_kl.mp4. Posters =
+    # first frames. The hotspot clip stays left out (Lea, 23.12.2026), and so do the careers
+    # accordion, the duplicates and the mobile navigation clips.
     visual:
       kind: images
       images:
@@ -95,99 +186,90 @@ changes:
             de: 'Sechs Screens von STIHL direct nebeneinander: die Startseite mit Baumkletterer und „Pioneering for 90 years“, eine Produktseite für die Kettensäge MS 231, die Händlersuche mit Karte, der Warenkorb, eine Themenseite und die mobile Startseite.'
             en: 'Six STIHL direct screens side by side: the home page with a tree climber and “Pioneering for 90 years”, a product page for the MS 231 chainsaw, the dealer locator with a map, the cart, a topic page and the mobile home page.'
           caption:
-            de: Entwürfe – Startseite, Produkt, Händler und Warenkorb
-            en: Designs – home, product, dealer and cart
-        - src: microanimations.png
+            de: Übersicht – Startseite, Produkt, Händler und Warenkorb
+            en: Overview – home, product, dealer and cart
+        - kind: video
+          src: teaser-info-hero.mp4
+          poster: teaser-info-hero.png
+          loop: true
           alt:
-            de: 'Icons im Stil des neuen Corporate Designs: Einkaufstasche und Paket mit STIHL-„S“, ein Formular, darunter Warenkorb-, Merkzettel- und Chat-Icon und der orange Button „Add to cart“.'
-            en: 'Icons in the new corporate design: a shopping bag and a parcel with the STIHL “S”, a form, below them cart, wish list and chat icons and the orange “Add to cart” button.'
+            de: 'Modul „A world of STIHL“: links eine Liste mit vier Themen, etwa „The ice fisher“ und „New shoes“, rechts ein großes Foto. Fährt die Maus über ein Thema, hebt es sich grau hervor und das Foto wechselt, vom Eisangler über einen verschneiten Wald und eine Hütte am See bis zu einem Haus im Grünen.'
+            en: 'Module “A world of STIHL”: on the left a list of four topics, such as “The ice fisher” and “New shoes”, on the right a large photo. When the mouse moves over a topic it turns grey and the photo changes, from the ice fisher to a snowy forest, a cabin by a lake and a house among greenery.'
           caption:
-            de: Styleguide – Icons und Micro-Animationen
-            en: Style guide – icons and micro-animations
-        - src: product-page.png
+            de: Modul – Themen-Teaser mit wechselndem Bild
+            en: Module – topic teaser with changing image
+        - kind: video
+          src: content-page.mp4
+          poster: content-page.png
+          loop: true
           alt:
-            de: 'Produktseite der Kettensäge MS 231: oben Händlersuche, Icons und Suche, darunter die Navigation mit „Products“, „Knowledge & Usage“, „Support“ und dem STIHL-Logo. Auf der Bühne der Produktname, Reiter für die Varianten Basic, C-BE und C-BE Picco Duro 3 und der Button „Compare“. Darunter das Gerät und ein Angebotskasten mit Bewertung, Eigenschaften, dem Preis 419,00 €, Verfügbarkeit, Mengenauswahl und dem orangen Button „Add to cart“.'
-            en: 'Product page of the MS 231 chainsaw: at the top the store locator, icons and search, below them the navigation with “Products”, “Knowledge & Usage”, “Support” and the STIHL logo. On the stage the product name, tabs for the Basic, C-BE and C-BE Picco Duro 3 variants and a “Compare” button. Below them the tool and an offer box with rating, features, the price of €419.00, availability, a quantity selector and the orange “Add to cart” button.'
+            de: 'Themenseite „Make your garden winterproof.“: links Text und die Heckenschere HSA 86 mit Preis und Warenkorb-Button, rechts ein Foto einer Frau beim Heckenschneiden mit zwei Info-Punkten am Gerät, darunter die Schritte 01 bis 03. Ein Klick auf 02 und 03 wechselt die Produktvorschläge neben dem Foto, etwa Feilen-Set, Helm, Kettensäge MS 170, Tasche und Blasgerät BGA 45, danach zeigt Schritt 01 wieder den Anfang.'
+            en: 'Topic page “Make your garden winterproof.”: on the left text and the HSA 86 hedge trimmer with price and cart button, on the right a photo of a woman trimming a hedge with two info dots on the tool, below them steps 01 to 03. Clicking 02 and 03 changes the product suggestions next to the photo, such as a filing kit, a helmet, the MS 170 chainsaw, a carry bag and the BGA 45 blower, then step 01 shows the start again.'
           caption:
-            de: Produktseite – Navigation, Varianten und Kaufbereich
-            en: Product page – navigation, variants and buying area
-        - src: gallery-module.png
+            de: Ratgeber mit Produkt im Kontext
+            en: Guide with the product in context
+        - kind: video
+          src: teaser-carousel.mp4
+          poster: teaser-carousel.png
+          loop: true
           alt:
-            de: 'Bildergalerie mit vier Fotos aus dem Wald: ein Mann mit Kettensäge blickt an einem Baum hinauf, ein Forstarbeiter auf einem Hang, ein Mann sägt einen Stamm, Hände spannen eine Sägekette. Ein schwarzes Feld „+5“ zeigt weitere Bilder an.'
-            en: 'Image gallery with four forest photos: a man with a chainsaw looking up a tree, a forestry worker on a slope, a man cutting a trunk, hands tensioning a saw chain. A black “+5” tile points to more images.'
+            de: 'Teaser-Karussell für Pressemeldungen: links ein Foto, rechts Headline, Datum, Kurztext und „Mehr lesen“. Die Teaser wechseln, etwa von einer Hand mit Tablet und dem Online-Markenshop zu einer Gruppe bei einer Eröffnung; eine Leiste unter dem Foto zeigt den Fortschritt.'
+            en: 'Teaser carousel for press releases: on the left a photo, on the right headline, date, short text and “Mehr lesen”. The teasers change, for example from a hand holding a tablet with the online brand shop to a group at an opening; a bar below the photo shows the progress.'
           caption:
-            de: Modul – Bildergalerie
-            en: Module – image gallery
-        - src: quote-module.png
+            de: Modul – Teaser-Karussell
+            en: Module – teaser carousel
+        - kind: video
+          src: filter-bar.mp4
+          poster: filter-bar.png
+          loop: true
           alt:
-            de: 'Zitat-Modul: ein zweizeiliges Zitat in Kursivschrift zwischen Doppelwinkeln, darunter ein rundes Porträt und der Name mit Beruf.'
-            en: 'Quote module: a two-line italic quote between double chevrons, below it a round portrait and the name with job title.'
+            de: 'Kategorieseite „Chainsaws“: oben die Navigation, darunter ein aufgeklapptes Filterfeld mit Einsatzbereich, Antrieb, Leistung, Gewicht, Schienenlänge und Preis. Beim Auswählen werden Filter schwarz, Schieberegler bewegen sich, und die Produktkacheln darunter ändern sich.'
+            en: 'Category page “Chainsaws”: at the top the navigation, below it an open filter panel with area of use, drive, power, weight, bar length and price. Selected filters turn black, sliders move, and the product tiles below change.'
           caption:
-            de: Modul – Zitat
-            en: Module – quote
-        - src: dialog-module.png
+            de: Kategorie – Filter und Produktliste
+            en: Category – filters and product list
+        - kind: video
+          src: dialog-module.mp4
+          poster: dialog-module.png
+          loop: true
           alt:
-            de: 'Dialog-Modul: oben die Frage „Do you need further help?“, darunter groß „Please help me“ und in Orange „via live chat“ mit einem Pfeil nach unten für weitere Optionen, darunter der schwarze Button „Get help“.'
-            en: 'Dialog module: at the top the question “Do you need further help?”, below it in large type “Please help me” and in orange “via live chat” with a down arrow for more options, below that the black “Get help” button.'
+            de: 'Dialog-Modul: oben die Frage „Do you need further help?“, darunter groß „Please help me“ und in Orange eine Auswahl, die von „via live chat“ zu weiteren Optionen wechselt und nach oben aus dem Bild rollt, darunter der schwarze Button „Get help“.'
+            en: 'Dialog module: at the top the question “Do you need further help?”, below it in large type “Please help me” and in orange a choice that changes from “via live chat” to other options and rolls up out of view, below that the black “Get help” button.'
           caption:
             de: Modul – Dialog
             en: Module – dialog
-  # Lea (23.12.2026): UX/UI with the content structure of the site, done in parallel to the
-  # design system. Content from the former changes "Branded Commerce" and "Produktwissen".
-  - what:
-      de: 'UX/UI: Inhaltlicher Aufbau der Seite'
-      en: 'UX/UI: The content structure of the site'
-    decision:
-      de: Parallel zum Design System haben wir den inhaltlichen Aufbau gestaltet. Statt Shop und Markeninhalte zu trennen, führen Ratgeber, Inspiration und Service immer zu konkreten Produktvorschlägen. Infografiken und interaktive Schaubilder machen das Produktwissen zugänglich.
-      en: In parallel to the design system we designed the content structure. Instead of separating shop and brand content, guides, inspiration and service always lead to specific product suggestions. Infographics and interactive diagrams make the product knowledge accessible.
-    constraint:
-      de: Weil auch der Fachhandel verkauft, gehören Händlersuche und Beratung vor Ort in denselben Weg.
-      en: Because dealers sell too, the dealer locator and in-store advice belong on the same path.
-    # Draft for Lea's review in context (decisions.md: team work, Lea as design lead).
-    myPart:
-      de: Als Design Lead habe ich entschieden, wie Inhaltsseiten, Produktmodule und der Weg zum Fachhandel zusammenspielen. Ausgearbeitet hat das Team die Seiten mit mir.
-      en: As design lead I decided how content pages, product modules and the path to the dealer work together. The team and I worked out the pages.
-    # Old clip stihl-direct_produktgalerie_kl.mp4 as H.264 MP4 without audio; poster = first frame.
-    # The hotspot clip is not shown (Lea, 23.12.2026); the source stays in export-portfolio-alt/.
-    visual:
-      kind: video
-      src: content-page.mp4
-      poster: content-page.png
-      alt:
-        de: 'Themenseite „Make your garden winterproof.“: links Text und die Heckenschere HSA 86 mit Preis und Warenkorb-Button, rechts ein Foto einer Frau beim Heckenschneiden mit zwei Info-Punkten am Gerät, darunter die Schritte 01 bis 03. Ein Klick auf 02 und 03 wechselt die Produktvorschläge neben dem Foto, etwa Feilen-Set, Helm, Kettensäge MS 170, Tasche und Blasgerät BGA 45, danach zeigt Schritt 01 wieder den Anfang.'
-        en: 'Topic page “Make your garden winterproof.”: on the left text and the HSA 86 hedge trimmer with price and cart button, on the right a photo of a woman trimming a hedge with two info dots on the tool, below them steps 01 to 03. Clicking 02 and 03 changes the product suggestions next to the photo, such as a filing kit, a helmet, the MS 170 chainsaw, a carry bag and the BGA 45 blower, then step 01 shows the start again.'
-      caption:
-        de: Ratgeber mit Produkt im Kontext
-        en: Guide with the product in context
 takeaways:
   # Lea's answer 7 (23.12.2026): later digital products built on it, with her examples.
+  # Lengthened (Lea, 28.12.2026); the first sentence restates changes[0].constraint.
   - thesis:
       de: Eine Marke wird digital erst konsistent, wenn sie als System festgehalten ist.
       en: A brand only becomes consistent in digital once it is set down as a system.
     impact:
-      de: Nachfolgende digitale Produkte von STIHL bauten auf dem Design System auf, zum Beispiel Newsletter, Corporate-Seite und Karriereseite.
-      en: Later digital products at STIHL built on the design system, for example the newsletter, the corporate site and the careers site.
+      de: Als erster Kanal im neuen Corporate Design legte STIHL direct fest, wie die Marke digital aussieht und sich verhält. Nachfolgende digitale Produkte von STIHL bauten auf diesem Design System auf, zum Beispiel Newsletter, Corporate-Seite und Karriereseite. Weil alle dieselben Komponenten und Module nutzen, ließ sich die Marke so über ganz unterschiedliche Kanäle und Medien hinweg ausspielen, vom Shop bis zur E-Mail, und bleibt trotzdem auf den ersten Blick als STIHL erkennbar.
+      en: As the first channel in the new corporate design, STIHL direct defined how the brand looks and behaves in digital. Later digital products at STIHL built on this design system, for example the newsletter, the corporate site and the careers site. Because they all use the same components and modules, the brand could be carried across very different channels and media, from the shop to email, and still be recognisable as STIHL at first glance.
   - thesis:
       de: Wo Produkte Erklärung brauchen, gehören Beratung und Verkauf zusammen.
       en: Where products need explaining, advice and sales belong together.
     # Old portfolio: "vom initialen Anreiz, einer eingehenden Recherche bis hin zum Kauf und dem Support".
+    # Second sentence from problem.user and the advice teaser and dialog module in the galleries.
     impact:
-      de: STIHL direct begleitet den Kauf vom ersten Anreiz über die Recherche bis zum Support.
-      en: STIHL direct follows the purchase from the first impulse through research to support.
+      de: STIHL direct begleitet den Kauf vom ersten Anreiz über die Recherche bis zum Support. Weil die Zielgruppe sehr unterschiedlich ist und die Produkte technisch komplex sind, haben Beratungsangebote wie Teaser und das Dialog-Modul einen festen Platz neben den Produkten. So führt Beratung direkt zum passenden Produkt, und wer kaufen will, findet Hilfe, etwa per Live-Chat im Dialog-Modul, ohne die Seite zu verlassen.
+      en: STIHL direct follows the purchase from the first impulse through research to support. Because the audience is very diverse and the products are technically complex, advice such as teasers and the dialog module has a fixed place next to the products. Advice leads straight to the right product, and anyone ready to buy finds help, for example via live chat in the dialog module, without leaving the page.
   # Requirement 4.3 needs three to four points (an error in release builds).
-  # Lea (23.12.2026): the animation concept covered all microinteractions and module animations.
+  # Lea (28.12.2026): three points. Her handoff learning (Amendment 3) merged with the animation
+  # concept (Lea, 23.12.2026). No agency, nationality or person named.
   - thesis:
-      de: Auch Bewegung braucht Regeln.
-      en: Motion needs rules too.
+      de: Je weiter Design und Entwicklung auseinander arbeiten, desto genauer muss die Übergabe sein.
+      en: The further apart design and development work, the more precise the handoff has to be.
     impact:
-      de: Ein Animationskonzept legt fest, wie sich alles bewegt, von Microinteractions bis zu ganzen Modulen.
-      en: An animation concept defines how everything moves, from microinteractions to whole modules.
+      de: Design und Entwicklung lagen bei verschiedenen Unternehmen, über Sprachgrenzen hinweg. Qualität ging dabei nicht verloren, aber Feedbackschleifen dauerten länger, und Missverständnisse entstanden leichter. Deshalb haben wir die Übergabe in InVision sehr detailliert dokumentiert und ein Animationskonzept mit vielen Motion-Dummies gebaut, das festlegt, wie sich alles bewegt, von Microinteractions bis zu ganzen Modulen.
+      en: Design and development sat in different companies, across language barriers. Quality didn’t suffer, but feedback loops took longer and misunderstandings happened more easily. So we documented the handoff in InVision in great detail and built an animation concept with many motion dummies that defines how everything moves, from microinteractions to whole modules.
 # Tools: Sketch (component library), InVision, Adobe Creative Cloud (After Effects for animation
 # dummies) (Lea, 23.12.2026).
 skills:
   [design-system-architecture, ux-ui-design, brand-systems, sketch, invision, adobe-creative-cloud]
-# No related project: STIHL Career is a hidden draft (Lea, 23.12.2026). It is named only as a
-# follow-up product in takeaway 1, without a link.
+# No related project. The careers site is named only as a follow-up product in takeaway 1,
+# without a link.
 related: []
 # Lea (24.12.2026): approved for the launch.
 approved: true

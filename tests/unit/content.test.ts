@@ -122,9 +122,14 @@ describe('real content in src/content', () => {
   });
 
   it('keeps hidden drafts out of the bundle', () => {
-    // ALDI (22.12.2026), STIHL Career and Riese & Müller (Lea, 23.12.2026) stay as drafts.
-    const hidden = ['aldi-sued-digital', 'stihl-career', 'riese-mueller'];
+    // ALDI (22.12.2026) stays as a draft. STIHL Career and Riese & Müller were removed from
+    // the repo and its history (Lea, 28.12.2026); nothing may point to them either.
+    const hidden = ['aldi-sued-digital'];
+    const removed = ['stihl-career', 'riese-mueller'];
     const { bundle: content } = readContent();
+    for (const slug of removed) {
+      expect(existsSync(`src/content/projects/${slug}.yaml`), slug).toBe(false);
+    }
     for (const slug of hidden) {
       const draft = schema.project.parse(
         parse(readFileSync(`src/content/projects/${slug}.yaml`, 'utf8')),
@@ -143,7 +148,7 @@ describe('real content in src/content', () => {
         ),
       ) ?? []),
     ];
-    for (const slug of hidden) {
+    for (const slug of [...hidden, ...removed]) {
       expect(
         refs.filter((ref) => ref.includes(slug)),
         slug,
@@ -153,7 +158,7 @@ describe('real content in src/content', () => {
 
   it('reports no content-check issues for hidden drafts', () => {
     // The dev server logged "[TODO] placeholder" warnings for hidden drafts (23.12.2026).
-    const hidden = ['aldi-sued-digital', 'stihl-career', 'riese-mueller'];
+    const hidden = ['aldi-sued-digital'];
     for (const mode of ['draft', 'release'] as const) {
       const where = validateContent(undefined, mode).map((i) => i.where);
       for (const slug of hidden) {
@@ -169,13 +174,13 @@ describe('real content in src/content', () => {
     const root = mkdtempSync(join(tmpdir(), 'portfolio-content-'));
     try {
       cpSync('src/content', root, { recursive: true });
-      const file = join(root, 'projects', 'riese-mueller.yaml');
+      const file = join(root, 'projects', 'aldi-sued-digital.yaml');
       const draft = readFileSync(file, 'utf8');
       expect(draft).toMatch(/^hidden: true$/m);
       expect(draft).toContain('[TODO');
       const todo = (issues: Issue[]) =>
         issues.filter(
-          (i) => i.where === 'projects/riese-mueller.yaml' && /\[TODO\]/.test(i.message),
+          (i) => i.where === 'projects/aldi-sued-digital.yaml' && /\[TODO\]/.test(i.message),
         );
       expect(todo(validateContent(root, 'draft'))).toEqual([]);
       writeFileSync(file, draft.replace(/^hidden: true$/m, 'hidden: false'));
@@ -212,14 +217,13 @@ describe('real content in src/content', () => {
       }
     }
   });
-  it('gives the DB chapters their own entry image, STIHL falls back to its card image', () => {
+  it('gives the DB chapters and STIHL direct their own entry image', () => {
     const { bundle: content } = readContent();
     const bySlug = new Map(content?.projects.map((p) => [p.slug, p]));
-    for (const slug of ['db-design-system', 'working-with-ai']) {
+    for (const slug of ['db-design-system', 'working-with-ai', 'stihl-direct']) {
       expect(schema.caseHero(bySlug.get(slug)!, 'de')?.source, slug).toBe('hero');
     }
     const stihl = schema.caseHero(bySlug.get('stihl-direct')!, 'en');
-    expect(stihl?.source).toBe('card');
     expect(stihl?.alt).not.toBe('');
   });
 });
@@ -355,6 +359,26 @@ describe('schemas', () => {
     expect(parse({ ...video, sound: true }).success).toBe(false);
   });
 
+  it('accepts video slides in a slideshow; a video slide needs a poster', () => {
+    const base = { what: t('W'), decision: t('D'), constraint: t('C'), myPart: t('M') };
+    const parse = (visual: unknown) =>
+      schema.project.safeParse({ ...project(), changes: [{ ...base, visual }] });
+    const image = { src: 'a.png', alt: t('Alt'), caption: t('Caption') };
+    const video = {
+      kind: 'video',
+      src: 'clip.mp4',
+      poster: 'clip.png',
+      alt: t('Alt'),
+      caption: t('Caption'),
+    };
+    const result = parse({ kind: 'images', images: [image, video] });
+    expect(result.success).toBe(true);
+    const media = schema.visualMedia(result.data?.changes[0]?.visual);
+    expect(media.map((m) => m.src)).toEqual(['a.png']);
+    expect(parse({ kind: 'images', images: [image, without(video, 'poster')] }).success).toBe(
+      false,
+    );
+  });
   it('defaults a video to autoplay without loop; both can be set per video', () => {
     const base = { what: t('W'), decision: t('D'), constraint: t('C'), myPart: t('M') };
     const parse = (visual: unknown) =>

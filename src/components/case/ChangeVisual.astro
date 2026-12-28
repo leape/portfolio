@@ -15,7 +15,8 @@ import { t, type Locale } from '../../i18n/ui';
  * Visual of one change in a case study (Input Lea 20./21.12.2026): an interactive
  * playground, an image or a slideshow of images from src/assets/work/<slug>/, with a
  * caption. Slideshow slides can also be animations (Input Lea 22.12.2026). A short muted
- * video with a pause control is a visual of its own (Handover Lea 23.12.2026).
+ * video with a pause control is a visual of its own (Handover Lea 23.12.2026) or a slide
+ * (Lea, 28.12.2026).
  */
 /** `index`: 1-based position of the change, passed by CaseStudy.astro. */
 type Props = { visual: ChangeVisual; slug: string; locale: Locale; index: number };
@@ -44,20 +45,26 @@ const toSlide = (m: ReturnType<typeof visualMedia>[number]) => {
     href: localHref(m.href),
   };
 };
-/** Slideshow slides in YAML order: images, and animations rendered by the site. */
+/** Slideshow slides in YAML order: images, videos, and animations rendered by the site. */
 const slides =
   visual.kind === 'images'
-    ? visual.images.map((item) =>
-        'kind' in item
-          ? {
-              animation: item.id,
-              alt: item.alt[locale],
-              caption: item.caption[locale],
-              href: localHref(item.href),
-            }
-          : toSlide(item),
+    ? visual.images.map((item, i) =>
+        !('kind' in item)
+          ? toSlide(item)
+          : item.kind === 'video'
+            ? { video: item, id: `${index}-${i + 1}`, caption: item.caption[locale] }
+            : {
+                animation: item.id,
+                alt: item.alt[locale],
+                caption: item.caption[locale],
+                href: localHref(item.href),
+              },
       )
     : [];
+const slideshowLabel = t(
+  locale,
+  slides.some((slide) => 'video' in slide) ? 'slideshow.labelMedia' : 'slideshow.label',
+);
 const single = visual.kind === 'image' ? visualMedia(visual).map(toSlide)[0] : undefined;
 const caption = visual.caption?.[locale];
 
@@ -82,7 +89,7 @@ const knowledgeComponents: KnowledgeComponent[] = kdbExcerpt.components.map((c) 
     <CaseVideo visual={visual} slug={slug} locale={locale} index={index} />
   )}
   {visual.kind === 'images' && (
-    <Slideshow slides={slides} locale={locale} label={t(locale, 'slideshow.label')} />
+    <Slideshow slides={slides} locale={locale} label={slideshowLabel} slug={slug} />
   )}
   {visual.kind === 'playground' && visual.id === 'adaptive-foundation' && (
     <FoundationPlayground

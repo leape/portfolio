@@ -1,0 +1,30 @@
+---
+import { Button } from '@leape/design-system/ui/button';
+import { Icon } from '@leape/design-system/ui/icon';
+import { Pause, Play, RotateCcw } from '@leape/design-system/icons';
+import { t, type Locale } from '../../i18n/ui';
+/**
+ * Pause, play and replay button of a case study video (CaseVideo.astro). Below a video of its
+ * own it is outlined (Input Lea 23.12.2026); in a slideshow's caption row it is a ghost button
+ * without border (Lea, 28.12.2026). `id` pairs it with the <case-video> of the same
+ * `data-video-id` in its slideshow. Hidden until the script arms it; the script swaps icon and
+ * label with the state (`data-state`).
+ */
+type Props = { locale: Locale; id?: string; variant?: 'outline' | 'ghost' };
+const { locale, id, variant = 'outline' } = Astro.props;
+---
+
+<Button
+  variant={variant}
+  size="sm"
+  className="case-video__control"
+  data-video-control={id ?? ''}
+  data-variant={variant}
+  data-state="paused"
+  hidden
+>
+  <Icon as={Pause} data-video-icon="pause" />
+  <Icon as={Play} data-video-icon="play" />
+  <Icon as={RotateCcw} data-video-icon="replay" />
+  <span data-video-label>{t(locale, 'video.play')}</span>
+</Button>

@@ -345,6 +345,18 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
           'A video with srcDark needs a posterDark',
         );
       }
+      // The same for video slides in a slideshow (Lea, 28.12.2026).
+      if (c.visual?.kind === 'images') {
+        c.visual.images.forEach((m, i) => {
+          if ('kind' in m && m.kind === 'video' && m.srcDark && !m.posterDark) {
+            add(
+              'error',
+              `${file} › changes[${index}].visual.images[${i}].posterDark`,
+              'A video with srcDark needs a posterDark',
+            );
+          }
+        });
+      }
     });
 
     // The large entry image falls back to cardImage (Lea, 24.12.2026); without an alt text
@@ -377,7 +389,15 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
         c.visual?.kind === 'images'
           ? c.visual.images.flatMap((m, i) =>
               'kind' in m
-                ? []
+                ? m.kind === 'video'
+                  ? [
+                      {
+                        internal: m.internal,
+                        files: videoFiles(m),
+                        where: `${file} › changes[${index}].visual.images[${i}]`,
+                      },
+                    ]
+                  : []
                 : [
                     {
                       internal: m.internal,

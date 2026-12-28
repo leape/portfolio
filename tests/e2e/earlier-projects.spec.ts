@@ -9,8 +9,9 @@ const hidden = ['aldi-sued-digital', 'stihl-career', 'riese-mueller'];
 const stihl = [
   {
     slug: 'stihl-direct',
-    // Compact case (Lea, 23.12.2026): only the content-page clip, the hotspot clip is left out.
-    videos: 1,
+    // Microanimations in the design system gallery and five module clips in the UI gallery
+    // (Lea, 28.12.2026); the hotspot clip stays left out (Lea, 23.12.2026).
+    videos: 6,
     title: {
       de: 'Ein Design System, das Marke und Shop zusammenbringt',
       en: 'A design system that brings brand and shop together',
@@ -65,7 +66,8 @@ for (const lang of ['de', 'en'] as const) {
       const card = list.locator('.project-card').first();
       const media = card.locator('.project-card__media');
       await card.scrollIntoViewIfNeeded();
-      await expect(media.locator('img')).toBeVisible();
+      // STIHL direct has a wide and a portrait image; one of them shows (Lea, 28.12.2026).
+      await expect(media.locator('img:visible')).toHaveCount(1);
       const [listBox, cardBox, mediaBox, chapterBox] = await Promise.all([
         list.boundingBox(),
         card.boundingBox(),

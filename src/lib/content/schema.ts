@@ -130,7 +130,8 @@ export const videoFiles = (v: VideoVisual) => [
  * Visual next to a change: an interactive playground, an image, or several images shown
  * as a slideshow, each with its own alt text and caption (Input Lea 20./21.12.2026). A
  * slideshow may also hold animated slides (Input Lea 22.12.2026). A short muted video is
- * a visual of its own (Handover Lea 23.12.2026).
+ * a visual of its own (Handover Lea 23.12.2026) or a slide of a slideshow, switched by hand
+ * like the images (Lea, 28.12.2026).
  */
 const changeVisual = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('playground'), id: z.enum(playgroundIds), caption: i18n }),
@@ -139,7 +140,7 @@ const changeVisual = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('images'),
     images: z
-      .array(z.union([media, animationSlide]))
+      .array(z.union([media, animationSlide, video]))
       .min(2)
       .max(6),
     /** Caption for the whole set, below the slideshow. */

@@ -13,7 +13,7 @@ const CASES = [
     mobile: 'docs-home-hero-mobile-',
   },
   { slug: 'working-with-ai', source: 'hero', wide: 'kdb-hero-', mobile: 'kdb-hero-mobile-' },
-  { slug: 'stihl-direct', source: 'card', wide: 'card-product-page', mobile: undefined },
+  { slug: 'stihl-direct', source: 'hero', wide: 'hero-home.', mobile: 'hero-home-mobile.' },
 ] as const;
 const axe = (page: Page) =>
   new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
@@ -69,9 +69,8 @@ test('below 640 px the portrait crop replaces the wide image, without horizontal
     const img = shown(page);
     await img.scrollIntoViewIfNeeded();
     await expect(img).toHaveJSProperty('complete', true);
-    expect(await img.evaluate((i) => (i as HTMLImageElement).currentSrc)).toContain(
-      c.mobile ?? c.wide,
-    );
+    // Every case has its own portrait crop (STIHL direct since Lea, 28.12.2026).
+    expect(await img.evaluate((i) => (i as HTMLImageElement).currentSrc)).toContain(c.mobile);
     const box = await page.locator('[data-case-hero]').boundingBox();
     expect(box && box.x + box.width).toBeLessThanOrEqual(390);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
