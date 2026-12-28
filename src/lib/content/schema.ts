@@ -554,6 +554,8 @@ export const leaiTarget = z
 export const leai = z.strictObject({
   /** Answer ids offered as suggestions, in this order (Requirement 1.3). */
   suggestions: z.array(id).min(1).max(4),
+  /** Topic overview in the chat ("Alle Themen"): each topic lists answer ids, in this order. */
+  topics: z.array(z.strictObject({ id, label: i18n, questions: z.array(id).min(1) })).default([]),
   answers: z
     .array(
       z.strictObject({

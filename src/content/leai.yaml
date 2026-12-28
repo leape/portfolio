@@ -7,7 +7,57 @@
 # when asked, never offered as a suggestion, follow-up or typing suggestion. Link targets:
 # "work:<slug>#<anchor>", "home#<anchor>", "cv", "contact" or a public page of the DB UX
 # Design System, one per language where the pages differ.
-suggestions: [focus, ai, role, cv]
+suggestions: [focus, ai, role]
+# "Alle Themen" in the chat: every question LeAI may offer belongs to one topic, in this order.
+topics:
+  - id: about
+    label: { de: Über mich, en: About me }
+    questions: [about, skills, hands-on, structure, languages, favourite, hobbies]
+  - id: experience
+    label: { de: Werdegang, en: Background }
+    questions: [background, experience, design-lead, agency-vs-db, stihl-direct, b2b-b2c, talks]
+  - id: design-system
+    label: { de: DB Design System, en: DB Design System }
+    questions:
+      [
+        focus,
+        system-story,
+        contribution,
+        mobility,
+        figma-library,
+        tokens,
+        theming,
+        code-connect,
+        docs,
+        accessibility,
+      ]
+  - id: tech
+    label: { de: Technik & KI, en: Technology & AI }
+    questions: [technical, tools, ai, ai-structure, kdb, mcp, plugins]
+  - id: process
+    label: { de: Arbeitsweise, en: Ways of working }
+    questions:
+      [
+        planning,
+        prioritisation,
+        component-process,
+        design-review,
+        quality,
+        flexibility,
+        way-of-working,
+      ]
+  - id: collaboration
+    label: { de: Zusammenarbeit & Führung, en: Collaboration & leadership }
+    questions: [collaboration, leadership, influence, stakeholders, adoption]
+  - id: impact
+    label: { de: Wirkung, en: Impact }
+    questions: [impact, success, initiatives]
+  - id: role
+    label: { de: Rolle & Kontakt, en: Role & contact }
+    questions: [role, looking-for, motivation, freelance, cv, contact]
+  - id: site
+    label: { de: Über diese Seite, en: About this site }
+    questions: [leai, portfolio, privacy]
 answers:
   # A. About me and background
   - id: about

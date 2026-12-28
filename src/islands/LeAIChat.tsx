@@ -9,7 +9,7 @@ import {
 import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
 import { Input } from '@leape/design-system/ui/input';
-import { ArrowUp, User, X } from '@leape/design-system/icons';
+import { ArrowUp, LayoutGrid, User, X } from '@leape/design-system/icons';
 import { useMotionLevel } from '@leape/design-system/motion';
 import {
   match,
@@ -44,6 +44,9 @@ export type ChatSuggestion = {
   href: string;
 };
 
+/** A topic of the overview ("Alle Themen") with its questions, in order. */
+export type ChatTopic = { id: string; label: string; questions: string[] };
+
 export type ChatLabels = {
   name: string;
   formLabel: string;
@@ -61,6 +64,12 @@ export type ChatLabels = {
   found: string;
   close: string;
   you: string;
+  /** Short hint before the entry chips ("z. B."). */
+  examplesHint: string;
+  allTopics: string;
+  pickTopic: string;
+  /** Intro of a topic's questions; "{topic}" is replaced by the topic label. */
+  topicIntro: string;
 };
 
 import { OPEN_EVENT, type OpenDetail } from '../lib/leai/events';
@@ -76,6 +85,7 @@ const EMPTY_ANSWER: ChatAnswer = {
   followUps: [],
 };
 const NO_ANSWERS: ChatAnswer[] = [];
+const NO_TOPICS: ChatTopic[] = [];
 /** Real contact address in the answer text and links (hidden in the static HTML). */
 const revealAnswer = (answer: ChatAnswer): ChatAnswer => ({
   ...answer,
@@ -102,12 +112,15 @@ type Props = {
   unknown?: ChatAnswer | undefined;
   /** All site content, searched when no prepared answer fits. */
   docs?: SearchDoc[] | undefined;
+  topics?: ChatTopic[] | undefined;
 };
 
 type Message =
   | { key: number; from: 'user'; text: string }
   | { key: number; from: 'leai'; answer: ChatAnswer; related?: string[] }
-  | { key: number; from: 'choices'; ids: string[] };
+  | { key: number; from: 'choices'; ids: string[] }
+  | { key: number; from: 'topics' }
+  | { key: number; from: 'topic'; id: string };
 
 /** A message before it gets its key (Omit per union member). */
 type NewMessage = Message extends infer M ? (M extends Message ? Omit<M, 'key'> : never) : never;
@@ -166,6 +179,7 @@ export default function LeAIChat({
   answers: hiddenAnswers = NO_ANSWERS,
   unknown: hiddenUnknown = EMPTY_ANSWER,
   docs = [],
+  topics = NO_TOPICS,
 }: Props) {
   // The props carry the contact address in its hidden form (LeAI.astro, spam protection).
   const answers = useMemo(() => hiddenAnswers.map(revealAnswer), [hiddenAnswers]);
@@ -234,6 +248,16 @@ export default function LeAIChat({
   function askId(id: string) {
     const answer = byId.get(id);
     if (answer) respond(answer.question, { from: 'leai', answer }, answer.answer);
+  }
+
+  /** "Alle Themen": the topic overview as LeAI's reply. */
+  function showTopics() {
+    respond(labels.allTopics, { from: 'topics' }, labels.pickTopic);
+  }
+
+  function showTopic(id: string) {
+    const topic = topics.find((t) => t.id === id);
+    if (topic) respond(topic.label, { from: 'topic', id }, labels.topicIntro);
   }
 
   function askFree(text: string) {
@@ -317,6 +341,9 @@ export default function LeAIChat({
 
   /** Questions offered in the chat footer: while typing, matches; else follow-ups. */
   const typed = draft.trim().length >= 2;
+  // The topic overview and a topic carry their own chips; the footer repeats none of them.
+  const last = messages[messages.length - 1];
+  const browsing = !typed && (last?.from === 'topics' || last?.from === 'topic');
   const offered: { heading: string; ids: string[] } = typed
     ? { heading: labels.typingSuggestions, ids: suggest(draft, offerable, lang) }
     : {
@@ -329,7 +356,8 @@ export default function LeAIChat({
           .slice(0, 3),
       };
   // When all follow-ups were asked already, fall back to the remaining entry questions.
-  if (!typed && offered.ids.length === 0) {
+  if (browsing) offered.ids = [];
+  else if (!typed && offered.ids.length === 0) {
     offered.ids = suggestions
       .map((s) => s.id)
       .filter((id) => !asked.has(id))
@@ -362,6 +390,44 @@ export default function LeAIChat({
       </li>
     );
   };
+
+  /** "Alle Themen": navigation, not a question, so it carries the grid icon. */
+  const topicsChip = (
+    <li key="topics">
+      <Button
+        className="suggestion-chip suggestion-chip--topics"
+        variant="outline"
+        size="sm"
+        disabled={typing}
+        onClick={() => {
+          setDraft('');
+          showTopics();
+          inputRef.current?.focus();
+        }}
+      >
+        <Icon as={LayoutGrid} size="sm" />
+        {labels.allTopics}
+      </Button>
+    </li>
+  );
+
+  const topicChip = (topic: ChatTopic) => (
+    <li key={topic.id}>
+      <Button
+        className="suggestion-chip"
+        variant="outline"
+        size="sm"
+        disabled={typing}
+        onClick={() => {
+          setDraft('');
+          showTopic(topic.id);
+          inputRef.current?.focus();
+        }}
+      >
+        {topic.label}
+      </Button>
+    </li>
+  );
 
   const dialog = (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -409,6 +475,37 @@ export default function LeAIChat({
                     <span className="chat__avatar chat__avatar--user" aria-hidden="true">
                       <Icon as={User} size="sm" />
                     </span>
+                  </li>
+                );
+              }
+              if (message.from === 'topics') {
+                return (
+                  <li key={message.key} className="chat__row chat__row--leai">
+                    {leaiAvatar}
+                    <div className="chat__message chat__message--leai">
+                      <span className="visually-hidden">{labels.name}: </span>
+                      <p>{labels.pickTopic}</p>
+                      <ul className="chat__choices" role="list">
+                        {topics.map((topic) => topicChip(topic))}
+                      </ul>
+                    </div>
+                  </li>
+                );
+              }
+              if (message.from === 'topic') {
+                const topic = topics.find((t) => t.id === message.id);
+                if (!topic) return null;
+                return (
+                  <li key={message.key} className="chat__row chat__row--leai">
+                    {leaiAvatar}
+                    <div className="chat__message chat__message--leai">
+                      <span className="visually-hidden">{labels.name}: </span>
+                      <p>{labels.topicIntro.replace('{topic}', topic.label)}</p>
+                      <ul className="chat__choices" role="list">
+                        {topic.questions.filter(isOffered).map((id) => chip(id))}
+                        {topicsChip}
+                      </ul>
+                    </div>
                   </li>
                 );
               }
@@ -484,6 +581,7 @@ export default function LeAIChat({
               </p>
               <ul className="prompt__suggestions" role="list" aria-labelledby={`${noteId}-offer`}>
                 {offered.ids.map((id) => chip(id))}
+                {!typed && topics.length > 0 && topicsChip}
               </ul>
             </div>
           )}
@@ -577,11 +675,13 @@ export default function LeAIChat({
           </Button>
         </form>
       )}
-      <p className="prompt__note" id={noteId}>
-        {labels.note}
-      </p>
       <nav aria-label={labels.suggestions}>
         <ul className="prompt__suggestions" role="list">
+          {/* "z. B." marks the chips as questions to ask. Decorative, the navigation already
+              says "Beispielfragen" (Lea 28.12.2026). */}
+          <li className="prompt__examples" aria-hidden="true">
+            {labels.examplesHint}
+          </li>
           {suggestions.map((s) => (
             <li key={s.id}>
               <Button asChild className="suggestion-chip" variant="outline" size="sm">
@@ -600,6 +700,10 @@ export default function LeAIChat({
           ))}
         </ul>
       </nav>
+      {/* Below the chips and quiet: the chat header repeats it (Lea 28.12.2026). */}
+      <p className="prompt__note" id={noteId}>
+        {labels.note}
+      </p>
     </div>
   );
 }

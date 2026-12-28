@@ -299,8 +299,8 @@ describe('follow-up round answers (lea-input.md, 24.12.2026)', () => {
   });
 });
 describe('entry questions (44.1, R2.9)', () => {
-  it('are focus, ai, role and cv, each with a short chip text', () => {
-    expect(bundle.leai.suggestions).toEqual(['focus', 'ai', 'role', 'cv']);
+  it('are focus, ai and role, each with a short chip text', () => {
+    expect(bundle.leai.suggestions).toEqual(['focus', 'ai', 'role']);
     for (const id of bundle.leai.suggestions) {
       expect(answers.find((a) => a.id === id)?.short, id).toBeDefined();
     }

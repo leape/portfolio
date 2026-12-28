@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('shows name, role, intro line and the prompt with four suggestions', async ({ page }) => {
+  test('shows name, role, intro line and the prompt with three suggestions', async ({ page }) => {
     await page.goto('/de/');
     await expect(
       page.getByText('Ich bin Lea, Design Engineer und Design System Specialist.'),
@@ -11,13 +11,13 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Frag LeAI' })).toBeVisible();
     await expect(page.getByText('LeAI ist meine digitale Persona.')).toBeVisible();
-    const suggestions = page.getByRole('navigation', { name: 'Vorschläge' }).getByRole('link');
-    await expect(suggestions).toHaveCount(4);
+    const suggestions = page.getByRole('navigation', { name: 'Beispielfragen' }).getByRole('link');
+    await expect(suggestions).toHaveCount(3);
   });
 
   test('suggestions are plain links to their evidence', async ({ page }) => {
     await page.goto('/en/');
-    const nav = page.getByRole('navigation', { name: 'Suggestions' });
+    const nav = page.getByRole('navigation', { name: 'Example questions' });
     await expect(nav.getByRole('link', { name: 'Show me the DB Design System' })).toHaveAttribute(
       'href',
       '/en/work/db-design-system/',
@@ -28,7 +28,6 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
     await expect(
       nav.getByRole('link', { name: 'Which role are you looking for?' }),
     ).toHaveAttribute('href', '/en/ask/#job-match');
-    await expect(nav.getByRole('link', { name: 'CV as PDF' })).toHaveAttribute('href', '/en/cv/');
 
     await nav.getByRole('link', { name: 'Show me the DB Design System' }).click();
     await expect(page).toHaveURL(/\/en\/work\/db-design-system\/$/);

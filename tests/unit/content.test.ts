@@ -782,6 +782,20 @@ describe('checks', () => {
     ).toBe(true);
     expect(target.safeParse('https://example.com/').success).toBe(false);
     expect(target.safeParse('https://www.figma.com/design/abc/x').success).toBe(false);
+    // Topics ("Alle Themen") list known, offerable questions and leave none out.
+    const topics = bundle();
+    const [first] = topics.leai.answers.filter((a) => a.id !== 'unknown');
+    const second = { ...first!, id: 'second' };
+    topics.leai.answers.push(second);
+    topics.leai.topics = [
+      { id: 'a', label: t('A'), questions: [first!.id, 'ghost'] },
+      { id: 'a', label: t('B'), questions: [first!.id] },
+    ];
+    const topicMessages = errors(checkContent(topics, 'draft'));
+    expect(topicMessages).toContain('Duplicate topic id');
+    expect(topicMessages).toContain('Unknown answer "ghost"');
+    expect(topicMessages).toContain(`Answer "${first!.id}" is already in another topic`);
+    expect(topicMessages).toContain('Answer "second" belongs to no topic');
     const noFallback = bundle();
     noFallback.leai.answers = noFallback.leai.answers.filter((a) => a.id !== 'unknown');
     expect(errors(checkContent(noFallback, 'draft'))).toContain(

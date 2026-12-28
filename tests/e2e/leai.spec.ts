@@ -30,7 +30,7 @@ test('focusing the prompt alone does not open the dialog (WCAG 3.2.1)', async ({
 test('a suggestion starts the chat instead of jumping', async ({ page }) => {
   await page.goto('/de/');
   await page
-    .getByRole('navigation', { name: 'Vorschläge' })
+    .getByRole('navigation', { name: 'Beispielfragen' })
     .first()
     .getByRole('link', { name: 'Wie setzt du KI in deiner Arbeit ein?' })
     .click();
@@ -68,7 +68,7 @@ test('a free question gets the honest fallback', async ({ page }) => {
 test('LeAI shows typing dots before the answer', async ({ page }) => {
   await page.goto('/en/');
   await page
-    .getByRole('navigation', { name: 'Suggestions' })
+    .getByRole('navigation', { name: 'Example questions' })
     .first()
     .getByRole('link', { name: 'How do you use AI in your work?' })
     .click();
@@ -94,7 +94,7 @@ test('typing suggests fitting questions that start the chat', async ({ page }) =
 test('after an answer LeAI offers related questions', async ({ page }) => {
   await page.goto('/de/');
   await page
-    .getByRole('navigation', { name: 'Vorschläge' })
+    .getByRole('navigation', { name: 'Beispielfragen' })
     .first()
     .getByRole('link', { name: 'Zeig mir das DB Design System' })
     .click();
@@ -145,7 +145,7 @@ test('the contact answer shows the real e-mail address and link', async ({ page 
 test('a link in an answer closes the dialog and navigates', async ({ page }) => {
   await page.goto('/de/');
   await page
-    .getByRole('navigation', { name: 'Vorschläge' })
+    .getByRole('navigation', { name: 'Beispielfragen' })
     .first()
     .getByRole('link', { name: 'Zeig mir das DB Design System' })
     .click();
@@ -157,7 +157,7 @@ test('a link in an answer closes the dialog and navigates', async ({ page }) => 
 test('a same-page link closes the dialog and jumps to the section', async ({ page }) => {
   await page.goto('/de/');
   await page
-    .getByRole('navigation', { name: 'Vorschläge' })
+    .getByRole('navigation', { name: 'Beispielfragen' })
     .first()
     .getByRole('link', { name: 'Welche Rolle suchst du?' })
     .click();
@@ -183,7 +183,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/de/');
     await page
-      .getByRole('navigation', { name: 'Vorschläge' })
+      .getByRole('navigation', { name: 'Beispielfragen' })
       .first()
       .getByRole('link', { name: 'Wie setzt du KI in deiner Arbeit ein?' })
       .click();
@@ -206,7 +206,7 @@ for (const scheme of ['light', 'dark'] as const) {
 test('messages show avatars: Lea’s photo for LeAI, a user icon for visitors', async ({ page }) => {
   await page.goto('/de/');
   await page
-    .getByRole('navigation', { name: 'Vorschläge' })
+    .getByRole('navigation', { name: 'Beispielfragen' })
     .first()
     .getByRole('link', { name: 'Wie setzt du KI in deiner Arbeit ein?' })
     .click();
@@ -284,7 +284,7 @@ test.describe('on a narrow screen', () => {
     page,
   }) => {
     await page.goto('/de/');
-    const nav = page.getByRole('navigation', { name: 'Vorschläge' }).first();
+    const nav = page.getByRole('navigation', { name: 'Beispielfragen' }).first();
     const ai = nav.getByRole('link', { name: 'Wie setzt du KI in deiner Arbeit ein?' });
     await expect(ai.locator('.suggestion-chip__short')).toBeVisible();
     await expect(ai.locator('.suggestion-chip__short')).toHaveText('Wie nutzt du KI?');
@@ -298,4 +298,23 @@ test.describe('on a narrow screen', () => {
       375,
     );
   });
+});
+test('"Alle Themen" in the dialog shows the topics and a topic its questions', async ({ page }) => {
+  await page.goto('/de/');
+  // The home page offers questions only; the overview lives in the dialog.
+  const nav = page.getByRole('navigation', { name: 'Beispielfragen' }).first();
+  await expect(nav.getByRole('button', { name: 'Alle Themen' })).toHaveCount(0);
+  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'LeAI' });
+  await dialog.locator('.chat__footer').getByRole('button', { name: 'Alle Themen' }).click();
+  const log = dialog.getByRole('log');
+  await expect(log).toContainText('Wähle ein Thema:');
+  await log.getByRole('button', { name: 'Über mich' }).click();
+  await expect(log).toContainText('Über mich: Diese Fragen kannst du mir stellen.');
+  const bubble = log.locator('.chat__row--leai').last();
+  await bubble.getByRole('button', { name: 'Gestaltest du noch selbst?' }).click();
+  await expect(log).toContainText('Gestaltest du noch selbst?');
+  // From an answer the overview is one click away in the footer.
+  await dialog.locator('.chat__footer').getByRole('button', { name: 'Alle Themen' }).click();
+  await expect(log.locator('.chat__row--leai').last()).toContainText('Wähle ein Thema:');
 });

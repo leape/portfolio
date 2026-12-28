@@ -663,11 +663,29 @@ body.has-rail {
 }
 
 .prompt__note {
-  margin: var(--ds-space-2) 0 var(--ds-space-4);
+  margin: var(--ds-space-4) 0 0;
   font-size: var(--ds-text-xs);
   color: hsl(var(--muted-foreground));
 }
 
+/* Entry chips right below the field, the note below them (Lea 28.12.2026). */
+.prompt nav {
+  margin-top: var(--ds-space-3);
+}
+/* "z. B." before the chips, on their line height. */
+.prompt__examples {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ds-control-sm);
+  padding-inline-end: var(--ds-space-1);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+}
+.hero--tool .prompt__examples {
+  color: hsl(var(--site-hint));
+}
 .prompt__suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -3885,8 +3903,8 @@ a.cv__contact-item:not([href]) {
 }
 
 .hero--tool .prompt__note {
-  margin: var(--ds-space-3) auto var(--ds-space-4);
-  font-size: var(--hero-small);
+  margin: var(--ds-space-4) auto 0;
+  font-size: var(--ds-text-xs);
   color: hsl(var(--site-hint));
   text-align: center;
 }
@@ -3909,6 +3927,10 @@ a.cv__contact-item:not([href]) {
   white-space: nowrap;
 }
 
+/* "Alle Themen" opens the overview: the icon tells it apart from the questions. */
+.ds-button.suggestion-chip--topics {
+  gap: var(--ds-space-1);
+}
 .ds-button.suggestion-chip:hover:not(:disabled) {
   border-color: hsl(var(--foreground) / 0.4);
   color: hsl(var(--foreground));

@@ -61,6 +61,13 @@ const suggestions = leai.suggestions.map((id) => {
     href: fallbackHref[id] ?? localizedPath(locale, '/ask/'),
   };
 });
+// "Alle Themen": topic labels and their questions, only questions the chat may offer.
+const answerIds = new Set(answers.filter((a) => !a.outOfScope).map((a) => a.id));
+const topics = leai.topics.map((topic) => ({
+  id: topic.id,
+  label: topic.label[locale],
+  questions: topic.questions.filter((id) => answerIds.has(id)),
+}));
 ---
 
 <LeAIChat
@@ -86,9 +93,14 @@ const suggestions = leai.suggestions.map((id) => {
     greeting: t(locale, 'leai.greeting'),
     close: t(locale, 'leai.close'),
     you: t(locale, 'leai.you'),
+    examplesHint: t(locale, 'leai.examplesHint'),
+    allTopics: t(locale, 'leai.allTopics'),
+    pickTopic: t(locale, 'leai.pickTopic'),
+    topicIntro: t(locale, 'leai.topicIntro'),
   }}
   suggestions={suggestions}
   answers={mode === 'launcher' ? answers : undefined}
   unknown={mode === 'launcher' ? toAnswer(unknownEntry) : undefined}
   docs={mode === 'launcher' ? buildSearchIndex(content, locale) : undefined}
+  topics={mode === 'launcher' ? topics : undefined}
 />

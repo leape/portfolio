@@ -447,6 +447,29 @@ export function checkContent(bundle: ContentBundle, mode: Mode): Issue[] {
     else if (answers.get(suggestion)?.outOfScope)
       add('error', 'leai.yaml › suggestions', `Out-of-scope answer "${suggestion}" as suggestion`);
   }
+  // Topics: known, offerable questions; once there are topics, every offerable question has one.
+  const topicIds = new Set(bundle.leai.topics.map((topic) => topic.id));
+  if (topicIds.size !== bundle.leai.topics.length)
+    add('error', 'leai.yaml › topics', 'Duplicate topic id');
+  const inTopic = new Set<string>();
+  for (const topic of bundle.leai.topics) {
+    const where = `leai.yaml › topics › ${topic.id}`;
+    for (const question of topic.questions) {
+      if (!answers.has(question) || question === LEAI_UNKNOWN)
+        add('error', where, `Unknown answer "${question}"`);
+      else if (answers.get(question)?.outOfScope)
+        add('error', where, `Out-of-scope answer "${question}" in a topic`);
+      else if (inTopic.has(question))
+        add('error', where, `Answer "${question}" is already in another topic`);
+      inTopic.add(question);
+    }
+  }
+  if (bundle.leai.topics.length > 0) {
+    for (const a of bundle.leai.answers) {
+      if (a.outOfScope || a.id === LEAI_UNKNOWN || inTopic.has(a.id)) continue;
+      add('error', 'leai.yaml › topics', `Answer "${a.id}" belongs to no topic`);
+    }
+  }
   for (const a of bundle.leai.answers) {
     const where = `leai.yaml › ${a.id}`;
     if (!a.approved) add(strict, where, 'Answer is not approved by Lea yet');
