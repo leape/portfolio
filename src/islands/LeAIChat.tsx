@@ -233,10 +233,18 @@ export default function LeAIChat({
     const viewport = window.visualViewport;
     if (!open || !viewport) return;
     const root = document.documentElement.style;
+    let lastHeight = viewport.height;
     const update = () => {
       if (viewport.scale > 1.01) return;
       root.setProperty('--chat-viewport-height', `${viewport.height}px`);
       root.setProperty('--chat-viewport-top', `${viewport.offsetTop}px`);
+      // Low visible area (landscape tablets and phones with the keyboard open): compact chat,
+      // so the messages keep room to read (Lea, 30.12.2026).
+      document.documentElement.toggleAttribute('data-chat-compact', viewport.height < 480);
+      // The log got lower (keyboard opened): keep the newest message in view.
+      const log = endRef.current?.parentElement;
+      if (log && viewport.height < lastHeight) log.scrollTop = log.scrollHeight;
+      lastHeight = viewport.height;
     };
     update();
     viewport.addEventListener('resize', update);
@@ -246,6 +254,39 @@ export default function LeAIChat({
       viewport.removeEventListener('scroll', update);
       root.removeProperty('--chat-viewport-height');
       root.removeProperty('--chat-viewport-top');
+      document.documentElement.removeAttribute('data-chat-compact');
+    };
+  }, [open]);
+
+  // Touch scroll lock: iOS scrolls the page behind the dialog despite overflow: hidden (Lea,
+  // 30.12.2026). While the chat is open, a swipe only scrolls the message log or the
+  // suggestion row, and the log does not hand the swipe on at its ends. Pinch zoom stays.
+  useEffect(() => {
+    if (!open) return;
+    let startY = 0;
+    const onStart = (event: TouchEvent) => {
+      startY = event.touches[0]?.clientY ?? 0;
+    };
+    const onMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (event.touches.length > 1 || !touch || !event.cancelable) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('.chat .prompt__suggestions')) return;
+      const log = target?.closest<HTMLElement>('.chat__log');
+      if (!log) {
+        event.preventDefault();
+        return;
+      }
+      const down = touch.clientY > startY;
+      const atTop = log.scrollTop <= 0;
+      const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 1;
+      if ((down && atTop) || (!down && atEnd)) event.preventDefault();
+    };
+    document.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchmove', onMove, { passive: false });
+    return () => {
+      document.removeEventListener('touchstart', onStart);
+      document.removeEventListener('touchmove', onMove);
     };
   }, [open]);
 
@@ -256,6 +297,17 @@ export default function LeAIChat({
       behavior: level === 'full' ? 'smooth' : 'auto',
     });
   }, [messages, typing, level]);
+
+  /** Compact chat with the on-screen keyboard open (the visual viewport is clearly lower). */
+  const keyboardCompact = () =>
+    document.documentElement.hasAttribute('data-chat-compact') &&
+    (window.visualViewport?.height ?? window.innerHeight) < window.innerHeight * 0.85;
+  /** Back to the field after a chip; in the compact chat with the keyboard open, the keyboard
+   *  closes instead, so the answer gets the whole height (Lea, 30.12.2026, iPad landscape). */
+  const refocus = () => {
+    if (keyboardCompact()) inputRef.current?.blur();
+    else inputRef.current?.focus();
+  };
 
   const byId = useMemo(() => new Map(answers.map((a) => [a.id, a])), [answers]);
   const entries = useMemo<MatchEntry[]>(
@@ -365,6 +417,7 @@ export default function LeAIChat({
     if (!text || typing) return;
     askFree(text);
     setDraft('');
+    if (keyboardCompact()) inputRef.current?.blur();
   }
 
   /** Links in answers close the dialog first, then navigate (also for same-page anchors). */
@@ -446,7 +499,7 @@ export default function LeAIChat({
           onClick={() => {
             setDraft('');
             askId(id, via);
-            inputRef.current?.focus();
+            refocus();
           }}
         >
           <ChipLabel label={answer.question} short={answer.short} />
@@ -466,7 +519,7 @@ export default function LeAIChat({
         onClick={() => {
           setDraft('');
           showTopics();
-          inputRef.current?.focus();
+          refocus();
         }}
       >
         <Icon as={LayoutGrid} size="sm" />
@@ -485,7 +538,7 @@ export default function LeAIChat({
         onClick={() => {
           setDraft('');
           showTopic(topic.id);
-          inputRef.current?.focus();
+          refocus();
         }}
       >
         {topic.label}

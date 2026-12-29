@@ -1494,6 +1494,7 @@ body.has-rail {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0 var(--ds-space-1);
 }
 
@@ -1614,6 +1615,48 @@ body.has-rail {
   color: hsl(var(--muted-foreground));
 }
 
+/* Compact chat while the visible area is low, mostly a tablet in landscape or a phone with
+   the keyboard open (LeAIChat.tsx sets data-chat-compact; Lea, 30.12.2026): the dialog fills
+   the visible area, the header is one row without the note, and the suggestions sit in one
+   row that scrolls sideways, so the messages keep room to read. */
+:root[data-chat-compact] .chat {
+  --ds-dialog-margin: 0px;
+  --ds-dialog-padding: var(--ds-space-3);
+  --ds-dialog-gap: var(--ds-space-2);
+  --chat-height: var(--chat-vh);
+  border-radius: 0;
+}
+:root[data-chat-compact] .chat__header {
+  align-items: center;
+}
+/* Same declarations as .visually-hidden: the note stays the dialog description. */
+:root[data-chat-compact] .chat__header p,
+:root[data-chat-compact] .chat__offer-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+:root[data-chat-compact] .chat__footer {
+  gap: var(--ds-space-2);
+}
+:root[data-chat-compact] .chat .prompt__suggestions {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* Room for the focus ring of the chips inside the scroll area. */
+  padding: 0.25rem;
+  margin: -0.25rem;
+}
+:root[data-chat-compact] .chat .prompt__suggestions li {
+  flex: none;
+}
 /* Typing indicator: three dots. Motion follows the design system levels:
    pulsing at full, a calm fade at reduced, static at off. */
 .chat__typing {
