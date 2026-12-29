@@ -318,14 +318,30 @@ export default function LeAIChat({
         event.preventDefault();
         return;
       }
-      const down = touch.clientY > startY;
+      // iOS decides on the first move whether the gesture scrolls; that move often has no
+      // distance yet. Deciding then blocked every swipe in the log (Lea, 30.12.2026, iPad).
+      const distance = touch.clientY - startY;
+      if (distance === 0) return;
+      const down = distance > 0;
       const atTop = log.scrollTop <= 0;
       const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 1;
       if ((down && atTop) || (!down && atEnd)) event.preventDefault();
     };
     document.addEventListener('touchstart', onStart, { passive: true });
     document.addEventListener('touchmove', onMove, { passive: false });
+    // iOS still scrolls the page under overflow: hidden, mostly with the keyboard open; a
+    // fixed body has nothing to scroll. Touch devices only, the position is restored on close.
+    const body = document.body.style;
+    const fixBody = window.matchMedia('(pointer: coarse)').matches;
+    const y = window.scrollY;
+    if (fixBody) {
+      Object.assign(body, { position: 'fixed', top: `-${y}px`, left: '0', right: '0' });
+    }
     return () => {
+      if (fixBody) {
+        Object.assign(body, { position: '', top: '', left: '', right: '' });
+        window.scrollTo({ top: y, behavior: 'instant' });
+      }
       document.removeEventListener('touchstart', onStart);
       document.removeEventListener('touchmove', onMove);
     };
