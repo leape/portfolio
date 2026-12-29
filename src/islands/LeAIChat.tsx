@@ -20,6 +20,7 @@ import {
   type MatchEntry,
   type SearchDoc,
 } from '../lib/leai/match';
+import { countQuestion, sendQuestion, type StatsVia } from '../lib/leai/stats';
 
 export type ChatAnswer = {
   id: string;
@@ -72,6 +73,12 @@ export type ChatLabels = {
   topicIntro: string;
   /** Screen-reader hint after external links ("öffnet in neuem Tab"). */
   newTab: string;
+  /** Button under an unknown question that sends it to Lea (design.md, "Nutzungszählung"). */
+  sendQuestion: string;
+  /** What is sent and why, next to the button. */
+  sendHint: string;
+  sent: string;
+  sendFailed: string;
 };
 
 import { OPEN_EVENT, type OpenDetail } from '../lib/leai/events';
@@ -120,13 +127,22 @@ type Props = {
 
 type Message =
   | { key: number; from: 'user'; text: string }
-  | { key: number; from: 'leai'; answer: ChatAnswer; related?: string[] }
+  | {
+      key: number;
+      from: 'leai';
+      answer: ChatAnswer;
+      related?: string[];
+      /** The visitor's question when LeAI could not answer it; it may be sent to Lea. */
+      unanswered?: string;
+    }
   | { key: number; from: 'choices'; ids: string[] }
   | { key: number; from: 'topics' }
   | { key: number; from: 'topic'; id: string };
 
 /** A message before it gets its key (Omit per union member). */
 type NewMessage = Message extends infer M ? (M extends Message ? Omit<M, 'key'> : never) : never;
+
+type SendState = 'sending' | 'sent' | 'failed';
 
 /** Narrow screens get the short placeholder (L2). False on the server and first render. */
 function useNarrow(): boolean {
@@ -194,6 +210,8 @@ export default function LeAIChat({
   const [draft, setDraft] = useState('');
   /** Answer ids already asked, marked when the question is sent, not when answered. */
   const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
+  /** Sending state of unanswered questions, by message key. */
+  const [sending, setSending] = useState<Readonly<Record<number, SendState>>>({});
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const pendingHref = useRef<string | null>(null);
@@ -271,9 +289,19 @@ export default function LeAIChat({
     );
   }
 
-  function askId(id: string) {
+  function askId(id: string, via: StatsVia) {
     const answer = byId.get(id);
-    if (answer) respond(answer.question, { from: 'leai', answer }, answer.answer);
+    if (!answer) return;
+    countQuestion('answer', lang, via, id);
+    respond(answer.question, { from: 'leai', answer }, answer.answer);
+  }
+
+  async function sendUnanswered(key: number, text: string) {
+    setSending((current) => ({ ...current, [key]: 'sending' }));
+    const ok = await sendQuestion(text, lang);
+    setSending((current) => ({ ...current, [key]: ok ? 'sent' : 'failed' }));
+    // The button gives way to the confirmation; keep focus in the chat.
+    if (ok) inputRef.current?.focus();
   }
 
   /** "Alle Themen": the topic overview as LeAI's reply. */
@@ -294,11 +322,14 @@ export default function LeAIChat({
     if (result.kind === 'choices' && choices.length === 0) {
       // Only out-of-scope answers fit: give the best of them instead of offering it as a chip.
       const answer = byId.get(result.ids[0] ?? '') ?? unknown;
+      countQuestion(answer === unknown ? 'unknown' : 'answer', lang, 'typed', answer.id);
       respond(text, { from: 'leai', answer }, answer.answer);
     } else if (result.kind === 'answer') {
       const answer = byId.get(result.id) ?? unknown;
+      countQuestion(answer === unknown ? 'unknown' : 'answer', lang, 'typed', answer.id);
       respond(text, { from: 'leai', answer }, answer.answer);
     } else if (result.kind === 'choices') {
+      countQuestion('choices', lang, 'typed');
       respond(text, { from: 'choices', ids: choices }, labels.choices);
     } else {
       // Not answerable directly: offer the closest questions inside the bubble, or the
@@ -314,11 +345,17 @@ export default function LeAIChat({
           links: found.map((d) => ({ label: d.title, href: d.href })),
           followUps: [],
         };
+        countQuestion('search', lang, 'typed');
         respond(text, { from: 'leai', answer, related: close }, answer.answer);
         return;
       }
       const offer = (close.length > 0 ? close : unknown.followUps).filter(isOffered);
-      respond(text, { from: 'leai', answer: unknown, related: offer }, unknown.answer);
+      countQuestion('unknown', lang, 'typed');
+      respond(
+        text,
+        { from: 'leai', answer: unknown, related: offer, unanswered: text },
+        unknown.answer,
+      );
     }
   }
 
@@ -349,7 +386,7 @@ export default function LeAIChat({
     }
     // The dialog has no Radix trigger, so remember what opened it for focus return.
     opener.current = from ?? active;
-    if (id) askId(id);
+    if (id) askId(id, 'entry');
     setOpen(true);
   };
 
@@ -396,7 +433,7 @@ export default function LeAIChat({
     <img className="chat__avatar" src={avatar} alt="" width={36} height={36} decoding="async" />
   );
 
-  const chip = (id: string) => {
+  const chip = (id: string, via: StatsVia) => {
     const answer = byId.get(id);
     if (!answer) return null;
     return (
@@ -408,7 +445,7 @@ export default function LeAIChat({
           disabled={typing}
           onClick={() => {
             setDraft('');
-            askId(id);
+            askId(id, via);
             inputRef.current?.focus();
           }}
         >
@@ -529,7 +566,7 @@ export default function LeAIChat({
                       <span className="visually-hidden">{labels.name}: </span>
                       <p>{labels.topicIntro.replace('{topic}', topic.label)}</p>
                       <ul className="chat__choices" role="list">
-                        {topic.questions.filter(isOffered).map((id) => chip(id))}
+                        {topic.questions.filter(isOffered).map((id) => chip(id, 'topic'))}
                         {topicsChip}
                       </ul>
                     </div>
@@ -544,7 +581,7 @@ export default function LeAIChat({
                       <span className="visually-hidden">{labels.name}: </span>
                       <p>{labels.choices}</p>
                       <ul className="chat__choices" role="list">
-                        {message.ids.map((id) => chip(id))}
+                        {message.ids.map((id) => chip(id, 'choice'))}
                       </ul>
                     </div>
                   </li>
@@ -558,7 +595,7 @@ export default function LeAIChat({
                     <p>{message.answer.answer}</p>
                     {message.related && message.related.length > 0 && (
                       <ul className="chat__choices" role="list">
-                        {message.related.map((id) => chip(id))}
+                        {message.related.map((id) => chip(id, 'suggestion'))}
                       </ul>
                     )}
                     {message.answer.links.length > 0 && (
@@ -582,6 +619,34 @@ export default function LeAIChat({
                           </li>
                         ))}
                       </ul>
+                    )}
+                    {message.unanswered && (
+                      <div className="chat__send">
+                        {sending[message.key] === 'sent' ? (
+                          <p className="chat__send-note">{labels.sent}</p>
+                        ) : (
+                          <>
+                            {sending[message.key] === 'failed' && (
+                              <p className="chat__send-note">{labels.sendFailed}</p>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="chat__send-button"
+                              disabled={sending[message.key] === 'sending'}
+                              aria-describedby={`${noteId}-send-${message.key}`}
+                              onClick={() =>
+                                void sendUnanswered(message.key, message.unanswered ?? '')
+                              }
+                            >
+                              {labels.sendQuestion}
+                            </Button>
+                            <p className="chat__send-hint" id={`${noteId}-send-${message.key}`}>
+                              {labels.sendHint}
+                            </p>
+                          </>
+                        )}
+                      </div>
                     )}
                   </div>
                 </li>
@@ -611,7 +676,7 @@ export default function LeAIChat({
                 {offered.heading}
               </p>
               <ul className="prompt__suggestions" role="list" aria-labelledby={`${noteId}-offer`}>
-                {offered.ids.map((id) => chip(id))}
+                {offered.ids.map((id) => chip(id, 'suggestion'))}
                 {!typed && topics.length > 0 && topicsChip}
               </ul>
             </div>

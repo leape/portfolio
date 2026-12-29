@@ -33,7 +33,8 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
-        "connect-src 'self'",
+        // LeAI usage counting (src/lib/leai/stats.ts), Lea's own endpoint at all-inkl.
+        "connect-src 'self' https://stats.lea-perchermeier.de",
         "media-src 'self'",
         "object-src 'none'",
         "base-uri 'self'",

@@ -7,8 +7,11 @@ import { t } from '../../i18n/ui';
 export const getStaticPaths = localeStaticPaths;
 const locale = localeFromParams(Astro.params);
 // Facts this text relies on (check them when the site changes): hosted on GitHub Pages; no
-// cookies, analytics or third-party embeds (CSP allows only 'self'); localStorage keys
-// "lang" and "theme"; LeAI answers in the browser from prepared content, without requests.
+// cookies or third-party embeds (CSP allows 'self' and the stats endpoint); localStorage keys
+// "lang" and "theme"; LeAI answers in the browser from prepared content. LeAI usage counting
+// (src/lib/leai/stats.ts, repo leape/leai-stats): daily counters without question text or
+// visitor data; question texts only after a click, deleted after 183 days; webspace at
+// all-inkl under a data processing agreement, access logs fully anonymised, kept 14 days.
 const githubPrivacy =
   'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
 ---
@@ -25,10 +28,11 @@ const githubPrivacy =
 
       <h2>2. Überblick</h2>
       <p>
-        Diese Website setzt keine Cookies, keine Analyse- oder Tracking-Werkzeuge und keine
-        eingebetteten Inhalte Dritter ein. Schriften, Bilder und Videos werden vom selben Server
-        geladen wie die Website. Personenbezogene Daten fallen nur beim Hosting und bei einer
-        Kontaktaufnahme per E-Mail an.
+        Diese Website setzt keine Cookies, keine Tracking-Werkzeuge und keine eingebetteten Inhalte
+        Dritter ein. Schriften, Bilder und Videos werden vom selben Server geladen wie die Website.
+        Der Assistent LeAI zählt anonym, welche Antworten gefragt werden (Abschnitt 5).
+        Personenbezogene Daten fallen nur beim Hosting, beim Senden einer Frage an mich und bei
+        einer Kontaktaufnahme per E-Mail an.
       </p>
 
       <h2>3. Hosting und Server-Logfiles</h2>
@@ -69,9 +73,43 @@ const githubPrivacy =
 
       <h2>5. Assistent LeAI</h2>
       <p>
-        Der Assistent LeAI läuft vollständig in deinem Browser und antwortet mit vorbereiteten
-        Texten aus den Inhalten dieser Website. Deine Eingaben werden weder gespeichert noch an mich
-        oder Dritte übertragen. Es wird kein externer KI-Dienst genutzt.
+        Der Assistent LeAI läuft in deinem Browser und antwortet mit vorbereiteten Texten aus den
+        Inhalten dieser Website. Es wird kein externer KI-Dienst genutzt.
+      </p>
+      <h3>Anonyme Nutzungszählung</h3>
+      <p>
+        Damit ich LeAI verbessern kann, meldet LeAI bei jeder Frage an meinen Webspace, welche
+        vorbereitete Antwort sie getroffen hat oder ob LeAI nachgefragt, auf Inhalte der Website
+        verwiesen oder keine Antwort gefunden hat. Dazu kommen die Sprache und ob die Frage getippt
+        oder ausgewählt wurde. Der Text deiner Frage wird dabei nicht übertragen. Gespeichert werden
+        nur Zähler pro Tag. IP-Adresse, Angaben zum Browser oder eine Kennung, über die ich dich
+        wiedererkennen könnte, speichere ich nicht, und in deinem Browser wird nichts abgelegt.
+      </p>
+      <p>
+        Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt darin, zu
+        erkennen, welche Fragen gestellt werden und welche Antworten noch fehlen.
+      </p>
+      <h3>Frage an mich senden</h3>
+      <p>
+        Wenn LeAI eine Frage nicht beantworten kann, kannst du sie mit „Frage an Lea senden“ an mich
+        schicken. Erst dann wird der Text deiner Frage übertragen und zusammen mit Sprache und Tag
+        gespeichert, ohne weitere Angaben zu dir. Bitte schreib keine persönlichen Daten in die
+        Frage. Ich nutze eingeschickte Fragen nur, um LeAI zu ergänzen, und lösche sie nach
+        spätestens sechs Monaten.
+      </p>
+      <p>
+        Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit dem Klick
+        erteilst. Du kannst sie jederzeit mit Wirkung für die Zukunft per E-Mail widerrufen. Weil
+        ich eingeschickte Fragen keiner Person zuordnen kann, nenne mir dazu bitte den Wortlaut
+        deiner Frage.
+      </p>
+      <h3>Webspace</h3>
+      <p>
+        Zählung und eingeschickte Fragen laufen über meinen Webspace bei der ALL-INKL.COM - Neue
+        Medien Münnich, Inhaber: René Münnich, Hauptstraße 68, 02742 Friedersdorf, Deutschland. Mit
+        ihr habe ich einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO geschlossen. Beim
+        Senden verarbeitet der Server technisch bedingt deine IP-Adresse. In seinen Logfiles wird
+        sie vollständig anonymisiert gespeichert, die Logfiles werden nach 14 Tagen gelöscht.
       </p>
 
       <h2>6. Kontakt per E-Mail</h2>
@@ -138,9 +176,10 @@ const githubPrivacy =
 
       <h2>2. Overview</h2>
       <p>
-        This website uses no cookies, no analytics or tracking tools and no embedded third-party
-        content. Fonts, images and videos are loaded from the same server as the website. Personal
-        data is processed only for hosting and when you contact me by email.
+        This website uses no cookies, no tracking tools and no embedded third-party content. Fonts,
+        images and videos are loaded from the same server as the website. The LeAI assistant counts
+        anonymously which answers are asked for (section 5). Personal data is processed only for
+        hosting, when you send me a question and when you contact me by email.
       </p>
 
       <h2>3. Hosting and server log files</h2>
@@ -178,9 +217,42 @@ const githubPrivacy =
 
       <h2>5. LeAI assistant</h2>
       <p>
-        The LeAI assistant runs entirely in your browser and answers with prepared texts from the
-        content of this website. Your input is neither stored nor transmitted to me or to third
-        parties. No external AI service is used.
+        The LeAI assistant runs in your browser and answers with prepared texts from the content of
+        this website. No external AI service is used.
+      </p>
+      <h3>Anonymous usage counting</h3>
+      <p>
+        To improve LeAI, it reports to my web space for each question which prepared answer it
+        reached, or whether it asked back, pointed to content on the website or found no answer. It
+        also reports the language and whether the question was typed or picked. The text of your
+        question is not transmitted. Only counters per day are stored. I do not store your IP
+        address, browser details or any identifier that would let me recognise you, and nothing is
+        stored in your browser.
+      </p>
+      <p>
+        The legal basis is Art. 6(1)(f) GDPR. My legitimate interest is to see which questions are
+        asked and which answers are still missing.
+      </p>
+      <h3>Sending me a question</h3>
+      <p>
+        If LeAI cannot answer a question, you can send it to me with “Send question to Lea”. Only
+        then is the text of your question transmitted and stored together with the language and the
+        day, without any further details about you. Please do not include personal data in the
+        question. I use questions sent in only to extend LeAI and delete them after six months at
+        the latest.
+      </p>
+      <p>
+        The legal basis is your consent (Art. 6(1)(a) GDPR), which you give with the click. You can
+        withdraw it at any time with effect for the future by email. As I cannot link questions to a
+        person, please quote the wording of your question.
+      </p>
+      <h3>Web space</h3>
+      <p>
+        Counting and questions sent in run on my web space at ALL-INKL.COM - Neue Medien Münnich,
+        owner: René Münnich, Hauptstraße 68, 02742 Friedersdorf, Germany, with whom I have concluded
+        a data processing agreement under Art. 28 GDPR. When data is sent, the server necessarily
+        processes your IP address. Its log files store it fully anonymised and are deleted after 14
+        days.
       </p>
 
       <h2>6. Contact by email</h2>

@@ -385,3 +385,67 @@ describe('search over all site content', () => {
     }
   });
 });
+
+/**
+ * Negative test bank (Lea, 29.12.2026): questions outside Lea's topics must get the honest
+ * "I cannot answer this yet", neither a prepared answer nor a site search hit. Add new
+ * false hits from the LeAI stats here.
+ *
+ * Known limits, left on purpose: "Wie alt ist die Erde?" / "How old is the earth?" reach
+ * the out-of-scope answer on private questions, "Wie spät ist es?" the one on rail delays,
+ * and "What time is it?" asks back with free time and working conditions. Fixing these
+ * would break real questions such as "Dein Alter?" or "Wie hoch ist dein Gehalt?".
+ */
+describe('negative test bank: off-topic questions stay unknown', () => {
+  const offTopic: Record<Lang, string[]> = {
+    de: [
+      'Magst du Pizza?',
+      'Wie ist das Wetter?',
+      'Wie wird das Wetter morgen?',
+      'Wer gewinnt die Bundesliga?',
+      'Was kostet ein Döner?',
+      'Kannst du kochen?',
+      'Hast du ein Haustier?',
+      'Was ist dein Lieblingsessen?',
+      'Erzähl mir einen Witz',
+      'Was ist die Hauptstadt von Frankreich?',
+    ],
+    en: [
+      'Do you like pizza?',
+      'What is the weather like tomorrow?',
+      'Who will win the World Cup?',
+      'Can you cook?',
+      'Do you have a pet?',
+      'What is your favourite food?',
+      'Tell me a joke',
+      'What is the capital of France?',
+    ],
+  };
+  for (const lang of ['de', 'en'] as const) {
+    const docs = buildSearchIndex(bundle, lang);
+    for (const question of offTopic[lang]) {
+      it(`${lang}: ${question}`, () => {
+        expect(match(question, entries(lang), lang)).toEqual({ kind: 'unknown' });
+        expect(search(question, docs, lang).map((d) => d.id)).toEqual([]);
+      });
+    }
+  }
+});
+
+describe('typos alone do not carry a match', () => {
+  it('needs the typo to cover the whole question', () => {
+    // "magst" is one typo away from "sagst" in "Wie sagst du nein".
+    expect(match('Magst du Pizza?', entries('de'), 'de')).toEqual({ kind: 'unknown' });
+    // A typo that covers the whole question still finds its answer.
+    expect(match('Accesibility', entries('en'), 'en')).toMatchObject({ kind: 'answer' });
+    // Two typo hits are a real question with typos.
+    expect(match('Arbeitest du mit künstlicher Inteligenz?', entries('de'), 'de')).toMatchObject({
+      kind: 'answer',
+    });
+  });
+  it('site search needs at least one word of the question itself', () => {
+    const docs = buildSearchIndex(bundle, 'de');
+    // "wetter" is one typo away from "weiter".
+    expect(search('Wetter', docs, 'de')).toEqual([]);
+  });
+});

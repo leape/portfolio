@@ -318,3 +318,54 @@ test('"Alle Themen" in the dialog shows the topics and a topic its questions', a
   await dialog.locator('.chat__footer').getByRole('button', { name: 'Alle Themen' }).click();
   await expect(log.locator('.chat__row--leai').last()).toContainText('Wähle ein Thema:');
 });
+test('an unknown question can be sent to Lea after a click, and only then', async ({ page }) => {
+  const sent: unknown[] = [];
+  await page.route('https://stats.lea-perchermeier.de/**', async (route) => {
+    sent.push(JSON.parse(route.request().postData() ?? 'null'));
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto('/de/');
+  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'LeAI' });
+  await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill('Quokka Xylofon Zeppelin?');
+  await dialog.getByRole('button', { name: 'Frage senden' }).click();
+  const log = dialog.getByRole('log');
+  await expect(log).toContainText('Diese Frage kann ich noch nicht beantworten.');
+  const bubble = log.locator('.chat__row--leai').last();
+  await expect(bubble).toContainText('Gesendet wird nur deine Frage, ohne Angaben zu dir.');
+  // Outside the live site nothing is counted, and nothing is sent before the click.
+  expect(sent).toEqual([]);
+
+  await bubble.getByRole('button', { name: 'Frage an Lea senden' }).click();
+  await expect(bubble).toContainText('Danke, deine Frage ist bei mir angekommen.');
+  await expect(bubble.getByRole('button', { name: 'Frage an Lea senden' })).toHaveCount(0);
+  await expect(dialog.getByRole('textbox', { name: 'Frag LeAI' })).toBeFocused();
+  expect(sent).toEqual([{ type: 'question', text: 'Quokka Xylofon Zeppelin?', lang: 'de' }]);
+});
+
+test('a failed send says so and keeps the button for another try', async ({ page }) => {
+  await page.route('https://stats.lea-perchermeier.de/**', (route) =>
+    route.fulfill({ status: 500 }),
+  );
+  await page.goto('/en/');
+  await page.getByRole('button', { name: /Ask me something about my work/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'LeAI' });
+  await dialog.getByRole('textbox', { name: 'Ask LeAI' }).fill('What is the weather like?');
+  await dialog.getByRole('button', { name: 'Send question' }).click();
+  const bubble = dialog.getByRole('log').locator('.chat__row--leai').last();
+  await bubble.getByRole('button', { name: 'Send question to Lea' }).click();
+  await expect(bubble).toContainText('Sorry, that didn’t work.');
+  await expect(bubble.getByRole('button', { name: 'Send question to Lea' })).toBeEnabled();
+});
+
+test('answered questions offer no send button', async ({ page }) => {
+  await page.goto('/en/');
+  await page
+    .getByRole('navigation', { name: 'Example questions' })
+    .first()
+    .getByRole('link', { name: 'How do you use AI in your work?' })
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'LeAI' });
+  await expect(dialog.getByRole('log')).toContainText('AI helps, I decide.');
+  await expect(dialog.getByRole('button', { name: 'Send question to Lea' })).toHaveCount(0);
+});

@@ -33,12 +33,12 @@ export const AMBIGUITY_MARGIN = 0.1;
 
 const STOP_WORDS: Record<Lang, Set<string>> = {
   de: new Set(
-    'a an auch auf aus bei bin bist da das dass dein deine deinen deiner dem den der des die dir du ein eine einem einen einer es fuer gibt hab habe hast hat ich ihr im in ist ja kann kannst mal mein meine mich mir mit nach nicht noch nur oder sich sie sind so ueber um und uns von vor wann war warum was welche welcher welches wer wie wo wurde zu zum zur bitte erzaehl erzaehle sag sage zeig zeige mehr'.split(
+    'a an auch auf aus bei bin bist da das dass dein deine deinen deiner dem den der des die dir du ein eine einem einen einer es fuer gibt hab habe hast hat ich ihr im in ist ja kann kannst mal mein meine mich mir mit nach nicht noch nur oder sich sie sind so ueber um und uns von vor wann war warum was welche welcher welches wer wie wo wurde wird werden wirst wuerde wuerdest zu zum zur bitte erzaehl erzaehle sag sage zeig zeige mehr'.split(
       ' ',
     ),
   ),
   en: new Set(
-    'a about an and are as at be by can could did do does for from have how i in is it me my of on or please show so tell that the this to was we what when where which who why with would you your'.split(
+    'a about an and are as at be by can could did do does for from have how i in is it me my of on or please show so tell that the this to was we what when where which who why will with would you your'.split(
       ' ',
     ),
   ),
@@ -90,14 +90,20 @@ export function distance(a: string, b: string, max = 1): number {
   return Math.min(rows[a.length]![b.length]!, max + 1);
 }
 
-function tokenMatches(input: string, target: string, allowPrefix: boolean): boolean {
-  if (input === target) return true;
-  if (allowPrefix && input.length >= 3 && target.startsWith(input)) return true;
+/** How a token matched: the word itself (also as prefix or part of a compound) or a typo. */
+type TokenHit = 'word' | 'typo' | false;
+
+function tokenMatch(input: string, target: string, allowPrefix: boolean): TokenHit {
+  if (input === target) return 'word';
+  if (allowPrefix && input.length >= 3 && target.startsWith(input)) return 'word';
   // Compound words: "figmalibrary" vs. "figma library" is handled by phrases; here
   // a token contained in a long target token counts ("tokens" in "designtokens").
-  if (input.length >= 5 && target.includes(input)) return true;
-  return input.length >= 5 && target.length >= 5 && distance(input, target) <= 1;
+  if (input.length >= 5 && target.includes(input)) return 'word';
+  return input.length >= 5 && target.length >= 5 && distance(input, target) <= 1 ? 'typo' : false;
 }
+
+const tokenMatches = (input: string, target: string, allowPrefix: boolean) =>
+  tokenMatch(input, target, allowPrefix) !== false;
 
 /** Token weights: rare words count more than words many entries share (IDF). */
 export type Weights = { get(token: string): number };
@@ -136,11 +142,22 @@ export function phraseScore(
   const used = new Set<number>();
   let matched = 0;
   let inputWeight = 0;
+  let words = 0;
+  let typos = 0;
   inputTokens.forEach((token, index) => {
     const allowPrefix = partial && index === inputTokens.length - 1;
-    const hit = phraseTokens.findIndex(
-      (target, i) => !used.has(i) && tokenMatches(token, target, allowPrefix),
+    // Prefer the word itself over a typo of another word in the same phrase.
+    const free = (i: number) => !used.has(i);
+    let hit = phraseTokens.findIndex(
+      (target, i) => free(i) && tokenMatch(token, target, allowPrefix) === 'word',
     );
+    if (hit >= 0) words++;
+    else {
+      hit = phraseTokens.findIndex(
+        (target, i) => free(i) && tokenMatches(token, target, allowPrefix),
+      );
+      if (hit >= 0) typos++;
+    }
     // A matched token counts with the weight of the word it matched (typos, prefixes).
     const w = weights.get(hit >= 0 ? phraseTokens[hit]! : token);
     inputWeight += w;
@@ -149,6 +166,11 @@ export function phraseScore(
       matched += w;
     }
   });
+  // A single typo hit carries a match only when it covers the whole question
+  // ("Accesibility"). Next to a word the phrase lacks it is chance: "Magst du Pizza?" is
+  // not "Wie sagst du nein?" (Lea, 29.12.2026, found through the usage counting). Two
+  // typo hits are a real question with typos ("künstlicher Inteligenz").
+  if (words === 0 && typos < 2 && matched < inputWeight) return 0;
   const phraseWeight = phraseTokens.reduce((sum, t) => sum + weights.get(t), 0);
   const dice = (2 * matched) / (inputWeight + phraseWeight);
   // A single shared word in a longer question ("Erfahrung" in "Hast du Erfahrung mit
@@ -246,19 +268,31 @@ export function search(input: string, docs: SearchDoc[], lang: Lang, limit = 3):
     docs.map((d) => [`${d.title} ${d.text}`]),
     lang,
   );
+  // A question word found nowhere on the site, not even with a typo, names a topic the
+  // site does not cover ("Was kostet ein Döner?"): it counts double, so the remaining
+  // words rarely reach the threshold by chance (Lea, 29.12.2026).
+  const site = new Set(docTokens.flat());
+  const onSite = (token: string) =>
+    site.has(token) || [...site].some((w) => tokenMatches(token, w, false));
+  const missing = new Set(inputTokens.filter((t) => !onSite(t)));
   return (
     docs
       .map((doc, index) => {
         const words = docTokens[index]!;
         let matched = 0;
         let total = 0;
+        let exact = 0;
         for (const token of inputTokens) {
-          const hit = words.find((w) => tokenMatches(token, w, false));
-          const w = weights.get(hit ?? token);
+          const word = words.find((w) => tokenMatch(token, w, false) === 'word');
+          const hit = word ?? words.find((w) => tokenMatches(token, w, false));
+          const w = weights.get(hit ?? token) * (missing.has(token) ? 2 : 1);
           total += w;
           if (hit) matched += w;
+          if (word) exact++;
         }
-        return { doc, score: matched / total, length: words.length };
+        // Site content is long: a typo alone finds something by chance ("Wetter" in
+        // "weiter"), so a document needs at least one of the question's words itself.
+        return { doc, score: exact > 0 ? matched / total : 0, length: words.length };
       })
       .filter((r) => r.score >= SEARCH_THRESHOLD)
       // Equal scores: the shorter, more specific document wins.

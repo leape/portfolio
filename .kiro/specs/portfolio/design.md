@@ -266,12 +266,14 @@ Umgesetzt in `src/lib/leai/match.ts` und bereits in Stufe 1 aktiv (Input Lea 20.
 
 
 1. **Normalisieren:** Kleinschreibung, Umlaute vereinheitlichen (ä→ae), Satzzeichen entfernen, Stoppwörter pro Sprache entfernen.
-2. **Kandidaten bewerten:** Für jeden Eintrag wird der Token-Überlapp mit `question` und `variants` berechnet. Skill-Synonyme werden aufgelöst. Ein Token gilt als Treffer, wenn der Levenshtein-Abstand höchstens 1 beträgt, bei Tokens ab 5 Zeichen.
+2. **Kandidaten bewerten:** Für jeden Eintrag wird der Token-Überlapp mit `question` und `variants` berechnet. Skill-Synonyme werden aufgelöst. Ein Token gilt als Treffer, wenn der Levenshtein-Abstand höchstens 1 beträgt, bei Tokens ab 5 Zeichen. Reine Tippfehler-Treffer tragen eine Antwort nur, wenn sie die ganze Frage abdecken: „Magst du Pizza?“ ist nicht „Wie sagst du nein?“ (Lea, 29.12.2026).
 3. **Entscheiden:**
    - Liegt der beste Wert über der Schwelle und klar vor dem zweitbesten, kommt eine Antwortkarte.
    - Liegt er nahe am zweitbesten, kommen bis zu drei „Meintest du …“-Vorschläge.
    - Liegt er unter der Schwelle, sagt LeAI ehrlich, dass sie die Frage nicht kennt, und zeigt Themen und den Kontakt (Req 13.11).
-4. **Stellenanzeige erkennen:** Eingaben mit mehr als 200 Zeichen oder Mustern wie „Anforderungen/Requirements“ werden als Stellenanzeige behandelt (Req 13.13).
+4. **Seitensuche:** Passt keine vorbereitete Antwort, durchsucht LeAI die Inhalte der Site. Ein Dokument braucht mindestens ein Wort der Frage selbst, ein Tippfehler allein reicht nicht („Wetter“ ist nicht „weiter“). Ein Fragewort, das nirgends auf der Site vorkommt, zählt doppelt.
+5. **Negativ-Testbank:** Fachfremde Fragen in `tests/unit/leai.test.ts` müssen „unbekannt“ ergeben, ohne Antwort und ohne Suchtreffer. Neue Fehltreffer aus der Nutzungszählung kommen dorthin.
+6. **Stellenanzeige erkennen:** Eingaben mit mehr als 200 Zeichen oder Mustern wie „Anforderungen/Requirements“ werden als Stellenanzeige behandelt (Req 13.13).
    - Der Text wird gegen `skills.synonyms` und `uncovered.synonyms` abgeglichen.
    - Das Ergebnis zeigt zwei Listen: passend, mit Beleg-Links, und nicht abgedeckt.
    - Es werden keine Prozentwerte angegeben, um keine Scheingenauigkeit zu erzeugen.
@@ -290,6 +292,16 @@ Die Wissensbasis wird pro Sprache als JSON gebaut (`leai.de.json`). Das Island l
   - `llms.txt` nach llmstxt.org und `profile.json`, beides zur Build-Zeit aus der Wissensbasis erzeugt
   - Dazu ein Prompt zum Kopieren im Bereich Kontakt
 
+### Nutzungszählung (Req 13.18, 13.19)
+
+- **Zweck:** Lea sieht, was gefragt wird und welche Antworten fehlen (Input Lea 29.12.2026).
+- **Endpunkt:** `https://stats.lea-perchermeier.de/collect.php` auf Leas Webspace bei all-inkl, Code im privaten Repo `leape/leai-stats`. Kein Drittanbieter-Dienst, Vertrag zur Auftragsverarbeitung ist geschlossen, Zugriffslogs sind vollständig anonymisiert und werden 14 Tage aufbewahrt.
+- **Client:** `src/lib/leai/stats.ts`. `fetch` mit `Content-Type: text/plain` (CORS ohne Preflight), `credentials: 'omit'`, `keepalive`. Die CSP erlaubt den Endpunkt in `connect-src`.
+- **Zählung:** Pro Frage ein Event `{ kind, id?, lang, via }`. `kind` ist `answer`, `choices`, `search` oder `unknown`; `via` ist `typed`, `entry`, `suggestion`, `choice` oder `topic`. Kein Fragetext. Gezählt wird nur auf `lea-perchermeier.de` und `www.`, nicht lokal, in Previews oder Tests. Fehler bleiben still.
+- **Frage senden:** Nur bei `unknown` zeigt die Antwort „Frage an Lea senden“ mit einem Hinweis, was gesendet wird. Erst der Klick überträgt den Fragetext (höchstens 500 Zeichen). Danach steht eine Bestätigung an der Stelle des Buttons und der Fokus geht ins Eingabefeld; bei einem Fehler bleibt der Button für einen neuen Versuch.
+- **Server:** speichert nur Tageszähler und eingeschickte Fragen mit Sprache und Tag, keine IP, keinen User-Agent. Grenzen gelten global pro Stunde. Fragen werden nach 183 Tagen gelöscht. Auswertung unter `/admin/` mit Passwort.
+- **Texte:** Datenschutzerklärung Abschnitt 5 und LeAIs Antwort `privacy` beschreiben das und werden mit jeder Änderung angepasst.
+
 ### Visual
 
 Das Visual ist noch offen. Vorgesehen ist ein Slot im `PromptArea`. Es ist dekorativ (`aria-hidden`) und folgt den Motion-Stufen.
@@ -304,7 +316,7 @@ Das Visual ist noch offen. Vorgesehen ist ein Slot im `PromptArea`. Es ist dekor
 ## Sicherheit und Datenschutz (Req 10, 11)
 
 **CSP als Meta-Tag:**
-`default-src 'self'; script-src 'self' <hashes>; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`
+`default-src 'self'; script-src 'self' <hashes>; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://stats.lea-perchermeier.de; object-src 'none'; base-uri 'self'; form-action 'self'`
 
 Umgesetzt ist `style-src 'self' <hashes>` zusammen mit `style-src-attr 'unsafe-inline'`. Inline-Style-Attribute sind damit erlaubt, `<style>`-Elemente brauchen dagegen einen Hash. Nötig ist das, weil das Design System `--ds-tone` und Radix Positionswerte als `style`-Attribut setzen. Das lässt sich später auf `'unsafe-hashes'` einschränken. Die Direktive `frame-ancestors` lässt sich per Meta-Tag nicht setzen, das ist eine bekannte Grenze von GitHub Pages.
 

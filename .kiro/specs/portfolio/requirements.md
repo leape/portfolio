@@ -187,7 +187,7 @@ Grundlagen:
 1. THE Site SHALL WCAG 2.2 Level AA erfüllen
 2. THE Build SHALL eine automatische Prüfung mit axe für alle Seiten in beiden Sprachen und beiden Farbschemata enthalten und bei Verstößen fehlschlagen
 3. THE Site SHALL in Lighthouse (Desktop, lokaler Build) mindestens 95 in Performance, Accessibility, Best Practices und SEO erreichen
-4. THE Site SHALL keine Cookies, kein Tracking und keine Ressourcen von Drittanbietern laden; Schriften SHALL selbst gehostet werden
+4. THE Site SHALL keine Cookies, kein Tracking und keine Ressourcen von Drittanbietern laden; Schriften SHALL selbst gehostet werden. Die anonyme Nutzungszählung von LeAI (Requirement 13.18) gilt nicht als Tracking, weil sie weder Kennungen noch Daten über Besucher*innen speichert
 5. THE Site SHALL eine Content Security Policy als Meta-Tag setzen
 6. THE Site SHALL Impressum und Datenschutzerklärung in beiden Sprachen enthalten
 
@@ -241,7 +241,7 @@ Sie heißt LeAI. Ihr Visual steht noch aus.
 #### Acceptance Criteria – Stufe 2
 
 8. THE Persona SHALL in der ersten Person als Leas digitale Persona antworten und dauerhaft kenntlich machen, dass sie nicht Lea selbst ist
-9. THE Persona SHALL regelbasiert im Browser arbeiten, ohne Sprachmodell, ohne Server und ohne Drittanbieter, und die CSP aus Requirement 10 einhalten
+9. THE Persona SHALL regelbasiert im Browser arbeiten, ohne Sprachmodell und ohne Drittanbieter, und die CSP aus Requirement 10 einhalten. Antworten SHALL im Browser entstehen; einziger Server-Kontakt ist Leas eigener Endpunkt für die Nutzungszählung (13.18, 13.19)
 10. THE Persona SHALL Antworten nur aus der Wissensbasis erzeugen und Fragen über Varianten, Synonyme und Tippfehler-Toleranz erkennen, auf Deutsch und Englisch
 11. WHEN eine Frage erkannt wird, THE Persona SHALL im Dialog eine Antwortkarte zeigen: höchstens drei Sätze, ein Link zum Beleg und bis zu drei Folgefragen als Vorschläge
 12. WHEN Besucher*innen „Zeig es mir“ wählen, THE Persona SHALL den Dialog schließen, zum Beleg scrollen und ihn hervorheben; bei `prefers-reduced-motion` SHALL sie ohne Animation springen
@@ -250,6 +250,8 @@ Sie heißt LeAI. Ihr Visual steht noch aus.
 15. THE Persona SHALL ermöglichen, Antwortkarten in eine Mappe zu legen und die Mappe als PDF herunterzuladen, erzeugt im Browser oder aus vorab gebauten Teilen
 16. WHEN eine Stellenanzeige eingefügt wird, THE Persona SHALL sie lokal mit dem Skill-Profil abgleichen, passende Skills mit Belegen und nicht abgedeckte Anforderungen offen anzeigen und das Ergebnis in die Mappe übernehmen lassen
 17. THE Site SHALL eine Agenten-Fassung bereitstellen (`llms.txt` und eine Markdown- oder JSON-Fassung des Profils), erzeugt aus der Wissensbasis, dazu einen Prompt zum Kopieren für eigene KI-Assistenten
+18. THE Persona SHALL auf der Live-Site jede Frage als anonymen Tageszähler an Leas Endpunkt melden: Art der Antwort, Antwort-ID, Sprache und Quelle der Frage, ohne Fragetext, ohne Kennung und ohne Speicherung im Browser (Input Lea 29.12.2026)
+19. IF die Persona eine Frage nicht beantworten kann, THEN THE Persona SHALL anbieten, sie per Klick an Lea zu senden, und dabei sagen, was gesendet wird; erst nach dem Klick SHALL der Fragetext übertragen werden, und der Endpunkt SHALL ihn nach höchstens sechs Monaten löschen (Input Lea 29.12.2026)
 18. THE Build SHALL alle Beispielfragen und Varianten der Wissensbasis als Tests ausführen und fehlschlagen, wenn eine Frage nicht zur erwarteten Antwort führt
 19. THE Persona SHALL keine Eingaben speichern oder übertragen; eingefügte Stellenanzeigen SHALL das Gerät nicht verlassen
 20. THE Persona SHALL ein eigenes Visual haben, ohne Tastatur- und Screenreader-Bedienung oder `prefers-reduced-motion` zu beeinträchtigen

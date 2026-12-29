@@ -227,6 +227,11 @@ video {
   letter-spacing: var(--ds-tracking-tight);
   margin-top: var(--ds-space-10);
 }
+.legal h3 {
+  font-size: var(--ds-text-base);
+  font-weight: var(--ds-weight-semibold);
+  margin: var(--ds-space-6) 0 var(--ds-space-2);
+}
 .legal ul {
   max-width: 65ch;
   margin: 0 0 var(--ds-space-4);
@@ -1561,6 +1566,30 @@ body.has-rail {
 
 .chat__links .ds-button {
   padding-inline: 0;
+}
+
+/* "Frage an Lea senden" under an unknown question: the button, then what is sent. */
+.chat__send {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-3);
+  padding-top: var(--ds-space-3);
+  border-top: 1px solid hsl(var(--border));
+}
+
+.chat__send-button {
+  white-space: nowrap;
+}
+
+.chat__send-hint {
+  font-size: var(--ds-text-xs);
+  color: hsl(var(--muted-foreground));
+}
+
+.chat__send-note {
+  font-weight: var(--ds-weight-medium);
 }
 
 .chat__footer {

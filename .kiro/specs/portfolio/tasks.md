@@ -200,6 +200,9 @@ Jeder Schritt endet in lauffähigem Code. Unteraufgaben mit `*` sind optionale T
   - [ ]* 11.10 E2E- und axe-Tests für LeAI: Tastaturbedienung, Screenreader-Ansagen, Spotlight bei `reduced`
     - Stand: `tests/e2e/leai.spec.ts` prüft den Dialog mit axe. Der Spotlight fehlt mit 11.5.
     - _Requirements: 13.9, 13.17_
+  - [ ] 11.11 Nutzungszählung und „Frage an Lea senden“: `src/lib/leai/stats.ts`, Events im Chat, Button bei unbekannten Fragen, CSP, Datenschutzerklärung und Antwort `privacy`, Unit- und E2E-Tests
+    - Stand: umgesetzt, der Endpunkt läuft (`leape/leai-stats`). Texte von Lea freigegeben (29.12.2026).
+    - _Requirements: 10.4, 13.9, 13.18, 13.19_
 
 - [ ] 12. Veröffentlichung vorbereiten
   - [x] 12.1 `.github/workflows/deploy.yml` mit `npm ci`, `check`, `build` und `actions/deploy-pages`, zunächst nur `workflow_dispatch`

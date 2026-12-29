@@ -67,6 +67,11 @@ const de = {
   'leai.typing': 'LeAI schreibt …',
   'leai.found': 'Dazu habe ich keine fertige Antwort, aber in meinem Portfolio steht etwas dazu:',
   'leai.you': 'Du',
+  'leai.sendQuestion': 'Frage an Lea senden',
+  'leai.sendHint': 'Gesendet wird nur deine Frage, ohne Angaben zu dir. So kann ich LeAI ergänzen.',
+  'leai.sent': 'Danke, deine Frage ist bei mir angekommen.',
+  'leai.sendFailed':
+    'Das hat leider nicht geklappt. Versuch es noch einmal oder schreib mir eine E-Mail.',
   'ask.intro':
     'Bisher beantworte ich nur die vorgeschlagenen Fragen. Freie Fragen kommen bald dazu. Wähle eine Frage oder nutze die Navigation.',
   'ask.jobMatch.title': 'Passt du zu unserer Stelle?',
@@ -255,6 +260,10 @@ const en: Dictionary = {
   'leai.typing': 'LeAI is typing …',
   'leai.found': 'I have no ready answer for that, but my portfolio covers it here:',
   'leai.you': 'You',
+  'leai.sendQuestion': 'Send question to Lea',
+  'leai.sendHint': 'Only your question is sent, nothing about you. It helps me extend LeAI.',
+  'leai.sent': 'Thanks, your question has reached me.',
+  'leai.sendFailed': 'Sorry, that didn’t work. Try again or send me an email.',
   'ask.intro':
     'So far I only answer the suggested questions. Free questions follow soon. Pick a question or use the navigation.',
   'ask.jobMatch.title': 'Do you fit our role?',

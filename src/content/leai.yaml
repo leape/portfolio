@@ -2334,8 +2334,8 @@ answers:
           Do you store my data,
         ]
     answer:
-      de: 'Diese Seite setzt keine Cookies, verzichtet auf Tracking und lädt nichts von Drittanbietern, auch die Schriften kommen direkt von hier. LeAI läuft komplett in deinem Browser, ohne Sprachmodell und ohne Server, deine Fragen gehen also nirgendwohin und werden nicht gespeichert. Nur deine Wahl von Farbschema und Sprache merkt sich dein Browser lokal.'
-      en: 'This site sets no cookies, does without tracking and loads nothing from third parties; even the fonts come straight from here. LeAI runs entirely in your browser, without a language model and without a server, so your questions go nowhere and aren’t stored. Only your choice of colour scheme and language is remembered locally by your browser.'
+      de: 'Diese Seite setzt keine Cookies, erstellt keine Profile und lädt nichts von Drittanbietern, deine Wahl von Farbschema und Sprache merkt sich nur dein Browser. LeAI läuft ohne Sprachmodell in deinem Browser und zählt anonym auf meinem Webspace in Deutschland, welche Antworten gefragt werden, ohne den Text deiner Frage und ohne Angaben zu dir. Eine Frage, die LeAI nicht beantworten kann, kannst du mir per Klick schicken, nur dann kommt ihr Text bei mir an.'
+      en: 'This site sets no cookies, builds no profiles and loads nothing from third parties; only your browser remembers your choice of colour scheme and language. LeAI runs in your browser without a language model and counts anonymously on my web space in Germany which answers are asked for, without the text of your question and without anything about you. If LeAI cannot answer a question, you can send it to me with one click, and only then does its text reach me.'
     followUps: [leai, portfolio, contact]
     approved: true
 
