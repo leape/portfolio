@@ -208,6 +208,29 @@ export default function LeAIChat({
   useEffect(() => setHydrated(true), []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // On-screen keyboards (iPad, phones) cover the layout viewport without resizing it. While
+  // the chat is open, the dialog follows the visual viewport (site.css .chat), so the field
+  // and suggestions stay above the keyboard (Lea, 30.12.2026). Pinch zoom is left alone.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!open || !viewport) return;
+    const root = document.documentElement.style;
+    const update = () => {
+      if (viewport.scale > 1.01) return;
+      root.setProperty('--chat-viewport-height', `${viewport.height}px`);
+      root.setProperty('--chat-viewport-top', `${viewport.offsetTop}px`);
+    };
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+      root.removeProperty('--chat-viewport-height');
+      root.removeProperty('--chat-viewport-top');
+    };
+  }, [open]);
+
   // Keep the newest message or the typing indicator in view.
   useEffect(() => {
     endRef.current?.scrollIntoView({

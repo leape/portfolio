@@ -968,7 +968,10 @@ body.has-rail {
     transition: grid-template-columns var(--chapter-time) var(--chapter-ease);
   }
 
-  .chapter-grid:has(> .project-card:nth-child(2):is(:hover, :focus-within)) {
+  .chapter-grid:is(
+    [data-open='2'],
+    :not([data-open]):has(> .project-card:nth-child(2):is(:hover, :focus-within))
+  ) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   }
 
@@ -1024,10 +1027,16 @@ body.has-rail {
   }
 
   /* Open card: the first one by default, the second one while hovered or focused. */
-  .chapter-grid:not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
+  .chapter-grid:is(
+      [data-open='1'],
+      :not([data-open]):not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
+    )
     > .project-card:nth-child(1)
     .project-card__extra,
-  .chapter-grid:has(> .project-card:nth-child(2):is(:hover, :focus-within))
+  .chapter-grid:is(
+      [data-open='2'],
+      :not([data-open]):has(> .project-card:nth-child(2):is(:hover, :focus-within))
+    )
     > .project-card:nth-child(2)
     .project-card__extra {
     grid-template-rows: 1fr;
@@ -1035,9 +1044,15 @@ body.has-rail {
     transition-delay: 0ms, 150ms;
   }
 
-  .chapter-grid:not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
+  .chapter-grid:is(
+      [data-open='1'],
+      :not([data-open]):not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
+    )
     > .project-card--media:nth-child(1),
-  .chapter-grid:has(> .project-card:nth-child(2):is(:hover, :focus-within))
+  .chapter-grid:is(
+      [data-open='2'],
+      :not([data-open]):has(> .project-card:nth-child(2):is(:hover, :focus-within))
+    )
     > .project-card--media:nth-child(2) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     column-gap: var(--ds-space-6);
@@ -1046,10 +1061,16 @@ body.has-rail {
   /* The image fades in slower and only once the card has nearly reached its width, so the
      crossfade from the narrow to the wide screenshot (about 300–450 ms) is mostly done while
      it is still hidden (Lea, 28.12.2026: the swap flickered, mainly on chapter 2). */
-  .chapter-grid:not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
+  .chapter-grid:is(
+      [data-open='1'],
+      :not([data-open]):not(:has(> .project-card:nth-child(2):is(:hover, :focus-within)))
+    )
     > .project-card:nth-child(1)
     .project-card__media,
-  .chapter-grid:has(> .project-card:nth-child(2):is(:hover, :focus-within))
+  .chapter-grid:is(
+      [data-open='2'],
+      :not([data-open]):has(> .project-card:nth-child(2):is(:hover, :focus-within))
+    )
     > .project-card:nth-child(2)
     .project-card__media {
     opacity: 1;
@@ -1074,6 +1095,56 @@ body.has-rail {
     .chapter-grid .project-card__shot--narrow {
       opacity: 1;
     }
+  }
+}
+
+/* Tablets, where the chapters stack (40–64rem): each card stays two columns, text on the
+   left, the mobile screenshot on the right in the card height (Lea, 30.12.2026). */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .chapter-grid .project-card--media {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'body media'
+      'extra media'
+      'arrow media';
+    column-gap: var(--ds-space-6);
+  }
+
+  .chapter-grid .project-card--media .project-card__body {
+    grid-area: body;
+  }
+
+  .chapter-grid .project-card--media .project-card__extra {
+    grid-area: extra;
+  }
+
+  .chapter-grid .project-card--media .project-card__arrow {
+    grid-area: arrow;
+    align-self: end;
+  }
+
+  .chapter-grid .project-card__media {
+    grid-area: media;
+    aspect-ratio: auto;
+    min-height: 22rem;
+  }
+
+  .chapter-grid .project-card__shot--wide:has(+ .project-card__shot--narrow) {
+    display: none;
+  }
+
+  .chapter-grid .project-card__shot--narrow {
+    display: block;
+  }
+}
+
+/* Phones: badge, headline and image only; the key figures are on the case page (Lea,
+   30.12.2026). */
+@media (max-width: 39.99rem) {
+  .chapter-grid .project-card__extra {
+    display: none;
   }
 }
 
@@ -1121,9 +1192,9 @@ body.has-rail {
 .project-list .project-card__media {
   aspect-ratio: 16 / 10;
 }
-/* Stacked cards below 768 px show the mobile image when there is one; the wide one is cut for
-   the side-by-side area (Lea, 28.12.2026). */
-@media (max-width: 47.99rem) {
+/* Below 1024 px the cards show the mobile image when there is one; the wide one is cut for
+   the wide side-by-side area (Lea, 28./30.12.2026). */
+@media (max-width: 63.99rem) {
   .project-list .project-card__shot--wide:has(+ .project-card__shot--narrow) {
     display: none;
   }
@@ -1132,13 +1203,12 @@ body.has-rail {
   }
 }
 
-/* Side by side from 768 px on purpose, while the chapter grid waits for 1024 px: a single
-   full-width card has room for text and image at tablet width, and stacking would make it
-   taller than the chapter cards above (Lea: "nicht so hoch"). */
-@media (min-width: 48rem) {
+/* Side by side from 640 px, like the chapter cards above: on tablets text on the left and
+   the mobile image on the right, from 1024 px the wide image (Lea, 30.12.2026). */
+@media (min-width: 40rem) {
   .project-list .project-card--media {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
     grid-template-rows: auto auto 1fr;
     grid-template-areas:
       'body media'
@@ -1169,6 +1239,18 @@ body.has-rail {
   }
 }
 
+@media (min-width: 64rem) {
+  .project-list .project-card--media {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+/* Phones: badge, headline and image only; the facts are on the case page (Lea, 30.12.2026).
+   "Coming soon" on Tides stays: it says in words that the card is not a link yet. */
+@media (max-width: 39.99rem) {
+  .project-list .project-card__extra:not(:has(.project-card__soon)) {
+    display: none;
+  }
+}
 /* Tides, inactive until its case study exists (Lea, 29.12.2026): no link, so no hover or
    focus state; the line "Coming soon" names it in words. The media area shows the animated
    wave of the Tides start screen on a light turquoise surface in the wave's hue (Lea). */
@@ -1362,8 +1444,17 @@ body.has-rail {
 .chat {
   --ds-dialog-width: 60rem;
   --ds-dialog-margin: var(--ds-space-2);
+  /* Visible area: LeAIChat.tsx sets --chat-viewport-* from the visual viewport while the chat
+     is open, so an on-screen keyboard (iPad, phones) shrinks the dialog and the field and
+     suggestions stay above it (Lea, 30.12.2026). Without the script: the dynamic viewport. */
+  --chat-vh: var(--chat-viewport-height, 100dvh);
+  --chat-height: calc(var(--chat-vh) - 2 * var(--ds-dialog-margin));
   height: calc(100vh - 2 * var(--ds-dialog-margin));
-  height: calc(100dvh - 2 * var(--ds-dialog-margin));
+  height: var(--chat-height);
+  max-height: var(--chat-height);
+  /* Centred in the visible area instead of the layout viewport behind the keyboard. */
+  inset: calc(var(--chat-viewport-top, 0px) + (var(--chat-vh) - var(--chat-height)) / 2) 0 auto;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1373,8 +1464,9 @@ body.has-rail {
   .chat {
     --ds-dialog-margin: var(--ds-space-8);
     --ds-dialog-padding: var(--ds-space-8);
+    --chat-height: min(52rem, calc(var(--chat-vh) - 2 * var(--ds-dialog-margin)));
     height: min(52rem, calc(100vh - 2 * var(--ds-dialog-margin)));
-    height: min(52rem, calc(100dvh - 2 * var(--ds-dialog-margin)));
+    height: var(--chat-height);
   }
 
   .chat__message {
@@ -2069,8 +2161,23 @@ a.cv__contact-item:not([href]) {
   padding-block: var(--ds-space-10);
 }
 
-.case {
-  max-width: 56rem;
+/* The case keeps room on the right for the anchor navigation only where it shows (from
+   85rem); below that it uses the full container width (Lea, 30.12.2026: the content sat far
+   left next to an empty column). */
+@media (min-width: 85rem) {
+  .case {
+    max-width: 56rem;
+  }
+}
+/* Below that, single-column text keeps the line length it has next to the navigation;
+   images, visuals and multi-column text use the full width (Lea, 30.12.2026). */
+@media (max-width: 84.99rem) {
+  .case__supports,
+  .case__change-details,
+  .case__visual-caption,
+  .slideshow__caption {
+    max-width: 56rem;
+  }
 }
 
 .case__header {

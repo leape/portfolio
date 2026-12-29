@@ -254,4 +254,33 @@ const milestones = [
       window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { opener: link } }));
     });
   }
+
+  // Chapter cards on touch (Lea, 30.12.2026, iPad): the first tap on the closed chapter opens
+  // it, only a tap on the open one follows the link. iOS hover emulation did this only
+  // sometimes. data-open overrides :hover and :focus-within in site.css; a mouse hands control
+  // back to hover. Only from 64rem, where the cards fold.
+  const wide = window.matchMedia('(min-width: 64rem)');
+  for (const grid of document.querySelectorAll<HTMLElement>('.chapter-grid')) {
+    const cards = [...grid.querySelectorAll<HTMLElement>(':scope > .project-card')];
+    let touch = false;
+    grid.addEventListener('pointerdown', (event) => {
+      touch = event.pointerType !== 'mouse';
+    });
+    grid.addEventListener('pointerover', (event) => {
+      if (event.pointerType === 'mouse') delete grid.dataset['open'];
+    });
+    grid.addEventListener('click', (event) => {
+      if (!touch || !wide.matches) return;
+      const card = (event.target as Element).closest<HTMLElement>('.project-card');
+      if (!card) return;
+      const index = String(cards.indexOf(card) + 1);
+      if ((grid.dataset['open'] ?? '1') === index) return;
+      event.preventDefault();
+      grid.dataset['open'] = index;
+    });
+    // Keyboard focus opens the focused card again (:focus-within).
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') delete grid.dataset['open'];
+    });
+  }
 </script>
