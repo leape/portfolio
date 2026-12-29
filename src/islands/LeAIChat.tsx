@@ -54,6 +54,8 @@ export type ChatLabels = {
   placeholder: string;
   /** Shorter placeholder for narrow screens (L2). */
   placeholderShort: string;
+  /** Replaces the field on touch devices in landscape: questions through the chips only. */
+  rotateHint: string;
   submit: string;
   note: string;
   suggestions: string;
@@ -158,6 +160,25 @@ function useNarrow(): boolean {
 }
 
 /**
+ * Touch devices in landscape (Lea, 30.12.2026, iPad): the on-screen keyboard leaves too little
+ * height to read answers, so the chat works through the chips only. A key press without the
+ * field means a hardware keyboard; then the field comes back for the session.
+ */
+function useTouchLandscape(): boolean {
+  const [match, setMatch] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia(
+      '(hover: none) and (pointer: coarse) and (orientation: landscape)',
+    );
+    const update = () => setMatch(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return match;
+}
+
+/**
  * Chip text: on narrow screens the short label is shown and the full question stays the
  * accessible name, hidden like the long placeholder (R2.9).
  */
@@ -222,6 +243,26 @@ export default function LeAIChat({
   const level = useMotionLevel();
   const narrow = useNarrow();
   const placeholder = narrow ? labels.placeholderShort : labels.placeholder;
+  const touchLandscape = useTouchLandscape();
+  const [hardwareKeys, setHardwareKeys] = useState(false);
+  const chipsOnly = touchLandscape && !hardwareKeys;
+
+  // A printable key while the field is hidden comes from a hardware keyboard: show the field
+  // and keep the typed character.
+  useEffect(() => {
+    if (!open || !chipsOnly) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.length !== 1 || event.metaKey || event.ctrlKey || event.altKey) return;
+      event.preventDefault();
+      setDraft((current) => current + event.key);
+      setHardwareKeys(true);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, chipsOnly]);
+  useEffect(() => {
+    if (hardwareKeys) inputRef.current?.focus();
+  }, [hardwareKeys]);
 
   useEffect(() => setHydrated(true), []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -552,7 +593,9 @@ export default function LeAIChat({
         className="chat"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
-          inputRef.current?.focus();
+          // Without the field (touch landscape), focus stays on the dialog itself.
+          if (inputRef.current) inputRef.current.focus();
+          else if (event.target instanceof HTMLElement) event.target.focus();
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -734,28 +777,36 @@ export default function LeAIChat({
               </ul>
             </div>
           )}
-          <form className="prompt__form chat__form" onSubmit={submit} aria-label={labels.formLabel}>
-            <Input
-              ref={inputRef}
-              className="prompt__input"
-              type="text"
-              autoComplete="off"
-              enterKeyHint="send"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder={placeholder}
+          {chipsOnly ? (
+            <p className="chat__rotate">{labels.rotateHint}</p>
+          ) : (
+            <form
+              className="prompt__form chat__form"
+              onSubmit={submit}
               aria-label={labels.formLabel}
-            />
-            <Button
-              className="prompt__submit"
-              type="submit"
-              size="icon"
-              aria-label={labels.submit}
-              disabled={typing}
             >
-              <Icon as={ArrowUp} size="md" />
-            </Button>
-          </form>
+              <Input
+                ref={inputRef}
+                className="prompt__input"
+                type="text"
+                autoComplete="off"
+                enterKeyHint="send"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder={placeholder}
+                aria-label={labels.formLabel}
+              />
+              <Button
+                className="prompt__submit"
+                type="submit"
+                size="icon"
+                aria-label={labels.submit}
+                disabled={typing}
+              >
+                <Icon as={ArrowUp} size="md" />
+              </Button>
+            </form>
+          )}
         </div>
       </DialogContent>
     </Dialog>

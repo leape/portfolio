@@ -1615,6 +1615,12 @@ body.has-rail {
   color: hsl(var(--muted-foreground));
 }
 
+/* Touch devices in landscape: the chips replace the field, this line says how to type. */
+.chat__rotate {
+  margin: 0;
+  font-size: var(--ds-text-sm);
+  color: hsl(var(--muted-foreground));
+}
 /* Compact chat while the visible area is low, mostly a tablet in landscape or a phone with
    the keyboard open (LeAIChat.tsx sets data-chat-compact; Lea, 30.12.2026): the dialog fills
    the visible area, the header is one row without the note, and the suggestions sit in one
