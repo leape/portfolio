@@ -9,7 +9,7 @@
  */
 
 /** Every easter egg, in the order they are listed. The counter's total is this length. */
-export const EGGS = ['console', 'logo', 'ink', 'bigger', 'detach'] as const;
+export const EGGS = ['console', 'logo', 'ink', 'bigger', 'detach', 'wave'] as const;
 export type EggId = (typeof EGGS)[number];
 
 export type PlayState = {

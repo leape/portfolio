@@ -41,8 +41,8 @@ test('the egg button turns play mode on and off; it is no easter egg itself', as
   await eggButton(page).hover();
   await expect(page.getByRole('tooltip')).toHaveText('Eiersuche beenden');
   await expect(eggButton(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(counterText(page)).toHaveText('0/5 Easter Eggs entdeckt');
-  await expect(page.getByRole('status').getByText(/5 Easter Eggs versteckt/)).toBeVisible();
+  await expect(counterText(page)).toHaveText('0/6 Easter Eggs entdeckt');
+  await expect(page.getByRole('status').getByText(/6 Easter Eggs versteckt/)).toBeVisible();
 
   // The state survives a reload and is applied before the scripts run.
   await page.reload();
@@ -72,9 +72,9 @@ test('the console greets, lists commands, catches typos and counts the first com
   await page.evaluate(() => window.lea?.tokens());
   await expect.poll(() => logs.join('\n')).toContain('--background');
   await page.evaluate(() => window.lea?.eggs());
-  await expect.poll(() => logs.join('\n')).toContain('1 von 5 gefunden');
+  await expect.poll(() => logs.join('\n')).toContain('1 von 6 gefunden');
   await page.evaluate(() => window.lea?.reset());
-  await expect(counterText(page)).toHaveText('0/5 Easter Eggs entdeckt');
+  await expect(counterText(page)).toHaveText('0/6 Easter Eggs entdeckt');
 });
 
 test('lea.play() in the console turns the mode on and counts as an easter egg', async ({
@@ -85,7 +85,7 @@ test('lea.play() in the console turns the mode on and counts as an easter egg', 
   const reply = await page.evaluate(() => window.lea?.play());
   expect(reply).toContain('Eiersuche gestartet');
   await expect(page.locator('html')).toHaveAttribute('data-play', '');
-  await expect(counterText(page)).toHaveText('1/5 Easter Eggs entdeckt');
+  await expect(counterText(page)).toHaveText('1/6 Easter Eggs entdeckt');
   await expect(page.getByRole('status').getByText(/Geheimcode in der Konsole/)).toBeVisible();
   await openSettings(page);
   await expect(eggButton(page)).toHaveAttribute('aria-pressed', 'true');
@@ -111,7 +111,7 @@ test('in play mode five quick clicks tickle the logo', async ({ page }) => {
   }
   await expect(page).toHaveURL(/\/de\/$/);
   await expect(page.locator('.play-bubble')).toHaveText('Hey, das kitzelt!');
-  await expect(counterText(page)).toHaveText('2/5 Easter Eggs entdeckt');
+  await expect(counterText(page)).toHaveText('2/6 Easter Eggs entdeckt');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
@@ -128,7 +128,7 @@ test('in play mode a colour scheme change finds the pimped theme switch egg', as
   await openSettings(page);
   await settingsPanel(page).getByRole('radio', { name: 'Dunkel' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(counterText(page)).toHaveText('2/5 Easter Eggs entdeckt');
+  await expect(counterText(page)).toHaveText('2/6 Easter Eggs entdeckt');
   await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', /.*/);
 });
 
@@ -210,7 +210,7 @@ test.describe('LeAI secret commands', () => {
     await dialog.getByRole('button', { name: 'Chat schließen' }).click();
     await playOn(page);
     dialog = await ask(page, 'easter eggs?');
-    await expect(dialog.getByRole('log')).toContainText('1 von 5 gefunden');
+    await expect(dialog.getByRole('log')).toContainText('1 von 6 gefunden');
     await dialog.getByRole('button', { name: 'Noch ein Tipp' }).click();
     await expect(dialog.getByRole('log')).toContainText('Noch einer:');
   });
@@ -233,7 +233,7 @@ test.describe('LeAI secret commands', () => {
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Chat schließen' }).click();
     await expect(dialog).toBeHidden();
-    await expect(counterText(page)).toHaveText('2/5 Easter Eggs entdeckt');
+    await expect(counterText(page)).toHaveText('2/6 Easter Eggs entdeckt');
     await logo(page).click();
     await expect(page.locator('html')).not.toHaveAttribute('data-logo-step', /.*/);
     await expect(page).toHaveURL(/\/de\/$/);
@@ -291,7 +291,7 @@ test.describe('LeAI secret commands', () => {
     const dialog = await ask(page, 'detach instance');
     await expect(dialog).toHaveClass(/chat--detached/);
     await expect(dialog).toContainText('Detached instance');
-    await expect(counterText(page)).toHaveText('2/5 Easter Eggs entdeckt');
+    await expect(counterText(page)).toHaveText('2/6 Easter Eggs entdeckt');
     await page.keyboard.press('ControlOrMeta+z');
     await expect(dialog).not.toHaveClass(/chat--detached/);
   });
@@ -306,5 +306,35 @@ test.describe('LeAI secret commands', () => {
     await field.press('Enter');
     await expect(dialog.getByRole('log')).toContainText('Wieder verbunden');
     await expect(dialog).not.toHaveClass(/chat--detached/);
+  });
+});
+
+test.describe('headline wave', () => {
+  test('letters swell near the pointer during the egg hunt and the headline comes back', async ({
+    page,
+  }) => {
+    await page.goto('/de/');
+    await playOn(page);
+    const title = page.locator('.hero__title');
+    const before = await title.boundingBox();
+    const text = await title.textContent();
+    if (!before) throw new Error('no headline');
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2, { steps: 4 });
+    await expect(title).toHaveAttribute('data-wave', '');
+    await expect(title).toHaveAttribute('aria-label', (text ?? '').trim());
+    await expect(counterText(page)).toHaveText('2/6 Easter Eggs entdeckt');
+    // The lines do not re-break while the weights change.
+    expect(Math.abs(((await title.boundingBox())?.height ?? 0) - before.height)).toBeLessThan(4);
+    await page.mouse.move(5, before.y + before.height + 400);
+    await expect(title).not.toHaveAttribute('data-wave', /.*/);
+    await expect(title).toHaveText(text ?? '');
+  });
+
+  test('without the egg hunt the headline stays still', async ({ page }) => {
+    await page.goto('/de/');
+    const box = await page.locator('.hero__title').boundingBox();
+    if (!box) throw new Error('no headline');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+    await expect(page.locator('.hero__title')).not.toHaveAttribute('data-wave', /.*/);
   });
 });

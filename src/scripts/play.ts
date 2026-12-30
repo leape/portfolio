@@ -176,16 +176,17 @@ const renderCounter = (state: PlayState) => {
   }
 };
 
-// Effects, loaded while the mode is on.
-let effects: Promise<typeof import('../lib/play/ink')> | undefined;
+// Effects, loaded while the mode is on: the ink blot theme change and the headline wave.
+type Effect = { install: () => void; uninstall: () => void };
+let effects: Promise<Effect[]> | undefined;
 const syncEffects = (on: boolean) => {
   if (on) {
-    effects ??= import('../lib/play/ink');
-    void effects.then((ink) => {
-      if (readPlayState().on) ink.install();
+    effects ??= Promise.all([import('../lib/play/ink'), import('../lib/play/wave')]);
+    void effects.then((list) => {
+      if (readPlayState().on) list.forEach((effect) => effect.install());
     });
   } else {
-    void effects?.then((ink) => ink.uninstall());
+    void effects?.then((list) => list.forEach((effect) => effect.uninstall()));
   }
 };
 

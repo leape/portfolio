@@ -5855,3 +5855,26 @@ picture.case__visual-picture--dark {
 .chat__detached-label {
   font-weight: var(--ds-weight-semibold);
 }
+
+/* Easter egg "wave" (src/lib/play/wave.ts): during the egg hunt the hero headline is split
+   into letters while the pointer is near; each letter keeps its resting width (set by the
+   script), so the lines do not re-break while the weights change. */
+.hero__title[data-wave] .wave__word {
+  white-space: nowrap;
+}
+.hero__title[data-wave] .wave__char {
+  display: inline-block;
+  text-align: center;
+  /* The thinnest letters shrink towards the baseline, so the wave has a shape (set by the
+     script). */
+  scale: var(--wave-scale, 1);
+  transform-origin: 50% 80%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off'], [data-motion='reduced']) .hero__title[data-wave] .wave__char {
+    transition:
+      /* Long enough that the wave trails behind the pointer. */
+      font-weight 320ms ease-out,
+      scale 320ms ease-out;
+  }
+}

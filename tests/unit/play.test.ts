@@ -16,6 +16,7 @@ import {
 } from '../../src/lib/play/state';
 import { blobFrames, blobProgress } from '../../src/lib/play/blob';
 import { closestCommand, distance } from '../../src/lib/play/console';
+import { REST, SHRINK, THIN, ringWeight, scaleAt, weightAt } from '../../src/lib/play/wave';
 import {
   LOGO_STEPS,
   commandSuggestions,
@@ -261,7 +262,7 @@ describe('easter egg FAQ', () => {
     expect(first.text).toContain('Farbschema');
     expect(first.moreTips).toBe(true);
     expect(eggsAnswer(state, 1, 'de', true).text).toContain('Kund*innen');
-    expect(eggsAnswer(state, 3, 'de', true).text).toContain('Farbschema');
+    expect(eggsAnswer(state, 4, 'de', true).text).toContain('Farbschema');
     expect(matchCommand('Noch ein Tipp', false, false, true)).toBe('tip');
     expect(matchCommand('Noch ein Tipp')).toBeUndefined();
   });
@@ -269,10 +270,10 @@ describe('easter egg FAQ', () => {
   it('winks once every open egg had its tip, then starts over', () => {
     const state = on(['console', 'logo']);
     const first = eggsAnswer(state, 0, 'de').text;
-    const round = eggsAnswer(state, 3, 'de', true).text;
+    const round = eggsAnswer(state, 4, 'de', true).text;
     expect(round).toContain('alle Tipps');
     expect(round).toContain('Farbschema');
-    expect(eggsAnswer(state, 6, 'de', true).text).toContain('gar nicht zu');
+    expect(eggsAnswer(state, 8, 'de', true).text).toContain('gar nicht zu');
     expect(first).not.toContain('alle Tipps');
   });
 
@@ -314,5 +315,25 @@ describe('starting the egg hunt over', () => {
     }
     expect(matchCommand('Nochmal von vorn', false, false, true)).toBe('reset');
     expect(matchCommand('Nochmal von vorn')).toBeUndefined();
+  });
+});
+
+describe('headline wave', () => {
+  it('is thinnest at the pointer and keeps the resting weight further away', () => {
+    expect(weightAt(0, 60)).toBe(THIN);
+    expect(weightAt(60, 60)).toBeGreaterThan(THIN);
+    expect(weightAt(60, 60)).toBeLessThan(REST);
+    expect(weightAt(600, 60)).toBe(REST);
+  });
+
+  it('shrinks only the letters lighter than the resting weight', () => {
+    expect(scaleAt(THIN)).toBeCloseTo(SHRINK);
+    expect(scaleAt(REST)).toBe(1);
+  });
+
+  it('sends a thin ring out from a tap', () => {
+    expect(ringWeight(0, 0, 60)).toBe(THIN);
+    expect(ringWeight(840, 1000, 60)).toBe(THIN);
+    expect(ringWeight(0, 1000, 60)).toBe(REST);
   });
 });
