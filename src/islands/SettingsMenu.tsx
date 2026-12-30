@@ -132,7 +132,7 @@ export default function SettingsMenu({
         <ThemeSwitch label={themeLabel} labels={themeLabels} />
         {/* Play mode (easter eggs): a whole egg is off, a cracked one on. Rendered after
             hydration only, because the state lives in localStorage. Last in the DOM, so it is
-            the last tab stop; CSS places it in the top corner. The name stays "Play mode"
+            the last tab stop; CSS places it in the top corner. The name stays "Egg hunt"
             with aria-pressed; the tooltip names the action. */}
         {play && (
           <WithTooltip text={play.on ? playTips.off : playTips.on} side="top">

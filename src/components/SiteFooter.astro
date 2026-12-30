@@ -46,6 +46,13 @@ const social = [
         class="play-counter ds-tooltip-anchor"
         data-play-counter
         data-template={t(locale, 'play.counter')}
+        data-eggs={JSON.stringify({
+          console: t(locale, 'play.egg.console'),
+          logo: t(locale, 'play.egg.logo'),
+          ink: t(locale, 'play.egg.ink'),
+          bigger: t(locale, 'play.egg.bigger'),
+          detach: t(locale, 'play.egg.detach'),
+        })}
       >
         <!-- Focusable so keyboard users see the count too; the hidden text is what screen
              readers read, so the tooltip itself stays aria-hidden. -->

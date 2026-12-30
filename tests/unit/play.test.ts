@@ -10,10 +10,21 @@ import {
   parseState,
   serialiseState,
   setOn,
+  resetFound,
   isPride,
   setPride,
 } from '../../src/lib/play/state';
 import { blobFrames, blobProgress } from '../../src/lib/play/blob';
+import { closestCommand, distance } from '../../src/lib/play/console';
+import {
+  LOGO_STEPS,
+  commandSuggestions,
+  eggsAnswer,
+  matchCommand,
+  nextLogoStep,
+  replyChips,
+  undoKeys,
+} from '../../src/lib/play/commands';
 
 describe('play mode state', () => {
   it('reads nothing or malformed data as no state', () => {
@@ -122,5 +133,186 @@ describe('ink blot shape', () => {
     const frames = blobFrames(0, 0, 500, { random: seeded() });
     const radii = parse(frames[12] ?? '').map(([x, y]) => Math.hypot(x ?? 0, y ?? 0));
     expect(Math.max(...radii) - Math.min(...radii)).toBeGreaterThan(20);
+  });
+});
+
+describe('LeAI secret commands', () => {
+  it('recognise the logo request in both languages, however it is written', () => {
+    for (const text of [
+      'Mach das Logo größer',
+      'mach das logo groesser!',
+      'Kannst du das Logo größer machen?',
+      'Make the logo bigger',
+      'make logo BIGGER please',
+    ]) {
+      expect(matchCommand(text)).toBe('bigger');
+    }
+  });
+
+  it('shrink the logo on a reply to "too big?" only while it is grown', () => {
+    for (const text of [
+      'Ja ist zu groß',
+      'ja',
+      'schon',
+      'etwas',
+      'naja',
+      'ok',
+      'Yes!',
+      'a bit',
+      'way too big',
+      'viel zu viel',
+      'mach es kleiner',
+    ]) {
+      expect(matchCommand(text, true)).toBe('smaller');
+      expect(matchCommand(text, false)).toBeUndefined();
+    }
+    expect(matchCommand('Mach das Logo wieder kleiner')).toBe('smaller');
+    expect(matchCommand('Logo zurück auf normal')).toBe('smaller');
+  });
+
+  it('keep the logo on a "no" while it is grown', () => {
+    for (const text of ['nein', 'Nö, passt', 'eher nicht', 'nicht zu groß', 'not really', 'no']) {
+      expect(matchCommand(text, true)).toBe('keep');
+    }
+  });
+
+  it('do not take ordinary questions with "kleiner" for a command', () => {
+    expect(matchCommand('Arbeitest du lieber in kleineren Teams?')).toBeUndefined();
+    expect(matchCommand('Was hast du bei kleineren Kunden gemacht?')).toBeUndefined();
+  });
+
+  it('recognise detach instance', () => {
+    expect(matchCommand('detach instance')).toBe('detach');
+    expect(matchCommand('Detach!')).toBe('detach');
+    expect(matchCommand('Instanz lösen')).toBe('detach');
+  });
+
+  it('reattach the chat from inside it, only while it is detached', () => {
+    for (const text of ['Rückgängig', 'undo', 'reattach', 'Reset instance', 'wieder normal']) {
+      expect(matchCommand(text, false, true)).toBe('attach');
+      expect(matchCommand(text, false, false)).not.toBe('attach');
+    }
+    expect(matchCommand('detach instance', false, true)).toBe('detach');
+  });
+
+  it('offer the commands while typing "logo" or "detach"', () => {
+    expect(commandSuggestions('Logo', 'de')).toEqual(['Kannst du das Logo größer machen?']);
+    expect(commandSuggestions('detac', 'en')).toEqual(['Detach instance']);
+    expect(commandSuggestions('Details zum Projekt', 'de')).toEqual([]);
+    expect(commandSuggestions('Werdegang', 'de')).toEqual([]);
+  });
+
+  it('offer reply chips that the matcher understands', () => {
+    const last = replyChips(
+      { logoStep: LOGO_STEPS, lastAnswer: 'play-bigger', detached: false },
+      'de',
+    );
+    expect(last.map((t) => matchCommand(t, true))).toEqual(['smaller', 'keep']);
+    expect(replyChips({ logoStep: 1, lastAnswer: 'play-bigger', detached: false }, 'de')).toEqual(
+      [],
+    );
+    const undo = replyChips({ logoStep: 0, detached: true }, 'en');
+    expect(undo.map((t) => matchCommand(t, false, true))).toEqual(['attach']);
+    for (const lang of ['de', 'en'] as const) {
+      for (const text of commandSuggestions('logo detach', lang)) {
+        expect(matchCommand(text)).toBeDefined();
+      }
+    }
+  });
+
+  it('leave ordinary questions alone', () => {
+    for (const text of ['Wer hat das Logo gemacht?', 'Was ist eine Instanz?', 'bigger picture']) {
+      expect(matchCommand(text)).toBeUndefined();
+    }
+  });
+
+  it('grow the logo step by step up to the last step', () => {
+    expect(nextLogoStep(0)).toBe(1);
+    expect(nextLogoStep(1)).toBe(2);
+    expect(nextLogoStep(LOGO_STEPS)).toBe(LOGO_STEPS);
+  });
+
+  it('show the undo shortcut of the platform', () => {
+    expect(undoKeys('MacIntel', 'de')).toBe('⌘Z');
+    expect(undoKeys('Win32', 'de')).toBe('Strg+Z');
+    expect(undoKeys('Linux x86_64', 'en')).toBe('Ctrl+Z');
+  });
+});
+
+describe('easter egg FAQ', () => {
+  const on = (found: string[]) => parseState(JSON.stringify({ on: true, found }));
+
+  it('is recognised with and without play mode, and offered while typing', () => {
+    for (const text of ['Gibt es Easter Eggs?', 'easter egg', 'Hast du Geheimnisse?', 'secrets?']) {
+      expect(matchCommand(text)).toBe('eggs');
+    }
+    expect(commandSuggestions('easte', 'de')).toContain('Gibt es Easter Eggs?');
+    expect(matchCommand('Erzähl mir von deinem Hintergrund')).toBeUndefined();
+  });
+
+  it('points to the egg without play mode', () => {
+    expect(eggsAnswer(EMPTY_STATE, 0, 'de').text).toContain('Optionen');
+  });
+
+  it('gives the count and a tip for an egg not found yet, cycling with "another tip"', () => {
+    const state = on(['console', 'logo']);
+    const first = eggsAnswer(state, 0, 'de');
+    expect(first.text).toContain(`2 von ${EGGS.length}`);
+    expect(first.text).toContain('Farbschema');
+    expect(first.moreTips).toBe(true);
+    expect(eggsAnswer(state, 1, 'de', true).text).toContain('Kund*innen');
+    expect(eggsAnswer(state, 3, 'de', true).text).toContain('Farbschema');
+    expect(matchCommand('Noch ein Tipp', false, false, true)).toBe('tip');
+    expect(matchCommand('Noch ein Tipp')).toBeUndefined();
+  });
+
+  it('winks once every open egg had its tip, then starts over', () => {
+    const state = on(['console', 'logo']);
+    const first = eggsAnswer(state, 0, 'de').text;
+    const round = eggsAnswer(state, 3, 'de', true).text;
+    expect(round).toContain('alle Tipps');
+    expect(round).toContain('Farbschema');
+    expect(eggsAnswer(state, 6, 'de', true).text).toContain('gar nicht zu');
+    expect(first).not.toContain('alle Tipps');
+  });
+
+  it('congratulates once everything is found', () => {
+    const all = eggsAnswer(on([...EGGS]), 0, 'en');
+    expect(all.text).toContain(`all ${EGGS.length}`);
+    expect(all.moreTips).toBe(false);
+  });
+});
+
+describe('console commands', () => {
+  it('measure the edit distance', () => {
+    expect(distance('play', 'play')).toBe(0);
+    expect(distance('paly', 'play')).toBe(2);
+    expect(distance('tokn', 'tokens')).toBe(2);
+  });
+
+  it('suggest the closest command for a typo, nothing for unrelated names', () => {
+    expect(closestCommand('paly')).toBe('play');
+    expect(closestCommand('Help')).toBe('help');
+    expect(closestCommand('egg')).toBe('eggs');
+    expect(closestCommand('banana')).toBeUndefined();
+  });
+});
+
+describe('starting the egg hunt over', () => {
+  it('clears the finds and pride, keeps the mode and the counter', () => {
+    const state = parseState(JSON.stringify({ on: true, pride: true, found: ['console', 'ink'] }));
+    expect(resetFound(state)).toEqual({ on: true, unlocked: true, pride: false, found: [] });
+  });
+
+  it('is recognised in both languages, and as the reply after the FAQ', () => {
+    for (const text of [
+      'Eiersuche neu starten',
+      'Easter Eggs zurücksetzen',
+      'reset the egg hunt',
+    ]) {
+      expect(matchCommand(text)).toBe('reset');
+    }
+    expect(matchCommand('Nochmal von vorn', false, false, true)).toBe('reset');
+    expect(matchCommand('Nochmal von vorn')).toBeUndefined();
   });
 });

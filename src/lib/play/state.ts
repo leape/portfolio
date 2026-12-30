@@ -9,7 +9,7 @@
  */
 
 /** Every easter egg, in the order they are listed. The counter's total is this length. */
-export const EGGS = ['console', 'logo', 'ink'] as const;
+export const EGGS = ['console', 'logo', 'ink', 'bigger', 'detach'] as const;
 export type EggId = (typeof EGGS)[number];
 
 export type PlayState = {
@@ -83,6 +83,11 @@ export function isPride(state: PlayState): boolean {
 /** Chooses or leaves the pride colour scheme. */
 export function setPride(state: PlayState, pride: boolean): PlayState {
   return { ...state, pride };
+}
+
+/** Starts the egg hunt over: nothing found, pride off; the mode and the counter stay. */
+export function resetFound(state: PlayState): PlayState {
+  return { ...state, pride: false, found: [] };
 }
 
 /** Counter text, e.g. "2/3 found" from the template "{found}/{total} found". */

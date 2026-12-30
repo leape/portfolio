@@ -1,8 +1,8 @@
 /**
  * Play mode entry points, loaded on every page with the rail (BaseLayout).
  *
- * - A greeting in the DevTools console that reveals `lea.play()` (egg "console"), a second
- *   switch next to the egg button in the settings menu.
+ * - A greeting in the DevTools console and a small command line on `lea` (egg "console",
+ *   src/lib/play/console.ts); `lea.play()` is a second switch next to the egg button.
  * - In play mode only: the logo squishes a bit more with every quick click and says so
  *   on the fifth (egg "logo"). Where it links to the current page it then scrolls to the
  *   top instead of reloading; without play mode it stays a plain link.
@@ -10,51 +10,14 @@
  * - The effects themselves are loaded only while the mode is on.
  */
 import { motionLevel } from '@leape/design-system/motion';
-import { findEgg, onPlayChange, readPlayState, setPlay } from '../lib/play';
+import { COMMAND_EVENT, findEgg, onPlayChange, readPlayState, type PlayCommand } from '../lib/play';
+import { installConsole } from '../lib/play/console';
 import { LOGO_CLICKS, counterText, nextClickSeries, type PlayState } from '../lib/play/state';
 
 const de = document.documentElement.lang === 'de';
-
-const copy = de
-  ? {
-      greeting: 'Hallo, du schaust gern unter die Haube.',
-      hint: 'Hier ist mehr versteckt. Tippe lea.play(), um den Spielmodus zu starten.',
-      on: 'Spielmodus an. Ausschalten mit lea.stop() oder mit dem Ei in den Optionen.',
-      off: 'Spielmodus aus. Wieder an mit lea.play().',
-      tickle: 'Hey, das kitzelt!',
-    }
-  : {
-      greeting: 'Hi there, you like to look under the hood.',
-      hint: 'There is more hidden here. Type lea.play() to start play mode.',
-      on: 'Play mode on. Turn it off with lea.stop() or with the egg in the settings.',
-      off: 'Play mode off. Back on with lea.play().',
-      tickle: 'Hey, that tickles!',
-    };
-
-declare global {
-  interface Window {
-    lea?: { play: () => string; stop: () => string };
-  }
-}
-
-// Console greeting (egg "console"); the one intended console output of the site.
-// eslint-disable-next-line no-console
-console.info(
-  `%c${copy.greeting}%c\n${copy.hint}`,
-  'font: 600 14px/1.5 system-ui, sans-serif',
-  'font: 13px/1.5 system-ui, sans-serif',
-);
-window.lea = {
-  play() {
-    findEgg('console', { turnOn: true });
-    return copy.on;
-  },
-  stop() {
-    setPlay(false);
-    return copy.off;
-  },
-};
-
+const copy = { tickle: de ? 'Hey, das kitzelt!' : 'Hey, that tickles!' };
+// DevTools console: greeting and the lea.* commands (egg "console").
+installConsole();
 // Logo (egg "logo"), in play mode only.
 const logo = document.querySelector<HTMLAnchorElement>('.rail__logo');
 let series = { count: 0, last: -Infinity };
@@ -107,7 +70,43 @@ function say(text: string) {
   }, 2500);
 }
 
+// LeAI "Mach das Logo größer" (egg "bigger"): data-logo-step on <html> scales the logo
+// (site.css). A click on the grown logo or Escape shrinks it back.
+const shrinkLogo = () => delete document.documentElement.dataset['logoStep'];
+window.addEventListener(COMMAND_EVENT, (event) => {
+  const { id, step } = (event as CustomEvent<PlayCommand>).detail;
+  if (id !== 'bigger') return;
+  if (step > 0) {
+    document.documentElement.dataset['logoStep'] = String(step);
+    scrollStart = window.scrollY;
+  } else shrinkLogo();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && 'logoStep' in document.documentElement.dataset) shrinkLogo();
+});
+// Scrolling the page with the chat closed shrinks it as well, after a short distance. The
+// start point moves along while a dialog is open, so closing it (iOS restores the scroll
+// position then) does not count as scrolling.
+const SHRINK_DISTANCE = 160;
+let scrollStart = window.scrollY;
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!('logoStep' in document.documentElement.dataset)) return;
+    if (document.querySelector('[role="dialog"][data-state="open"], dialog[open]')) {
+      scrollStart = window.scrollY;
+      return;
+    }
+    if (Math.abs(window.scrollY - scrollStart) > SHRINK_DISTANCE) shrinkLogo();
+  },
+  { passive: true },
+);
 logo?.addEventListener('click', (event) => {
+  if ('logoStep' in document.documentElement.dataset) {
+    event.preventDefault();
+    shrinkLogo();
+    return;
+  }
   if (!readPlayState().on) return;
   if (event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -196,6 +195,7 @@ syncEffects(initial.on);
 let wasOn = initial.on;
 onPlayChange(({ state }) => {
   renderCounter(state);
+  if (!state.on) shrinkLogo();
   if (state.on !== wasOn) syncEffects(state.on);
   wasOn = state.on;
 });

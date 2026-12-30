@@ -5726,3 +5726,132 @@ picture.case__visual-picture--dark {
     fill: hsl(270 55% 74%);
   }
 }
+
+/* Easter egg "bigger" (LeAI "Mach das Logo größer", src/lib/play/commands.ts): the logo
+   really grows in three steps and the rail grows with it, so every entry stays in view and
+   centred, as if the navigation had been redrawn around a bigger logo. A click on the logo
+   or Escape shrinks it back. */
+:root[data-logo-step] .rail {
+  width: auto;
+}
+:root[data-logo-step] .rail__logo {
+  cursor: zoom-out;
+}
+/* Bottom bar: it holds every entry in one row, so the steps stay smaller and shrink with
+   the screen width (all entries fit from 320 px). */
+:root[data-logo-step='1'] .rail__logo {
+  width: min(3.5rem, 13vw);
+  height: min(3.5rem, 13vw);
+}
+:root[data-logo-step='2'] .rail__logo {
+  width: min(5rem, 15vw);
+  height: min(5rem, 15vw);
+}
+:root[data-logo-step='3'] .rail__logo {
+  width: min(7rem, 17vw);
+  height: min(7rem, 17vw);
+}
+@media (min-width: 48rem) {
+  :root[data-logo-step='1'] .rail__logo {
+    width: 4rem;
+    height: 4rem;
+  }
+  :root[data-logo-step='2'] .rail__logo {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+  :root[data-logo-step='3'] .rail__logo {
+    width: min(8rem, 30svh);
+    height: min(8rem, 30svh);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off'], [data-motion='reduced']) .rail__logo {
+    transition:
+      width 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      height 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+/* Easter egg "detach instance" (src/lib/play/commands.ts): the chat looks like plain
+   browser HTML, as if it had lost its main component: serif text, black hairlines, no
+   radii, no colour, blue underlined links, grey default buttons, a grey avatar. The layout
+   stays, so it reads as a tidy wireframe rather than broken markup. The bar with the undo
+   button keeps the design system. */
+.chat.chat--detached {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 0%;
+  --muted: 0 0% 100%;
+  --muted-foreground: 0 0% 20%;
+  --border: 0 0% 0%;
+  --input: 0 0% 46%;
+  --accent: 0 0% 94%;
+  --primary: 0 0% 0%;
+  --primary-foreground: 0 0% 100%;
+  --site-accent: 240 100% 47%;
+  --site-accent-soft: 0 0% 94%;
+  --site-hint: 0 0% 30%;
+  border: 1px solid #000;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff;
+  color: #000;
+}
+.chat.chat--detached :not(.chat__detached, .chat__detached *) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: 'Times New Roman', Times, serif !important;
+  letter-spacing: normal !important;
+}
+.chat--detached .chat__message {
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+}
+.chat--detached :is(.chat__avatar, .prompt__avatar, img) {
+  filter: grayscale(1);
+}
+.chat--detached a:not(.chat__detached *) {
+  border: 0;
+  background: none;
+  color: #00e;
+  text-decoration: underline;
+}
+.chat--detached :is(button, .ds-button):not(a, .chat__detached *) {
+  border: 1px solid #767676;
+  background: #efefef;
+  color: #000;
+}
+.chat--detached :is(button, .ds-button):not(a, .chat__detached *):hover {
+  background: #e5e5e5;
+}
+.chat--detached input {
+  border: 1px solid #767676;
+  background: #fff;
+  color: #000;
+}
+.chat--detached .chat__dots span {
+  background: #000;
+}
+.chat__detached {
+  position: sticky;
+  /* Sticks above the dialog padding, at the very top of the scrolling chat. */
+  top: calc(-1 * var(--ds-dialog-padding, var(--ds-space-6)));
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  margin: calc(-1 * var(--ds-dialog-padding, var(--ds-space-6)))
+    calc(-1 * var(--ds-dialog-padding, var(--ds-space-6))) var(--ds-space-4);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  border-bottom: var(--ds-border-width) solid hsl(var(--border));
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-sm);
+}
+.chat__detached-label {
+  font-weight: var(--ds-weight-semibold);
+}

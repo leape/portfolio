@@ -10,6 +10,18 @@ import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
 import { Input } from '@leape/design-system/ui/input';
 import WithTooltip from './ui/WithTooltip';
+import { COMMAND_EVENT, findEgg, readPlayState, resetEggs, type PlayCommand } from '../lib/play';
+import { EGGS } from '../lib/play/state';
+import {
+  LOGO_STEPS,
+  commandCopy,
+  commandSuggestions,
+  eggsAnswer,
+  matchCommand,
+  replyChips,
+  nextLogoStep,
+  undoKeys,
+} from '../lib/play/commands';
 import { ArrowUp, LayoutGrid, User, X } from '@leape/design-system/icons';
 import { useMotionLevel } from '@leape/design-system/motion';
 import {
@@ -239,6 +251,11 @@ export default function LeAIChat({
   const pendingHref = useRef<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  /** Easter egg "detach instance": the chat without its styling, until undone or closed. */
+  const [detached, setDetached] = useState(false);
+  /** Easter egg FAQ: which tip comes next, and whether another one exists. */
+  const tipIndex = useRef(0);
+  const [moreTips, setMoreTips] = useState(false);
   const nextKey = useRef(0);
   const noteId = useId();
   const level = useMotionLevel();
@@ -266,7 +283,27 @@ export default function LeAIChat({
   }, [hardwareKeys]);
 
   useEffect(() => setHydrated(true), []);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+    },
+    [],
+  );
+  // Closing the chat reattaches it; Cmd/Ctrl+Z undoes the detach while it is open.
+  useEffect(() => {
+    if (!open) setDetached(false);
+  }, [open]);
+  useEffect(() => {
+    if (!detached) return;
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+        event.preventDefault();
+        setDetached(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [detached]);
 
   // On-screen keyboards (iPad, phones) cover the layout viewport without resizing it. While
   // the chat is open, the dialog follows the visual viewport (site.css .chat), so the field
@@ -385,7 +422,7 @@ export default function LeAIChat({
     setMessages((current) => [...current, { ...message, key: nextKey.current++ } as Message]);
 
   /** Shows the question, then the typing indicator, then the reply. */
-  function respond(question: string, reply: NewMessage, text: string) {
+  function respond(question: string, reply: NewMessage, text: string, after?: () => void) {
     window.clearTimeout(timer.current);
     push({ from: 'user', text: question });
     setTyping(true);
@@ -394,9 +431,92 @@ export default function LeAIChat({
       () => {
         setTyping(false);
         push(reply);
+        after?.();
       },
       typingDelay(text, level),
     );
+  }
+
+  /**
+   * Secret commands (src/lib/play/commands.ts). In play mode they act, otherwise LeAI hints
+   * at the egg in the settings. Not counted in the usage statistics. True when handled.
+   */
+  function askCommand(text: string): boolean {
+    const step = Number(document.documentElement.dataset['logoStep'] ?? 0);
+    const latest = messages[messages.length - 1];
+    const afterEggs =
+      latest?.from === 'leai' && ['play-eggs', 'play-tip'].includes(latest.answer.id);
+    const id = matchCommand(text, step > 0, detached, afterEggs);
+    if (!id) return false;
+    const copy = commandCopy(lang);
+    const say = (answerText: string, after?: () => void) =>
+      respond(
+        text,
+        {
+          from: 'leai',
+          answer: {
+            id: `play-${id}`,
+            question: text,
+            variants: [],
+            answer: answerText,
+            links: [],
+            followUps: [],
+          },
+        },
+        answerText,
+        after,
+      );
+    if (id === 'reset') {
+      if (!readPlayState().on) {
+        say(copy.hint);
+        return true;
+      }
+      resetEggs();
+      setMoreTips(true);
+      say(copy.reset);
+      return true;
+    }
+    // The FAQ answers with and without play mode.
+    if (id === 'eggs' || id === 'tip') {
+      tipIndex.current = id === 'eggs' ? 0 : tipIndex.current + 1;
+      const reply = eggsAnswer(readPlayState(), tipIndex.current, lang, id === 'tip');
+      setMoreTips(reply.moreTips);
+      say(reply.text);
+      return true;
+    }
+    if (!readPlayState().on) {
+      say(copy.hint);
+      return true;
+    }
+    // The chat stays open: the rail with the logo shows next to the dialog.
+    const logoTo = (next: number) =>
+      window.dispatchEvent(
+        new CustomEvent<PlayCommand>(COMMAND_EVENT, { detail: { id: 'bigger', step: next } }),
+      );
+    if (id === 'smaller') {
+      if (step > 0) say(copy.smaller, () => logoTo(0));
+      else say(copy.alreadySmall);
+    } else if (id === 'keep') {
+      say(copy.keep);
+    } else if (id === 'attach') {
+      say(copy.attach, () => setDetached(false));
+    } else if (id === 'bigger') {
+      if (step >= LOGO_STEPS) {
+        say(copy.biggest);
+        return true;
+      }
+      const next = nextLogoStep(step);
+      say(copy.bigger[next - 1] ?? copy.bigger[2], () => {
+        findEgg('bigger');
+        logoTo(next);
+      });
+    } else {
+      say(copy.detach, () => {
+        setDetached(true);
+        findEgg('detach');
+      });
+    }
+    return true;
   }
 
   function askId(id: string, via: StatsVia) {
@@ -425,6 +545,7 @@ export default function LeAIChat({
   }
 
   function askFree(text: string) {
+    if (askCommand(text)) return;
     // Out-of-scope answers take part in the match, so "Gehalt" gets its pointer to the
     // e-mail before the site search could return a random hit (catalogue Nr. 43).
     const result = match(text, entries, lang);
@@ -530,8 +651,27 @@ export default function LeAIChat({
           .filter((id) => !asked.has(id) && isOffered(id))
           .slice(0, 3),
       };
+  // Secret commands (src/lib/play/commands.ts): offered while typing "logo" or "detach",
+  // and as reply chips while a command is running. They are typed text, not answer ids.
+  const commandChips = typed
+    ? commandSuggestions(draft, lang)
+    : replyChips(
+        {
+          logoStep: hydrated ? Number(document.documentElement.dataset['logoStep'] ?? 0) : 0,
+          lastAnswer:
+            lastAnswer?.from === 'leai' && messages[messages.length - 1] === lastAnswer
+              ? lastAnswer.answer.id
+              : undefined,
+          detached,
+          moreTips,
+          allFound: hydrated && readPlayState().found.length === EGGS.length,
+        },
+        lang,
+      );
+  // Reply chips answer LeAI's question; other suggestions would blur that.
+  const replying = !typed && commandChips.length > 0;
   // When all follow-ups were asked already, fall back to the remaining entry questions.
-  if (browsing) offered.ids = [];
+  if (browsing || replying) offered.ids = [];
   else if (!typed && offered.ids.length === 0) {
     offered.ids = suggestions
       .map((s) => s.id)
@@ -565,6 +705,25 @@ export default function LeAIChat({
       </li>
     );
   };
+
+  /** A command chip sends its text like a typed question. */
+  const commandChip = (text: string) => (
+    <li key={`command-${text}`}>
+      <Button
+        className="suggestion-chip"
+        variant="outline"
+        size="sm"
+        disabled={typing}
+        onClick={() => {
+          setDraft('');
+          askFree(text);
+          refocus();
+        }}
+      >
+        {text}
+      </Button>
+    </li>
+  );
 
   /** "Alle Themen": navigation, not a question, so it carries the grid icon. */
   const topicsChip = (
@@ -607,7 +766,7 @@ export default function LeAIChat({
   const dialog = (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        className="chat"
+        className={detached ? 'chat chat--detached' : 'chat'}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           // Without the field (touch landscape), focus stays on the dialog itself.
@@ -622,6 +781,24 @@ export default function LeAIChat({
           else opener.current?.focus();
         }}
       >
+        {detached && (
+          <div className="chat__detached">
+            <span className="chat__detached-label">{commandCopy(lang).detached}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setDetached(false);
+                inputRef.current?.focus();
+              }}
+            >
+              {commandCopy(lang).undo.replace(
+                '{keys}',
+                undoKeys(typeof navigator === 'undefined' ? '' : navigator.platform, lang),
+              )}
+            </Button>
+          </div>
+        )}
         <div className="chat__header">
           <div>
             <DialogTitle>{labels.name}</DialogTitle>
@@ -785,14 +962,15 @@ export default function LeAIChat({
         </div>
 
         <div className="chat__footer">
-          {!typing && offered.ids.length > 0 && (
+          {!typing && (offered.ids.length > 0 || commandChips.length > 0) && (
             <div className="chat__offer">
               <p className="chat__offer-title" id={`${noteId}-offer`}>
                 {offered.heading}
               </p>
               <ul className="prompt__suggestions" role="list" aria-labelledby={`${noteId}-offer`}>
+                {commandChips.map(commandChip)}
                 {offered.ids.map((id) => chip(id, 'suggestion'))}
-                {!typed && topics.length > 0 && topicsChip}
+                {!typed && !replying && topics.length > 0 && topicsChip}
               </ul>
             </div>
           )}

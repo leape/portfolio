@@ -13,12 +13,18 @@ import {
   parseState,
   serialiseState,
   setOn,
+  resetFound,
   setPride as withPride,
   type EggId,
   type PlayState,
 } from './state';
 
 export const CHANGE_EVENT = 'play:change';
+/** A LeAI secret command for the page (src/scripts/play.ts), detail: PlayCommand. */
+export const COMMAND_EVENT = 'play:command';
+
+/** step 0: back to normal size. */
+export type PlayCommand = { id: 'bigger'; step: number };
 
 export type PlayChange = {
   state: PlayState;
@@ -102,6 +108,12 @@ export function setPlay(on: boolean) {
   const before = readPlayState();
   const next = setOn(before, on);
   if (next.on !== before.on) commit(next, before);
+}
+
+/** Starts the egg hunt over (lea.reset(), LeAI "Eiersuche neu starten"). */
+export function resetEggs() {
+  const before = readPlayState();
+  commit(resetFound(before), before);
 }
 
 /** Chooses or leaves the pride colour scheme (ThemeSwitch, only offered while the mode is on). */

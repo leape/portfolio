@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const settingsButton = (page: Page) => page.getByRole('button', { name: /Sprache und Farbschema/ });
 const settingsPanel = (page: Page) => page.getByRole('group', { name: 'Sprache und Farbschema' });
-const eggButton = (page: Page) => settingsPanel(page).getByRole('button', { name: 'Spielmodus' });
+const eggButton = (page: Page) => settingsPanel(page).getByRole('button', { name: 'Eiersuche' });
 const counterText = (page: Page) => page.locator('[data-play-counter-text]');
 const logo = (page: Page) => page.getByRole('link', { name: 'Lea Perchermeier, Startseite' });
 
@@ -35,14 +35,14 @@ test('the egg button turns play mode on and off; it is no easter egg itself', as
   await page.goto('/de/');
   await openSettings(page);
   await eggButton(page).hover();
-  await expect(page.getByRole('tooltip')).toHaveText('Spielmodus anschalten');
+  await expect(page.getByRole('tooltip')).toHaveText('Eiersuche starten');
   await eggButton(page).click();
   await expect(page.locator('html')).toHaveAttribute('data-play', '');
   await eggButton(page).hover();
-  await expect(page.getByRole('tooltip')).toHaveText('Spielmodus ausschalten');
+  await expect(page.getByRole('tooltip')).toHaveText('Eiersuche beenden');
   await expect(eggButton(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(counterText(page)).toHaveText('0/3 Easter Eggs entdeckt');
-  await expect(page.getByRole('status').getByText(/3 Easter Eggs versteckt/)).toBeVisible();
+  await expect(counterText(page)).toHaveText('0/5 Easter Eggs entdeckt');
+  await expect(page.getByRole('status').getByText(/5 Easter Eggs versteckt/)).toBeVisible();
 
   // The state survives a reload and is applied before the scripts run.
   await page.reload();
@@ -55,15 +55,37 @@ test('the egg button turns play mode on and off; it is no easter egg itself', as
   await expect(page.locator('.play-counter')).toBeVisible();
 });
 
+test('the console greets, lists commands, catches typos and counts the first command', async ({
+  page,
+}) => {
+  const logs: string[] = [];
+  page.on('console', (message) => logs.push(message.text()));
+  await page.goto('/de/');
+  await page.waitForFunction(() => typeof window.lea?.help === 'function');
+  expect(logs.join('\n')).toContain('lea.help()');
+  await page.evaluate(() => window.lea?.help());
+  await expect.poll(() => logs.join('\n')).toContain('lea.tokens()');
+  await expect(page.locator('html')).toHaveAttribute('data-play-unlocked', '');
+  await expect(page.locator('html')).not.toHaveAttribute('data-play', /.*/);
+  await page.evaluate(() => (window.lea as unknown as Record<string, () => void>)['paly']?.());
+  await expect.poll(() => logs.join('\n')).toContain('Meintest du lea.play()?');
+  await page.evaluate(() => window.lea?.tokens());
+  await expect.poll(() => logs.join('\n')).toContain('--background');
+  await page.evaluate(() => window.lea?.eggs());
+  await expect.poll(() => logs.join('\n')).toContain('1 von 5 gefunden');
+  await page.evaluate(() => window.lea?.reset());
+  await expect(counterText(page)).toHaveText('0/5 Easter Eggs entdeckt');
+});
+
 test('lea.play() in the console turns the mode on and counts as an easter egg', async ({
   page,
 }) => {
   await page.goto('/de/');
   await page.waitForFunction(() => typeof window.lea?.play === 'function');
   const reply = await page.evaluate(() => window.lea?.play());
-  expect(reply).toContain('Spielmodus an');
+  expect(reply).toContain('Eiersuche gestartet');
   await expect(page.locator('html')).toHaveAttribute('data-play', '');
-  await expect(counterText(page)).toHaveText('1/3 Easter Eggs entdeckt');
+  await expect(counterText(page)).toHaveText('1/5 Easter Eggs entdeckt');
   await expect(page.getByRole('status').getByText(/Geheimcode in der Konsole/)).toBeVisible();
   await openSettings(page);
   await expect(eggButton(page)).toHaveAttribute('aria-pressed', 'true');
@@ -89,7 +111,7 @@ test('in play mode five quick clicks tickle the logo', async ({ page }) => {
   }
   await expect(page).toHaveURL(/\/de\/$/);
   await expect(page.locator('.play-bubble')).toHaveText('Hey, das kitzelt!');
-  await expect(counterText(page)).toHaveText('2/3 Easter Eggs entdeckt');
+  await expect(counterText(page)).toHaveText('2/5 Easter Eggs entdeckt');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
@@ -106,7 +128,7 @@ test('in play mode a colour scheme change finds the pimped theme switch egg', as
   await openSettings(page);
   await settingsPanel(page).getByRole('radio', { name: 'Dunkel' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(counterText(page)).toHaveText('2/3 Easter Eggs entdeckt');
+  await expect(counterText(page)).toHaveText('2/5 Easter Eggs entdeckt');
   await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', /.*/);
 });
 
@@ -170,4 +192,119 @@ test.describe('pride colour scheme', () => {
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
     });
   }
+});
+
+test.describe('LeAI secret commands', () => {
+  async function ask(page: Page, text: string) {
+    await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'LeAI' });
+    await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill(text);
+    await dialog.getByRole('textbox', { name: 'Frag LeAI' }).press('Enter');
+    return dialog;
+  }
+
+  test('"Gibt es Easter Eggs?" points to the egg, in play mode it gives tips', async ({ page }) => {
+    await page.goto('/de/');
+    let dialog = await ask(page, 'Gibt es Easter Eggs?');
+    await expect(dialog.getByRole('log')).toContainText('da liegt ein Ei');
+    await dialog.getByRole('button', { name: 'Chat schließen' }).click();
+    await playOn(page);
+    dialog = await ask(page, 'easter eggs?');
+    await expect(dialog.getByRole('log')).toContainText('1 von 5 gefunden');
+    await dialog.getByRole('button', { name: 'Noch ein Tipp' }).click();
+    await expect(dialog.getByRole('log')).toContainText('Noch einer:');
+  });
+
+  test('without play mode they hint at the egg in the settings', async ({ page }) => {
+    await page.goto('/de/');
+    const dialog = await ask(page, 'Mach das Logo größer!');
+    await expect(dialog.getByRole('log')).toContainText('nur bei der Eiersuche');
+    await expect(page.locator('html')).not.toHaveAttribute('data-logo-step', /.*/);
+  });
+
+  test('"Mach das Logo größer" grows the logo next to the open chat until clicked', async ({
+    page,
+  }) => {
+    await page.goto('/de/');
+    await playOn(page);
+    const dialog = await ask(page, 'Mach das Logo größer');
+    await expect(dialog.getByRole('log')).toContainText('Kommt sofort');
+    await expect(page.locator('html')).toHaveAttribute('data-logo-step', '1');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Chat schließen' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(counterText(page)).toHaveText('2/5 Easter Eggs entdeckt');
+    await logo(page).click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-logo-step', /.*/);
+    await expect(page).toHaveURL(/\/de\/$/);
+  });
+
+  test('typing "Logo" offers the command; at the last step reply chips answer', async ({
+    page,
+  }) => {
+    await page.goto('/de/');
+    await playOn(page);
+    await page.evaluate(() => (document.documentElement.dataset['logoStep'] = '2'));
+    await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'LeAI' });
+    await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill('Logo');
+    await dialog.getByRole('button', { name: 'Kannst du das Logo größer machen?' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-logo-step', '3');
+    await dialog.getByRole('button', { name: 'Ja, zu groß' }).click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-logo-step', /.*/);
+  });
+
+  test('scrolling with the chat closed shrinks the logo again', async ({ page }) => {
+    await page.goto('/de/');
+    await playOn(page);
+    const dialog = await ask(page, 'Mach das Logo größer');
+    await expect(page.locator('html')).toHaveAttribute('data-logo-step', '1');
+    await dialog.getByRole('button', { name: 'Chat schließen' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('html')).toHaveAttribute('data-logo-step', '1');
+    await page.mouse.move(640, 400);
+    await page.mouse.wheel(0, 600);
+    await expect(page.locator('html')).not.toHaveAttribute('data-logo-step', /.*/);
+  });
+
+  test('at the last step it does not grow further and says so', async ({ page }) => {
+    await page.goto('/de/');
+    await playOn(page);
+    await page.evaluate(() => (document.documentElement.dataset['logoStep'] = '3'));
+    const dialog = await ask(page, 'Logo größer');
+    await expect(dialog.getByRole('log')).toContainText('Größer geht nicht');
+    await expect(page.locator('html')).toHaveAttribute('data-logo-step', '3');
+  });
+
+  test('"ja, zu groß" after the third step shrinks the logo back', async ({ page }) => {
+    await page.goto('/de/');
+    await playOn(page);
+    await page.evaluate(() => (document.documentElement.dataset['logoStep'] = '3'));
+    const dialog = await ask(page, 'ja ist zu groß');
+    await expect(dialog.getByRole('log')).toContainText('Zurück auf Normalgröße');
+    await expect(page.locator('html')).not.toHaveAttribute('data-logo-step', /.*/);
+  });
+
+  test('"detach instance" strips the chat until undone', async ({ page }) => {
+    await page.goto('/de/');
+    await playOn(page);
+    const dialog = await ask(page, 'detach instance');
+    await expect(dialog).toHaveClass(/chat--detached/);
+    await expect(dialog).toContainText('Detached instance');
+    await expect(counterText(page)).toHaveText('2/5 Easter Eggs entdeckt');
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(dialog).not.toHaveClass(/chat--detached/);
+  });
+
+  test('"rückgängig" in the chat reattaches it', async ({ page }) => {
+    await page.goto('/de/');
+    await playOn(page);
+    const dialog = await ask(page, 'detach instance');
+    await expect(dialog).toHaveClass(/chat--detached/);
+    const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
+    await field.fill('rückgängig');
+    await field.press('Enter');
+    await expect(dialog.getByRole('log')).toContainText('Wieder verbunden');
+    await expect(dialog).not.toHaveClass(/chat--detached/);
+  });
 });
