@@ -125,6 +125,46 @@ logo?.addEventListener('click', (event) => {
   }
 });
 
+// Pride: the rail and the case study anchor navigation float over the colour bands and
+// take the accent of the band at their middle. Scroll events of the page and of the
+// project overlay.
+const BANDS =
+  'main > .site-section, .cv > *, .case > .case__header, .case > .case__hero, .case > .case__section';
+let tocFrame = 0;
+const syncToc = () => {
+  tocFrame = 0;
+  if (!('pride' in document.documentElement.dataset)) return;
+  const overlay = document.querySelector<HTMLDialogElement>('[data-case-overlay][open]');
+  for (const floating of document.querySelectorAll<HTMLElement>('[data-case-toc], .rail')) {
+    const rect = floating.getBoundingClientRect();
+    if (rect.height === 0) continue;
+    const middle = rect.top + rect.height / 2;
+    // The rail follows the overlay while it is open, else the page.
+    const scope = floating.matches('.rail') ? (overlay ?? document) : floating.parentElement;
+    const bands = [...(scope?.querySelectorAll<HTMLElement>(BANDS) ?? [])].filter(
+      (el) => !overlay || floating.matches('[data-case-toc]') || overlay.contains(el),
+    );
+    const shown = bands.filter((el) => el.getBoundingClientRect().height > 0);
+    const band = shown.filter((el) => el.getBoundingClientRect().top <= middle).at(-1) ?? shown[0];
+    if (!band) continue;
+    const style = getComputedStyle(band);
+    floating.style.setProperty('--pride-float-accent', style.getPropertyValue('--site-accent'));
+    floating.style.setProperty('--pride-float-soft', style.getPropertyValue('--site-accent-soft'));
+  }
+};
+const scheduleToc = () => {
+  tocFrame ||= requestAnimationFrame(syncToc);
+};
+document.addEventListener('scroll', scheduleToc, { capture: true, passive: true });
+window.addEventListener('resize', scheduleToc);
+// The overlay renders its case study on open, and pride can switch on at any time.
+new MutationObserver(scheduleToc).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ['data-pride'],
+});
+document.addEventListener('click', () => window.setTimeout(scheduleToc, 50));
+scheduleToc();
+
 // Footer counter (egg icon); CSS shows it once something is found.
 const counters = [...document.querySelectorAll<HTMLElement>('[data-play-counter]')];
 const renderCounter = (state: PlayState) => {

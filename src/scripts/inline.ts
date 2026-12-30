@@ -11,10 +11,10 @@ export const themeInitScript = `try{var s=localStorage.getItem('theme');if(s==='
 
 /**
  * Applies the play mode state before first paint (src/lib/play): data-play-unlocked once the
- * mode was on (shows the footer counter), data-play while it is on. Mirrors parseState in
- * src/lib/play/state.ts.
+ * mode was on (shows the footer counter), data-play while it is on, data-pride while the
+ * pride colour scheme is chosen in play mode (light only, so it forces data-theme="light"). Runs after themeInitScript. Mirrors parseState in src/lib/play/state.ts.
  */
-export const playInitScript = `try{var p=JSON.parse(localStorage.getItem('play')||'null'),d=document.documentElement.dataset;if(p&&typeof p==='object'){var on=p.on===true;if(on||p.unlocked===true||(Array.isArray(p.found)&&p.found.length))d.playUnlocked='';if(on)d.play=''}}catch(e){}`;
+export const playInitScript = `try{var p=JSON.parse(localStorage.getItem('play')||'null'),d=document.documentElement.dataset;if(p&&typeof p==='object'){var on=p.on===true;if(on||p.unlocked===true||(Array.isArray(p.found)&&p.found.length))d.playUnlocked='';if(on){d.play='';if(p.pride===true){d.pride='';d.theme='light'}}}}catch(e){}`;
 
 /**
  * Root page: an explicit earlier choice (localStorage "lang", set in the settings menu)

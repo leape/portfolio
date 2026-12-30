@@ -17,13 +17,15 @@ export type PlayState = {
   on: boolean;
   /** Mode was on at least once: the footer shows the counter. */
   unlocked: boolean;
+  /** Pride colour scheme chosen in the theme switch; only applies while the mode is on. */
+  pride: boolean;
   /** Eggs found so far, in the order of discovery. */
   found: EggId[];
 };
 
 export const STORAGE_KEY = 'play';
 
-export const EMPTY_STATE: PlayState = { on: false, unlocked: false, found: [] };
+export const EMPTY_STATE: PlayState = { on: false, unlocked: false, pride: false, found: [] };
 
 export function isEggId(value: unknown): value is EggId {
   return typeof value === 'string' && (EGGS as readonly string[]).includes(value);
@@ -35,10 +37,20 @@ export function parseState(raw: string | null): PlayState {
   try {
     const data: unknown = JSON.parse(raw);
     if (typeof data !== 'object' || data === null) return EMPTY_STATE;
-    const { on, unlocked, found } = data as { on?: unknown; unlocked?: unknown; found?: unknown };
+    const { on, unlocked, pride, found } = data as {
+      on?: unknown;
+      unlocked?: unknown;
+      pride?: unknown;
+      found?: unknown;
+    };
     const eggs = Array.isArray(found) ? [...new Set(found.filter(isEggId))] : [];
     const isOn = on === true;
-    return { on: isOn, unlocked: isOn || unlocked === true || eggs.length > 0, found: eggs };
+    return {
+      on: isOn,
+      unlocked: isOn || unlocked === true || eggs.length > 0,
+      pride: pride === true,
+      found: eggs,
+    };
   } catch {
     return EMPTY_STATE;
   }
@@ -61,6 +73,16 @@ export function discover(state: PlayState, id: EggId): { state: PlayState; isNew
 /** Turns the mode on or off; the first time on unlocks the counter. */
 export function setOn(state: PlayState, on: boolean): PlayState {
   return { ...state, on, unlocked: state.unlocked || on };
+}
+
+/** Pride shows only while the mode is on; turning the mode off keeps the choice for next time. */
+export function isPride(state: PlayState): boolean {
+  return state.on && state.pride;
+}
+
+/** Chooses or leaves the pride colour scheme. */
+export function setPride(state: PlayState, pride: boolean): PlayState {
+  return { ...state, pride };
 }
 
 /** Counter text, e.g. "2/3 found" from the template "{found}/{total} found". */

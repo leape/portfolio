@@ -16,7 +16,7 @@ type Props = {
   /** Same route in both languages. */
   languages: { lang: 'de' | 'en'; href: string; name: string }[];
   themeLabel: string;
-  themeLabels: Record<'system' | 'light' | 'dark', string>;
+  themeLabels: Record<'system' | 'light' | 'dark' | 'pride', string>;
   /** Egg button that turns play mode on and off (src/lib/play). */
   playLabel: string;
   /** Tooltip of the egg button: the action a click performs. */

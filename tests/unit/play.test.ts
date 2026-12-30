@@ -10,6 +10,8 @@ import {
   parseState,
   serialiseState,
   setOn,
+  isPride,
+  setPride,
 } from '../../src/lib/play/state';
 import { blobFrames, blobProgress } from '../../src/lib/play/blob';
 
@@ -23,18 +25,31 @@ describe('play mode state', () => {
 
   it('keeps known eggs once and drops unknown ones', () => {
     const state = parseState('{"on":true,"found":["logo","nope","logo","ink"]}');
-    expect(state).toEqual({ on: true, unlocked: true, found: ['logo', 'ink'] });
+    expect(state).toEqual({ on: true, unlocked: true, pride: false, found: ['logo', 'ink'] });
   });
 
   it('can be on without a find, and the first time on unlocks the counter', () => {
-    expect(parseState('{"on":true,"found":[]}')).toEqual({ on: true, unlocked: true, found: [] });
+    expect(parseState('{"on":true,"found":[]}')).toEqual({
+      on: true,
+      unlocked: true,
+      pride: false,
+      found: [],
+    });
     const on = setOn(EMPTY_STATE, true);
-    expect(on).toEqual({ on: true, unlocked: true, found: [] });
-    expect(setOn(on, false)).toEqual({ on: false, unlocked: true, found: [] });
+    expect(on).toEqual({ on: true, unlocked: true, pride: false, found: [] });
+    expect(setOn(on, false)).toEqual({ on: false, unlocked: true, pride: false, found: [] });
+  });
+
+  it('shows pride only while the mode is on and keeps the choice for next time', () => {
+    const chosen = setPride(setOn(EMPTY_STATE, true), true);
+    expect(isPride(chosen)).toBe(true);
+    const off = setOn(chosen, false);
+    expect(isPride(off)).toBe(false);
+    expect(isPride(setOn(off, true))).toBe(true);
   });
 
   it('round-trips through storage', () => {
-    const state = { on: true, unlocked: true, found: ['console' as const] };
+    const state = { on: true, unlocked: true, pride: false, found: ['console' as const] };
     expect(parseState(serialiseState(state))).toEqual(state);
   });
 

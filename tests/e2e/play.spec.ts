@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 // Play mode (easter eggs): a layer over the site. The egg button in the settings turns it
@@ -117,4 +118,56 @@ test('without play mode the colour scheme changes with the standard transition',
   await settingsPanel(page).getByRole('radio', { name: 'Dunkel' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => typeof window.__playThemeChange)).toBe('undefined');
+});
+
+test.describe('pride colour scheme', () => {
+  const themeSwitch = (page: Page) =>
+    settingsPanel(page).getByRole('radiogroup', { name: 'Farbschema' });
+
+  test('is offered only in play mode', async ({ page }) => {
+    await page.goto('/de/');
+    await openSettings(page);
+    await expect(themeSwitch(page).getByRole('radio')).toHaveCount(3);
+    await eggButton(page).click();
+    await expect(themeSwitch(page).getByRole('radio', { name: 'Pride' })).toBeVisible();
+  });
+
+  test('is light only and gives the stored scheme back when play mode ends', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    await page.goto('/de/');
+    await playOn(page);
+    await openSettings(page);
+    await themeSwitch(page).getByRole('radio', { name: 'Pride' }).click();
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-pride', '');
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
+
+    // The choice survives a reload, applied before first paint.
+    await page.reload();
+    await expect(root).toHaveAttribute('data-pride', '');
+    await expect(root).toHaveAttribute('data-theme', 'light');
+
+    await page.evaluate(() => window.lea?.stop());
+    await expect(root).not.toHaveAttribute('data-pride', /.*/);
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+  });
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`has no axe violations (system ${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.addInitScript(() =>
+        localStorage.setItem(
+          'play',
+          JSON.stringify({ on: true, unlocked: true, pride: true, found: [] }),
+        ),
+      );
+      await page.goto('/de/');
+      await expect(page.locator('html')).toHaveAttribute('data-pride', '');
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+    });
+  }
 });

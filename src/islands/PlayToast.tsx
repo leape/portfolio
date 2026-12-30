@@ -8,7 +8,7 @@ import {
   ToastViewport,
 } from '@leape/design-system/ui/toast';
 import WithTooltip from './ui/WithTooltip';
-import { onPlayChange } from '../lib/play';
+import { onPlayChange, recentPlayChange, type PlayChange } from '../lib/play';
 import { counterText, type EggId } from '../lib/play/state';
 
 type Props = {
@@ -35,18 +35,20 @@ type Message = { key: number; title: string; text: string };
 export default function PlayToast({ title, onTitle, hidden, first, close, counter, eggs }: Props) {
   const [message, setMessage] = useState<Message | undefined>();
 
-  useEffect(
-    () =>
-      onPlayChange(({ state, found, firstOn }) => {
-        if (!found && !firstOn) return;
-        const parts = found
-          ? [`${eggs[found]} · ${counterText(counter, state)}.`]
-          : [counterText(hidden, state)];
-        if (firstOn) parts.push(first);
-        setMessage({ key: Date.now(), title: found ? title : onTitle, text: parts.join(' ') });
-      }),
-    [counter, eggs, first, hidden, onTitle, title],
-  );
+  useEffect(() => {
+    const show = ({ state, found, firstOn }: PlayChange) => {
+      if (!found && !firstOn) return;
+      const parts = found
+        ? [`${eggs[found]} · ${counterText(counter, state)}.`]
+        : [counterText(hidden, state)];
+      if (firstOn) parts.push(first);
+      setMessage({ key: Date.now(), title: found ? title : onTitle, text: parts.join(' ') });
+    };
+    // A find made before this island hydrated (it loads on idle).
+    const recent = recentPlayChange();
+    if (recent) show(recent);
+    return onPlayChange(show);
+  }, [counter, eggs, first, hidden, onTitle, title]);
 
   return (
     <ToastProvider>
