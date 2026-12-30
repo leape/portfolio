@@ -3,6 +3,7 @@ import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
 import { X } from '@leape/design-system/icons';
 import CaseStudy from './CaseStudy.astro';
+import TooltipAnchor from '../TooltipAnchor.astro';
 import CvContent from '../CvContent.astro';
 import { getContent } from '../../lib/content/load';
 import { t, type Locale } from '../../i18n/ui';
@@ -24,9 +25,11 @@ const { projects } = getContent();
   <div class="case-overlay__bar">
     <div class="site-container case-overlay__bar-inner">
       <p class="case-overlay__name" data-case-name></p>
-      <IconButton variant="ghost" label={t(locale, 'case.close')} data-case-close>
-        <Icon as={X} size="md" />
-      </IconButton>
+      <TooltipAnchor text={t(locale, 'case.close')} align="end">
+        <IconButton variant="ghost" label={t(locale, 'case.close')} data-case-close>
+          <Icon as={X} size="md" />
+        </IconButton>
+      </TooltipAnchor>
     </div>
   </div>
   <div class="site-container case-overlay__body" data-case-body></div>

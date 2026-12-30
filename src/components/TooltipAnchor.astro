@@ -1,0 +1,22 @@
+---
+/**
+ * CSS-only design system tooltip around an icon-only control (KDB: icon-only buttons always
+ * get a tooltip and an aria-label). The text repeats the control's accessible name, so the
+ * tooltip is aria-hidden and not read twice. Escape is wired once per page in SiteFooter
+ * (dismissableTooltips). No collision handling: pick `side` and `align` so it stays in view.
+ */
+type Props = {
+  text: string;
+  side?: 'top' | 'bottom' | 'left' | 'right';
+  align?: 'start' | 'end';
+  class?: string;
+};
+const { text, side, align, class: className } = Astro.props;
+---
+
+<span class:list={['ds-tooltip-anchor', className]}>
+  <slot />
+  <span class="ds-tooltip" data-side={side} data-align={align} aria-hidden="true">
+    {text}
+  </span>
+</span>

@@ -9,6 +9,7 @@ import type { AnimationId, VideoVisual } from '../../lib/content/schema';
 import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
 import Link from '../Link.astro';
+import TooltipAnchor from '../TooltipAnchor.astro';
 import { ChevronLeft, ChevronRight } from '@leape/design-system/icons';
 import { t, type Locale } from '../../i18n/ui';
 
@@ -60,22 +61,32 @@ const position = (n: number) =>
     </p>
     <div class="slideshow__stage" data-slideshow-stage>
       <div class="slideshow__arrow slideshow__arrow--prev" data-slideshow-controls hidden>
-        <IconButton
-          variant="default"
-          label={t(locale, hasVideo ? 'slideshow.previousItem' : 'slideshow.previous')}
-          data-slideshow-prev
+        <TooltipAnchor
+          text={t(locale, hasVideo ? 'slideshow.previousItem' : 'slideshow.previous')}
+          side="right"
         >
-          <Icon as={ChevronLeft} size="md" />
-        </IconButton>
+          <IconButton
+            variant="default"
+            label={t(locale, hasVideo ? 'slideshow.previousItem' : 'slideshow.previous')}
+            data-slideshow-prev
+          >
+            <Icon as={ChevronLeft} size="md" />
+          </IconButton>
+        </TooltipAnchor>
       </div>
       <div class="slideshow__arrow slideshow__arrow--next" data-slideshow-controls hidden>
-        <IconButton
-          variant="default"
-          label={t(locale, hasVideo ? 'slideshow.nextItem' : 'slideshow.next')}
-          data-slideshow-next
+        <TooltipAnchor
+          text={t(locale, hasVideo ? 'slideshow.nextItem' : 'slideshow.next')}
+          side="left"
         >
-          <Icon as={ChevronRight} size="md" />
-        </IconButton>
+          <IconButton
+            variant="default"
+            label={t(locale, hasVideo ? 'slideshow.nextItem' : 'slideshow.next')}
+            data-slideshow-next
+          >
+            <Icon as={ChevronRight} size="md" />
+          </IconButton>
+        </TooltipAnchor>
       </div>
       <div class="slideshow__viewport">
         <div class="slideshow__slides" data-slideshow-track>

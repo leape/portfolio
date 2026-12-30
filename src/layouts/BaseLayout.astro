@@ -6,7 +6,8 @@ import '../styles/site.css';
 import SiteRail from '../components/SiteRail.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import HeadIcons from '../components/HeadIcons.astro';
-import { themeInitScript } from '../scripts/inline';
+import PlayToast from '../islands/PlayToast';
+import { playInitScript, themeInitScript } from '../scripts/inline';
 import { defaultLocale, locales, localizedPath, t, type Locale } from '../i18n/ui';
 
 type Props = {
@@ -88,6 +89,8 @@ const ogLocale = (l: Locale) => (l === 'de' ? 'de_DE' : 'en_GB');
     <meta name="twitter:image:alt" content={ogImageAlt} />
     <!-- Apply a stored colour scheme before first paint (ThemeSwitch stores it). -->
     <script is:inline set:html={themeInitScript} />
+    <!-- Play mode (easter eggs, src/lib/play): unlocked switch and counter before first paint. -->
+    <script is:inline set:html={playInitScript} />
   </head>
   <body class:list={[!bare && 'has-rail']}>
     {!bare && (
@@ -102,5 +105,21 @@ const ogLocale = (l: Locale) => (l === 'de' ? 'de_DE' : 'en_GB');
     <!-- Full-screen layers that must not become inert with main (project overlay). -->
     <slot name="overlay" />
     {!bare && <SiteFooter locale={locale} />}
+    {!bare && (
+      <PlayToast
+        client:idle
+        title={t(locale, 'play.toastTitle')}
+        onTitle={t(locale, 'play.toastOnTitle')}
+        hidden={t(locale, 'play.toastHidden')}
+        first={t(locale, 'play.toastFirst')}
+        close={t(locale, 'play.toastClose')}
+        counter={t(locale, 'play.counter')}
+        eggs={{
+          console: t(locale, 'play.egg.console'),
+          logo: t(locale, 'play.egg.logo'),
+          ink: t(locale, 'play.egg.ink'),
+        }}
+      />
+    )}
   </body>
 </html>

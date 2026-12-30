@@ -1,0 +1,161 @@
+/**
+ * Play mode entry points, loaded on every page with the rail (BaseLayout).
+ *
+ * - A greeting in the DevTools console that reveals `lea.play()` (egg "console"), a second
+ *   switch next to the egg button in the settings menu.
+ * - In play mode only: the logo squishes a bit more with every quick click and says so
+ *   on the fifth (egg "logo"). Where it links to the current page it then scrolls to the
+ *   top instead of reloading; without play mode it stays a plain link.
+ * - The counter in the footer.
+ * - The effects themselves are loaded only while the mode is on.
+ */
+import { motionLevel } from '@leape/design-system/motion';
+import { findEgg, onPlayChange, readPlayState, setPlay } from '../lib/play';
+import { LOGO_CLICKS, counterText, nextClickSeries, type PlayState } from '../lib/play/state';
+
+const de = document.documentElement.lang === 'de';
+
+const copy = de
+  ? {
+      greeting: 'Hallo, du schaust gern unter die Haube.',
+      hint: 'Hier ist mehr versteckt. Tippe lea.play(), um den Spielmodus zu starten.',
+      on: 'Spielmodus an. Ausschalten mit lea.stop() oder mit dem Ei in den Optionen.',
+      off: 'Spielmodus aus. Wieder an mit lea.play().',
+      tickle: 'Hey, das kitzelt!',
+    }
+  : {
+      greeting: 'Hi there, you like to look under the hood.',
+      hint: 'There is more hidden here. Type lea.play() to start play mode.',
+      on: 'Play mode on. Turn it off with lea.stop() or with the egg in the settings.',
+      off: 'Play mode off. Back on with lea.play().',
+      tickle: 'Hey, that tickles!',
+    };
+
+declare global {
+  interface Window {
+    lea?: { play: () => string; stop: () => string };
+  }
+}
+
+// Console greeting (egg "console"); the one intended console output of the site.
+// eslint-disable-next-line no-console
+console.info(
+  `%c${copy.greeting}%c\n${copy.hint}`,
+  'font: 600 14px/1.5 system-ui, sans-serif',
+  'font: 13px/1.5 system-ui, sans-serif',
+);
+window.lea = {
+  play() {
+    findEgg('console', { turnOn: true });
+    return copy.on;
+  },
+  stop() {
+    setPlay(false);
+    return copy.off;
+  },
+};
+
+// Logo (egg "logo"), in play mode only.
+const logo = document.querySelector<HTMLAnchorElement>('.rail__logo');
+let series = { count: 0, last: -Infinity };
+let bubble: HTMLElement | undefined;
+let bubbleTimer = 0;
+
+/** Squash and stretch, stronger with every click of the series. */
+function squish(count: number) {
+  if (!logo || motionLevel() !== 'full') return;
+  const s = Math.min(0.1 + 0.07 * (count - 1), 0.42);
+  logo.animate(
+    {
+      transform: [
+        'scale(1, 1)',
+        `scale(${1 + s}, ${1 - s})`,
+        `scale(${1 - s / 2}, ${1 + s / 2})`,
+        `scale(${1 + s / 5}, ${1 - s / 5})`,
+        'scale(1, 1)',
+      ],
+    },
+    { duration: 380 + count * 60, easing: 'ease-out' },
+  );
+}
+
+/** Speech bubble next to the logo (above it where the rail is a bar at the bottom). */
+function say(text: string) {
+  if (!logo) return;
+  bubble?.remove();
+  window.clearTimeout(bubbleTimer);
+  const rect = logo.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'play-bubble';
+  // Decorative; the toast announces the find.
+  el.setAttribute('aria-hidden', 'true');
+  el.textContent = text;
+  const bar = rect.top > window.innerHeight / 2;
+  el.dataset['side'] = bar ? 'top' : 'end';
+  if (bar) {
+    el.style.left = `${rect.left}px`;
+    el.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+  } else {
+    el.style.left = `${rect.right + 12}px`;
+    el.style.top = `${rect.top + rect.height / 2}px`;
+  }
+  document.body.append(el);
+  bubble = el;
+  bubbleTimer = window.setTimeout(() => {
+    el.remove();
+    if (bubble === el) bubble = undefined;
+  }, 2500);
+}
+
+logo?.addEventListener('click', (event) => {
+  if (!readPlayState().on) return;
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  // Where the logo links to the current page, a click would only reload it.
+  if (new URL(logo.href).pathname === location.pathname) {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: motionLevel() === 'full' ? 'smooth' : 'auto' });
+  }
+  series = nextClickSeries(series, event.timeStamp);
+  squish(series.count);
+  if (series.count === LOGO_CLICKS) {
+    say(copy.tickle);
+    findEgg('logo');
+    series = { count: 0, last: -Infinity };
+  }
+});
+
+// Footer counter (egg icon); CSS shows it once something is found.
+const counters = [...document.querySelectorAll<HTMLElement>('[data-play-counter]')];
+const renderCounter = (state: PlayState) => {
+  for (const el of counters) {
+    // The icon shows the find, the count is the tooltip and the screen reader text.
+    const text = counterText(el.dataset['template'] ?? '', state);
+    for (const target of el.querySelectorAll('[data-play-counter-text], [data-play-counter-tip]')) {
+      target.textContent = text;
+    }
+  }
+};
+
+// Effects, loaded while the mode is on.
+let effects: Promise<typeof import('../lib/play/ink')> | undefined;
+const syncEffects = (on: boolean) => {
+  if (on) {
+    effects ??= import('../lib/play/ink');
+    void effects.then((ink) => {
+      if (readPlayState().on) ink.install();
+    });
+  } else {
+    void effects?.then((ink) => ink.uninstall());
+  }
+};
+
+const initial = readPlayState();
+renderCounter(initial);
+syncEffects(initial.on);
+let wasOn = initial.on;
+onPlayChange(({ state }) => {
+  renderCounter(state);
+  if (state.on !== wasOn) syncEffects(state.on);
+  wasOn = state.on;
+});

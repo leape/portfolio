@@ -1,7 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@leape/design-system/ui/icon';
-import { Settings } from '@leape/design-system/icons';
+import { Egg, EggCrack, Settings } from '@leape/design-system/icons';
+import { IconButton } from '@leape/design-system/ui/icon-button';
 import ThemeSwitch from './ThemeSwitch';
+import WithTooltip from './ui/WithTooltip';
+import { onPlayChange, readPlayState, setPlay } from '../lib/play';
+import { type PlayState } from '../lib/play/state';
 
 type Props = {
   label: string;
@@ -13,6 +17,10 @@ type Props = {
   languages: { lang: 'de' | 'en'; href: string; name: string }[];
   themeLabel: string;
   themeLabels: Record<'system' | 'light' | 'dark', string>;
+  /** Egg button that turns play mode on and off (src/lib/play). */
+  playLabel: string;
+  /** Tooltip of the egg button: the action a click performs. */
+  playTips: { on: string; off: string };
 };
 
 /**
@@ -30,8 +38,11 @@ export default function SettingsMenu({
   languages,
   themeLabel,
   themeLabels,
+  playLabel,
+  playTips,
 }: Props) {
   const [open, setOpen] = useState(false);
+  const [play, setPlayState] = useState<PlayState | undefined>();
   const [hydrated, setHydrated] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -39,6 +50,10 @@ export default function SettingsMenu({
 
   // Ends the CSS :focus-within fallback (site.css) once the keyboard handling below works.
   useEffect(() => setHydrated(true), []);
+  useEffect(() => {
+    setPlayState(readPlayState());
+    return onPlayChange(({ state }) => setPlayState(state));
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -115,6 +130,23 @@ export default function SettingsMenu({
         </ul>
         <p className="settings__heading">{themeLabel}</p>
         <ThemeSwitch label={themeLabel} labels={themeLabels} />
+        {/* Play mode (easter eggs): a whole egg is off, a cracked one on. Rendered after
+            hydration only, because the state lives in localStorage. Last in the DOM, so it is
+            the last tab stop; CSS places it in the top corner. The name stays "Play mode"
+            with aria-pressed; the tooltip names the action. */}
+        {play && (
+          <WithTooltip text={play.on ? playTips.off : playTips.on} side="top">
+            <IconButton
+              variant="ghost"
+              className="settings__egg"
+              label={playLabel}
+              aria-pressed={play.on}
+              onClick={() => setPlay(!play.on)}
+            >
+              <Icon as={play.on ? EggCrack : Egg} size="sm" />
+            </IconButton>
+          </WithTooltip>
+        )}
       </div>
     </div>
   );

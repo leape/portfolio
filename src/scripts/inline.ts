@@ -10,6 +10,13 @@ import { t } from '../i18n/ui';
 export const themeInitScript = `try{var s=localStorage.getItem('theme');if(s==='light'||s==='dark')document.documentElement.dataset.theme=s}catch(e){}`;
 
 /**
+ * Applies the play mode state before first paint (src/lib/play): data-play-unlocked once the
+ * mode was on (shows the footer counter), data-play while it is on. Mirrors parseState in
+ * src/lib/play/state.ts.
+ */
+export const playInitScript = `try{var p=JSON.parse(localStorage.getItem('play')||'null'),d=document.documentElement.dataset;if(p&&typeof p==='object'){var on=p.on===true;if(on||p.unlocked===true||(Array.isArray(p.found)&&p.found.length))d.playUnlocked='';if(on)d.play=''}}catch(e){}`;
+
+/**
  * Root page: an explicit earlier choice (localStorage "lang", set in the settings menu)
  * wins; otherwise the first browser language that is de or en; otherwise en. The browser
  * languages follow the system language unless the user changed them. No cookies.
@@ -28,4 +35,9 @@ const notFoundTitleDe = `${t('de', 'notFound.title')} · ${t('de', 'site.name')}
  */
 export const notFoundLocaleScript = `(function(){if(/^\\/de(\\/|$)/.test(location.pathname)){var d=document.documentElement,m=document.getElementById('main');d.dataset.locale='de';d.lang='de';document.body.lang='en';if(m)m.lang='de';document.title=${JSON.stringify(notFoundTitleDe)}}})();`;
 
-export const inlineScripts = [themeInitScript, languageRedirectScript, notFoundLocaleScript];
+export const inlineScripts = [
+  themeInitScript,
+  playInitScript,
+  languageRedirectScript,
+  notFoundLocaleScript,
+];

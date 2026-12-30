@@ -561,7 +561,40 @@ body.has-rail {
 .settings .theme-switch {
   width: 100%;
 }
-
+/* Play mode egg (src/lib/play): quiet in the panel's top corner, on the line of the first
+   heading; 24px target (WCAG 2.2 SC 2.5.8) with a 16px glyph. A cracked egg means on. */
+.settings__egg {
+  position: absolute;
+  top: calc(var(--ds-space-4) - var(--ds-space-1));
+  inset-inline-end: calc(var(--ds-space-4) - var(--ds-space-1));
+  --ds-button-height: 1.5rem;
+  --ds-button-icon-size: 1rem;
+  --ds-button-radius: var(--ds-radius-sm);
+  --ds-button-foreground: hsl(var(--muted-foreground));
+}
+.settings__egg[aria-pressed='true'] {
+  --ds-button-foreground: hsl(var(--foreground));
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off'], [data-motion='reduced']) .settings__egg:hover .ds-icon {
+    animation: egg-wiggle 600ms ease-in-out;
+  }
+}
+@keyframes egg-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-6deg);
+  }
+}
 /* Footer */
 
 .site-footer {
@@ -582,6 +615,62 @@ body.has-rail {
 
 .site-footer__inner p {
   margin: 0;
+}
+/* Play mode counter: a quiet egg icon, the count in its tooltip, only once an egg is found. */
+.play-counter {
+  display: none;
+}
+:root[data-play-unlocked] .play-counter {
+  display: inline-flex;
+  vertical-align: -0.125em;
+  margin-inline-start: var(--ds-space-2);
+}
+.play-counter__egg {
+  display: inline-flex;
+  border-radius: var(--ds-radius-sm);
+}
+.play-counter__egg:focus-visible {
+  outline: var(--ds-focus-outline);
+  outline-offset: var(--ds-focus-ring-offset);
+}
+
+/* Speech bubble of the logo egg (src/scripts/play.ts), placed by the script next to the
+   logo, or above it where the rail is a bar at the bottom. */
+.play-bubble {
+  position: fixed;
+  z-index: var(--ds-layer-toast);
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border: var(--ds-border-width) solid hsl(var(--border));
+  border-radius: var(--ds-radius-md);
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.play-bubble[data-side='end'] {
+  transform: translateY(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play-bubble {
+    animation: play-bubble-in 2500ms ease-out both;
+  }
+}
+@keyframes play-bubble-in {
+  0% {
+    opacity: 0;
+    scale: 0.8;
+  }
+  10%,
+  85% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
 }
 
 /* Text links and the profile icon links on one line. */
@@ -5399,4 +5488,26 @@ picture.case__visual-picture--dark {
   :root:not([data-motion='full']) .cradle__ball {
     animation: none;
   }
+}
+
+/* Play mode toast: above the rail bar on small screens. */
+.play-toast-viewport {
+  bottom: calc(var(--rail-bottom) + var(--ds-safe-bottom));
+}
+@media (min-width: 48rem) {
+  .play-toast-viewport {
+    bottom: 0;
+  }
+}
+
+/* Animated colour scheme change (src/lib/theme-transition.ts): the new scheme grows from
+   the click point; the script animates the clip-path, so the default cross-fade is switched
+   off. Reduced motion keeps a short cross-fade. */
+:root[data-theme-transition='reveal']::view-transition-old(root),
+:root[data-theme-transition='reveal']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-theme-transition='fade']::view-transition-group(root) {
+  animation-duration: 200ms;
 }

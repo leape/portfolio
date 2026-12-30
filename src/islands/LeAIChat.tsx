@@ -9,6 +9,7 @@ import {
 import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
 import { Input } from '@leape/design-system/ui/input';
+import WithTooltip from './ui/WithTooltip';
 import { ArrowUp, LayoutGrid, User, X } from '@leape/design-system/icons';
 import { useMotionLevel } from '@leape/design-system/motion';
 import {
@@ -626,9 +627,11 @@ export default function LeAIChat({
             <DialogTitle>{labels.name}</DialogTitle>
             <DialogDescription>{labels.note}</DialogDescription>
           </div>
-          <IconButton variant="ghost" label={labels.close} onClick={() => setOpen(false)}>
-            <Icon as={X} size="md" />
-          </IconButton>
+          <WithTooltip text={labels.close}>
+            <IconButton variant="ghost" label={labels.close} onClick={() => setOpen(false)}>
+              <Icon as={X} size="md" />
+            </IconButton>
+          </WithTooltip>
         </div>
 
         <div className="chat__log" role="log" aria-live="polite" aria-label={labels.name}>
@@ -812,15 +815,17 @@ export default function LeAIChat({
                 placeholder={placeholder}
                 aria-label={labels.formLabel}
               />
-              <Button
-                className="prompt__submit"
-                type="submit"
-                size="icon"
-                aria-label={labels.submit}
-                disabled={typing}
-              >
-                <Icon as={ArrowUp} size="md" />
-              </Button>
+              <WithTooltip text={labels.submit} side="top">
+                <Button
+                  className="prompt__submit"
+                  type="submit"
+                  size="icon"
+                  aria-label={labels.submit}
+                  disabled={typing}
+                >
+                  <Icon as={ArrowUp} size="md" />
+                </Button>
+              </WithTooltip>
             </form>
           )}
         </div>

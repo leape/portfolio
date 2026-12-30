@@ -1,0 +1,120 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Play mode (easter eggs): a layer over the site. The egg button in the settings turns it
+// on and off; the easter eggs work only while it is on.
+
+const settingsButton = (page: Page) => page.getByRole('button', { name: /Sprache und Farbschema/ });
+const settingsPanel = (page: Page) => page.getByRole('group', { name: 'Sprache und Farbschema' });
+const eggButton = (page: Page) => settingsPanel(page).getByRole('button', { name: 'Spielmodus' });
+const counterText = (page: Page) => page.locator('[data-play-counter-text]');
+const logo = (page: Page) => page.getByRole('link', { name: 'Lea Perchermeier, Startseite' });
+
+async function openSettings(page: Page) {
+  await page.locator('.settings[data-hydrated]').waitFor({ state: 'attached' });
+  await settingsButton(page).click();
+  await expect(settingsPanel(page)).toBeVisible();
+}
+
+async function playOn(page: Page) {
+  await page.waitForFunction(() => typeof window.lea?.play === 'function');
+  await page.evaluate(() => window.lea?.play());
+}
+
+test('without play mode the site shows only the egg button', async ({ page }) => {
+  await page.goto('/de/');
+  const root = page.locator('html');
+  await expect(root).not.toHaveAttribute('data-play', /.*/);
+  await expect(root).not.toHaveAttribute('data-play-unlocked', /.*/);
+  await expect(page.locator('.play-counter')).toBeHidden();
+  await openSettings(page);
+  await expect(eggButton(page)).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('the egg button turns play mode on and off; it is no easter egg itself', async ({ page }) => {
+  await page.goto('/de/');
+  await openSettings(page);
+  await eggButton(page).hover();
+  await expect(page.getByRole('tooltip')).toHaveText('Spielmodus anschalten');
+  await eggButton(page).click();
+  await expect(page.locator('html')).toHaveAttribute('data-play', '');
+  await eggButton(page).hover();
+  await expect(page.getByRole('tooltip')).toHaveText('Spielmodus ausschalten');
+  await expect(eggButton(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(counterText(page)).toHaveText('0/3 Easter Eggs entdeckt');
+  await expect(page.getByRole('status').getByText(/3 Easter Eggs versteckt/)).toBeVisible();
+
+  // The state survives a reload and is applied before the scripts run.
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-play', '');
+
+  // Off again; the counter stays.
+  await openSettings(page);
+  await eggButton(page).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-play', /.*/);
+  await expect(page.locator('.play-counter')).toBeVisible();
+});
+
+test('lea.play() in the console turns the mode on and counts as an easter egg', async ({
+  page,
+}) => {
+  await page.goto('/de/');
+  await page.waitForFunction(() => typeof window.lea?.play === 'function');
+  const reply = await page.evaluate(() => window.lea?.play());
+  expect(reply).toContain('Spielmodus an');
+  await expect(page.locator('html')).toHaveAttribute('data-play', '');
+  await expect(counterText(page)).toHaveText('1/3 Easter Eggs entdeckt');
+  await expect(page.getByRole('status').getByText(/Geheimcode in der Konsole/)).toBeVisible();
+  await openSettings(page);
+  await expect(eggButton(page)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('without play mode the logo stays a plain link, also on the home page', async ({ page }) => {
+  await page.goto('/de/');
+  await page.locator('.settings[data-hydrated]').waitFor({ state: 'attached' });
+  for (let i = 0; i < 5; i += 1) await logo(page).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-play', /.*/);
+  await expect(page.locator('.play-bubble')).toHaveCount(0);
+});
+
+test('in play mode five quick clicks tickle the logo', async ({ page }) => {
+  await page.goto('/de/');
+  await playOn(page);
+  await page.mouse.wheel(0, 1500);
+  // Clicks at the point, like a person, without waiting for the squish to settle.
+  const box = await logo(page).boundingBox();
+  if (!box) throw new Error('logo not visible');
+  for (let i = 0; i < 5; i += 1) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  }
+  await expect(page).toHaveURL(/\/de\/$/);
+  await expect(page.locator('.play-bubble')).toHaveText('Hey, das kitzelt!');
+  await expect(counterText(page)).toHaveText('2/3 Easter Eggs entdeckt');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('on other pages the logo stays a link to the home page', async ({ page }) => {
+  await page.goto('/de/cv/');
+  await logo(page).click();
+  await expect(page).toHaveURL(/\/de\/$/);
+});
+
+test('in play mode a colour scheme change finds the pimped theme switch egg', async ({ page }) => {
+  await page.goto('/de/');
+  await playOn(page);
+  await page.waitForFunction(() => typeof window.__playThemeChange === 'function');
+  await openSettings(page);
+  await settingsPanel(page).getByRole('radio', { name: 'Dunkel' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(counterText(page)).toHaveText('2/3 Easter Eggs entdeckt');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', /.*/);
+});
+
+test('without play mode the colour scheme changes with the standard transition', async ({
+  page,
+}) => {
+  await page.goto('/de/');
+  await openSettings(page);
+  await settingsPanel(page).getByRole('radio', { name: 'Dunkel' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => typeof window.__playThemeChange)).toBe('undefined');
+});
