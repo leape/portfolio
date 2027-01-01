@@ -10,7 +10,8 @@ import ProjectName from '../../components/ProjectName.astro';
 import LeAI from '../../components/LeAI.astro';
 import ProjectOverlay from '../../components/case/ProjectOverlay.astro';
 import SkillExplorer from '../../islands/SkillExplorer';
-import portrait from '../../assets/leai/lea-avatar.jpg';
+import portrait from '../../assets/cv/lea-portrait-square.jpg';
+import { emphasis } from '../../lib/emphasis';
 import { getContent } from '../../lib/content/load';
 import { orgText } from '../../lib/content/schema';
 import { evidenceHref } from '../../lib/links';
@@ -98,11 +99,26 @@ const milestones = [
     <div class="site-container">
       <div class="hero__inner">
         <h1 class="hero__title" id="hero-title">
-          {profile.hero[locale]}
+          {(profile.heroHeadline ?? profile.hero)[locale]}
         </h1>
-        <p class="hero__subline">
-          {[profile.intro?.[locale], profile.subline[locale]].filter(Boolean).join(' ')}
-        </p>
+        {/* The introduction reads as Lea's first message above the chat field (Lea,
+            01.01.2027), with a large photo that overlaps with both. */}
+        <div class="hero__message">
+          <Picture
+            class="hero__sender"
+            src={portrait}
+            widths={[128, 224, 448]}
+            sizes="(min-width: 64rem) 224px, (min-width: 48rem) 192px, 128px"
+            formats={['avif', 'webp']}
+            alt={t(locale, 'cv.photoAlt')}
+            loading="eager"
+          />
+          <p class="hero__subline">
+            {emphasis(
+              [profile.intro?.[locale], profile.subline[locale]].filter(Boolean).join(' '),
+            ).map((s) => (s.strong ? <strong>{s.text}</strong> : s.text))}
+          </p>
+        </div>
         <LeAI locale={locale} />
       </div>
     </div>
@@ -111,7 +127,7 @@ const milestones = [
     </a>
   </section>
 
-  <section class="site-section block" data-reveal id="work" aria-labelledby="work-title">
+  <section class="site-section block block--alt" data-reveal id="work" aria-labelledby="work-title">
     <div class="site-container">
       <header class="block__header">
         {/* No "focus project" and "before" wording (Lea, 23.12.2026): the block eyebrow is the

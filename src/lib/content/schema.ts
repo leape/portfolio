@@ -425,7 +425,10 @@ export const profile = z.strictObject({
   role: i18n,
   /** Intro line with Lea's concrete benefit, at most two sentences (Requirement 1.2). */
   hero: i18n,
-  /** Greeting with Lea's name before the subline ("Ich bin Lea, …"), home page only. */
+  /** Home page headline when it differs from `hero` ("&" instead of "und"). */
+  heroHeadline: i18n.optional(),
+  /** Greeting with Lea's name before the subline ("Ich bin Lea, …"), home page only.
+   *  `**text**` is set in bold. */
   intro: i18n.optional(),
   /** Under the hero headline, after `intro`: what Lea does, one short sentence. Also part of
    *  the web CV positioning, so it must work without the greeting. */

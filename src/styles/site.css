@@ -21,6 +21,8 @@
   /* Quiet helper text (Input Lea 20.12.2026): lighter than muted, still at least 4.5:1
      against the page background (light about 4.8:1, dark about 5.5:1). */
   --site-hint: var(--ds-gray-500);
+  /* Ground of alternate sections (.block--alt). */
+  --site-alt: var(--ds-gray-100);
 }
 
 :root[data-theme='dark'] {
@@ -28,6 +30,7 @@
   --site-accent-foreground: 262 60% 12%;
   --site-accent-soft: 262 40% 18%;
   --site-hint: 240 5% 55%;
+  --site-alt: var(--ds-gray-900);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,6 +39,7 @@
     --site-accent-foreground: 262 60% 12%;
     --site-accent-soft: 262 40% 18%;
     --site-hint: 240 5% 55%;
+    --site-alt: var(--ds-gray-900);
   }
 }
 
@@ -4258,9 +4262,95 @@ a.cv__contact-item:not([href]) {
   }
 }
 
-.hero--tool .hero__inner > p,
 .hero--tool .prompt__note {
   margin-inline: auto;
+}
+
+/* The introduction as Lea's first chat message (Lea, 01.01.2027). The photo is much larger
+   than a chat avatar and breaks out of the column to the left. Three layers overlap: photo,
+   then the bubble on its right edge, then the field's top left corner on its lower edge. The
+   overlaps stay on background and shoulders, never on the face. */
+.hero__message {
+  --sender-size: 8rem;
+  --sender-out: 0.75rem;
+  --sender-under-bubble: 1.75rem;
+  --sender-under-field: 1.25rem;
+  display: flex;
+  align-items: flex-end;
+  max-width: var(--hero-column);
+  margin: var(--ds-space-6) auto 0;
+  text-align: start;
+}
+
+.hero__message picture {
+  flex: none;
+  margin-inline-start: calc(-1 * var(--sender-out));
+  margin-bottom: calc(-1 * var(--sender-under-field));
+}
+
+.hero__sender {
+  display: block;
+  width: var(--sender-size);
+  height: var(--sender-size);
+  border-radius: var(--ds-radius-full);
+  object-fit: cover;
+}
+
+.hero__message .hero__subline {
+  position: relative;
+  max-width: 34rem;
+  margin: 0 0 var(--ds-space-5) calc(-1 * var(--sender-under-bubble));
+  padding: var(--ds-space-4) var(--ds-space-5);
+  border-radius: 1.25rem 1.25rem 1.25rem var(--ds-radius-sm);
+  background: hsl(var(--site-accent-soft));
+  color: hsl(var(--foreground));
+}
+
+.hero--tool .prompt__form {
+  position: relative;
+}
+
+.hero__message strong {
+  font-weight: var(--ds-weight-semibold);
+}
+
+@media (min-width: 48rem) {
+  .hero__message {
+    --sender-size: 12rem;
+    --sender-out: 1rem;
+    --sender-under-bubble: 2rem;
+    --sender-under-field: 2rem;
+  }
+
+  /* The photo is taller than the bubble here: the bubble's pointed corner sits at mouth
+     height, 42% above the photo's lower edge. */
+  .hero__message .hero__subline {
+    margin-bottom: calc(0.42 * var(--sender-size) - var(--sender-under-field));
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero__message {
+    --sender-size: 14rem;
+    --sender-out: 4rem;
+    --sender-under-bubble: 2.25rem;
+    --sender-under-field: 2.25rem;
+  }
+}
+
+/* The sender's photo stands right above, so the field needs no second one. */
+.hero--tool .prompt__avatar {
+  display: none;
+}
+
+.hero--tool .prompt__form {
+  padding-inline-start: var(--ds-space-5);
+}
+
+/* Accent button: the field is the main action of the hero. */
+.hero--tool :is(.prompt__send, .prompt__submit) {
+  background: hsl(var(--site-accent));
+  color: hsl(var(--site-accent-foreground));
 }
 
 /* Cue that the page continues below the hero (Input Lea 20.12.2026) */
@@ -4443,6 +4533,12 @@ a.cv__contact-item:not([href]) {
 
 .block__action:hover {
   color: hsl(var(--site-accent));
+}
+
+/* Alternate ground (Lea, 01.01.2027): sets the projects apart from hero and about. The cards
+   keep --card, so they stand out. In pride the colour bands paint over it. */
+.block--alt {
+  background: hsl(var(--site-alt));
 }
 
 /* Contrast block: inverted colours for the closing contact block */
@@ -4644,8 +4740,9 @@ button.skill-chip[aria-pressed='true'] {
   color: hsl(var(--muted-foreground));
 }
 
-/* The contrast block runs to the left edge behind the rail. */
+/* Coloured blocks run to the left edge behind the rail. */
 @media (min-width: 48rem) {
+  .block--alt,
   .block--contrast {
     margin-inline-start: calc(-1 * var(--rail-space));
     padding-inline-start: var(--rail-space);

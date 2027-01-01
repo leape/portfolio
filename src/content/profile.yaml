@@ -11,10 +11,15 @@ role:
 hero:
   de: Ich baue Design Systems, die Menschen und KI-Agenten gleichermaßen nutzen können.
   en: I build design systems that people and AI agents can use alike.
-# Greeting before the subline, home page only; the web CV positioning leaves it out.
+# Home headline: the hero sentence with "&" (Lea, 01.01.2027); the CV keeps "und"/"and".
+# The hyphen in "KI‑Agenten" is a non-breaking one (U+2011).
+heroHeadline:
+  de: Ich baue Design Systems, die Menschen & KI‑Agenten gleichermaßen nutzen können.
+  en: I build design systems that people & AI agents can use alike.
+# Greeting before the subline, home page only (**bold** works here); the web CV positioning leaves it out.
 intro:
-  de: Ich bin Lea, Design Engineer und Design System Specialist.
-  en: I'm Lea, Design Engineer and Design System Specialist.
+  de: Ich bin Lea, **Design Engineer** und **Design System Specialist**.
+  en: I'm Lea, **Design Engineer** and **Design System Specialist**.
 subline:
   de: Ich übersetze Wissen in Regeln, Komponenten und Workflows für Produktteams und ihre KI‑Agenten.
   en: I translate knowledge into rules, components and workflows for product teams and their AI agents.
