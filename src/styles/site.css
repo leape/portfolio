@@ -197,6 +197,13 @@ a {
   color: inherit;
 }
 
+/* Accent for design system components with a tone (Badge). A class instead of a prop, because
+   --site-accent changes with the colour scheme and the pride bands. */
+.site-tone {
+  --ds-tone: var(--site-accent);
+  --ds-tone-foreground: var(--site-accent-foreground);
+}
+
 .ds-link {
   --ds-link-underline-width: var(--site-underline);
   --ds-link-hover-underline-width: var(--site-underline-hover);
@@ -913,13 +920,6 @@ body.has-rail {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: hsl(var(--muted-foreground));
-}
-
-/* Chapter number as a badge in front of the chapter name (Input Lea 20.12.2026). */
-.project-card__chapter-number {
-  margin-right: var(--ds-space-2);
-  letter-spacing: 0;
-  color: hsl(var(--foreground));
 }
 
 .project-card__title {
@@ -2597,22 +2597,6 @@ a.cv__contact-item:not([href]) {
 
 .case__change-head .case__change-title {
   margin: 0;
-}
-
-/* Number as a round badge, same type size as before (Input Lea 20.12.2026). */
-.case__change-number {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  margin: 0;
-  border-radius: var(--ds-radius-full);
-  background: hsl(var(--site-accent) / 0.1);
-  font-size: var(--ds-text-2xl);
-  font-weight: var(--ds-weight-heading);
-  line-height: 1;
-  color: hsl(var(--muted-foreground));
-  font-variant-numeric: tabular-nums;
 }
 
 .case__change-title {
@@ -4539,10 +4523,6 @@ a.cv__contact-item:not([href]) {
   color: hsl(var(--site-accent-foreground));
 }
 
-.case__change-number {
-  color: hsl(var(--site-accent));
-}
-
 /* Home blocks (Input Lea 20.12.2026): one header pattern for work, about and contact */
 
 .block {
@@ -4856,7 +4836,6 @@ button.skill-chip[aria-pressed='true'] {
 
 /* Display font also for the large non-heading numbers and the contact address */
 .metric__value,
-.case__change-number,
 .block--contrast .contact__email,
 .focus-block__title {
   font-family: var(--site-font-display);
@@ -4901,27 +4880,11 @@ button.skill-chip[aria-pressed='true'] {
   font-size: var(--ds-text-lg);
 }
 
-/* Headline badge: filled in the accent colour, static (Input Lea 20.12.2026). */
-.case__change-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  padding: 0 var(--ds-space-4) 0 0;
-  border-radius: var(--ds-radius-full);
-  background: hsl(var(--site-accent) / 0.14);
-  color: hsl(var(--site-accent));
-  /* Same size and weight as the title text next to it (Input Lea 20.12.2026). */
-  font-size: inherit;
+/* Badge of the design system in the font and weight of the title next to it (Input Lea
+   20.12.2026). */
+.case__change-head .ds-badge {
+  font-family: inherit;
   font-weight: inherit;
-}
-
-.case__change-pill-number {
-  /* Larger number, flush with the badge edge (Input Lea 20.12.2026). */
-  width: 2.5rem;
-  height: 2.5rem;
-  font-size: var(--ds-text-lg);
-  background: hsl(var(--site-accent));
-  color: hsl(var(--site-accent-foreground));
 }
 
 .case__change-head .case__change-title {
@@ -4993,20 +4956,11 @@ button.skill-chip[aria-pressed='true'] {
     calc(-1 * var(--ds-border-width));
 }
 
-/* Impact & Learnings: a number badge at the start of each column. */
-.case__takeaway-number {
-  width: 2.5rem;
-  height: 2.5rem;
-  margin-bottom: var(--ds-space-2);
-  font-size: var(--ds-text-lg);
-  background: hsl(var(--site-accent));
-  color: hsl(var(--site-accent-foreground));
-}
-
 /* Impact & Learnings: number centred in its column; card neutral grey like the figures card
    at the top (Input Lea 20.12.2026). */
 .case__takeaway-number {
   justify-self: left;
+  margin-bottom: var(--ds-space-2);
   font-family: var(--site-font-display);
   font-weight: var(--ds-weight-heading);
 }
@@ -5252,32 +5206,6 @@ button.skill-chip[aria-pressed='true'] {
 .case__teaser:focus-visible {
   outline: var(--ds-focus-outline);
   outline-offset: var(--ds-focus-ring-offset);
-}
-
-/* Small grey badge, the size of the chapter links at the top (Input Lea 21.12.2026). Filled,
-   because it is static; the whole teaser is the link. */
-.case__teaser-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  padding: 0 var(--ds-space-3) 0 0;
-  border-radius: var(--ds-radius-full);
-  background: hsl(var(--muted));
-  color: hsl(var(--muted-foreground));
-  font-size: var(--ds-text-sm);
-  min-height: 1.75rem;
-}
-
-/* A pill without a number keeps the same padding on both sides. */
-.case__teaser-pill:not(:has(.case__teaser-pill-number)) {
-  padding-left: var(--ds-space-3);
-}
-
-.case__teaser-pill-number {
-  width: 1.75rem;
-  height: 1.75rem;
-  background: hsl(var(--border));
-  color: hsl(var(--foreground));
 }
 
 .case__teaser-title {
@@ -5745,6 +5673,13 @@ picture.case__visual-picture--dark {
    instead of the grey surface. */
 :root[data-pride] .case__chapter:not([aria-current='page']) .case__chapter-number {
   background: hsl(var(--border));
+}
+/* All badges take the accent of their band (Lea, 01.01.2027). Their tint lies on white, not on
+   the coloured band, so the text keeps a contrast of 4.5:1. */
+:root[data-pride] .ds-badge {
+  --ds-badge-background: color-mix(in srgb, hsl(var(--ds-tone)) 8%, hsl(var(--ds-white)));
+  --ds-tone: var(--site-accent);
+  --ds-tone-foreground: var(--site-accent-foreground);
 }
 /* Colour bands, top to bottom in flag order: the sections of the home page, the CV and the
    case studies (also in the subpage screen); the footer continues with blue. Each band

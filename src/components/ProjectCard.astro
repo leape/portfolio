@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
+import { Badge } from '@leape/design-system/ui/badge';
 import { Icon } from '@leape/design-system/ui/icon';
 import { ArrowRight } from '@leape/design-system/icons';
 import { plain } from '../lib/emphasis';
@@ -100,15 +101,14 @@ const imageSizes =
     {variant === 'chapter' && project.chapterTitle ? (
       /* Same badge as the teasers on the case pages (Input Lea 22.12.2026). */
       <p class="project-card__badge">
-        <span class="case__teaser-pill">
-          <span class="case__chapter-number case__teaser-pill-number">{chapter ?? ''}</span>
+        <Badge {...(chapter !== undefined && { number: chapter })}>
           {project.chapterTitle[locale]}
-        </span>
+        </Badge>
       </p>
     ) : variant === 'earlier' ? (
       /* Same badge as the chapter cards, with the project name instead of a number. */
       <p class="project-card__badge">
-        <span class="case__teaser-pill">{project.facts.project[locale]}</span>
+        <Badge>{project.facts.project[locale]}</Badge>
       </p>
     ) : (
       <p class="project-card__project">{project.facts.project[locale]}</p>

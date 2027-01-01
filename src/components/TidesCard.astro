@@ -1,4 +1,5 @@
 ---
+import { Badge } from '@leape/design-system/ui/badge';
 import { Icon } from '@leape/design-system/ui/icon';
 import { MessageSquareHeart } from '@leape/design-system/icons';
 import { WAVE_LAYERS, corePath, layerOpacity, layerPath } from '../lib/tide-wave';
@@ -20,7 +21,7 @@ const Heading = headingLevel;
 <article class="ds-card project-card project-card--earlier project-card--media project-card--soon">
   <div class="project-card__body">
     <p class="project-card__badge">
-      <span class="case__teaser-pill">Tides</span>
+      <Badge>Tides</Badge>
     </p>
     <Heading class="project-card__title">{t(locale, 'tides.title')}</Heading>
   </div>

@@ -1,4 +1,5 @@
 ---
+import { Badge } from '@leape/design-system/ui/badge';
 import { Icon } from '@leape/design-system/ui/icon';
 import { ArrowRight } from '@leape/design-system/icons';
 import { emphasis, plain } from '../../lib/emphasis';
@@ -275,10 +276,13 @@ const sharedSource =
             const rest = cut > 0 ? what.slice(cut + 2) : what;
             return (
               <h3 class="case__change-head">
-                <span class="case__change-pill">
-                  <span class="case__chapter-number case__change-pill-number">{index + 1}</span>
-                  {name && <span class="case__change-pill-name">{name}</span>}
-                </span>
+                {name ? (
+                  <Badge className="site-tone" size="md" number={index + 1}>
+                    {name}
+                  </Badge>
+                ) : (
+                  <Badge className="site-tone" size="md" number={index + 1} />
+                )}
                 {name && <span class="visually-hidden">: </span>}
                 <span class="case__change-title">{rest}</span>
               </h3>
@@ -334,9 +338,12 @@ const sharedSource =
         const tipId = `takeaway-tip-${i + 1}`;
         return (
           <li class="case__takeaway">
-            <span class="case__chapter-number case__takeaway-number" aria-hidden="true">
-              {i + 1}
-            </span>
+            <Badge
+              className="site-tone case__takeaway-number"
+              size="md"
+              number={i + 1}
+              aria-hidden="true"
+            />
             <p class="case__takeaway-thesis">{k.thesis[locale]}</p>
             <p class="case__takeaway-impact">
               {k.impact[locale]}
@@ -411,12 +418,9 @@ const sharedSource =
         return (
           <li>
             <a class="case__teaser" href={projectHref(locale, other.slug)}>
-              <span class="case__teaser-pill">
-                {label.number !== undefined && (
-                  <span class="case__chapter-number case__teaser-pill-number">{label.number}</span>
-                )}
+              <Badge {...(label.number !== undefined && { number: label.number })}>
                 {label.text}
-              </span>
+              </Badge>
               <span class="case__teaser-title">{plain(other.title[locale])}</span>
               <span class="case__teaser-line">{other.oneLiner[locale]}</span>
               <span class="case__teaser-arrow" aria-hidden="true">

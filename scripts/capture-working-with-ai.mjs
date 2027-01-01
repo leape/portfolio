@@ -255,8 +255,8 @@ const kdbCardPage = ({ lang, mode, layout, code = layout, radii }) => `<!doctype
     border-radius: ${radii.tile}px;
     min-height: 0;
   }
-  /* The row's label as a small grey pill in the top right corner (.case__teaser-pill in
-     site.css), so it reads as a label, not as content. */
+  /* The row's label as a small grey pill in the top right corner, so it reads as a label, not
+     as content. */
   .label {
     position: absolute;
     top: 14px;
