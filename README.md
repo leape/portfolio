@@ -58,6 +58,11 @@ It sets no cookies. The settings menu switches language and colour scheme. The c
 the system until a visitor picks one. Animations follow the motion levels of the design system and
 `prefers-reduced-motion`.
 
+### Play mode
+
+The site hides a few Easter eggs. The egg hunt they belong to can be switched off in the settings
+menu. The code is in `src/lib/play/` and `src/scripts/play.ts`.
+
 ### CV and print
 
 The CV exists as a web page (`/<lang>/cv/`) and as a print layout for A4 (`/<lang>/print-cv/`),
@@ -74,8 +79,8 @@ saved as PDF through the browser's print dialogue. Both use `src/content/cv.yaml
 - **Security:** a strict Content Security Policy as `<meta>` tag (GitHub Pages sends no headers),
   no external requests, fonts are self-hosted. The contact address is not in the static HTML. A
   script puts it together in the browser.
-- **Privacy:** no tracking, no cookies. `localStorage` only keeps the chosen language and colour
-  scheme.
+- **Privacy:** no tracking, no cookies. `localStorage` only keeps the chosen language (`lang`),
+  the colour scheme (`theme`) and the state of the play mode (`play`).
 - **Metadata:** title, description, canonical, `hreflang`, Open Graph and Twitter tags on every
   page, with one 1200 × 630 preview image for both languages.
 

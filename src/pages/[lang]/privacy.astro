@@ -8,8 +8,8 @@ export const getStaticPaths = localeStaticPaths;
 const locale = localeFromParams(Astro.params);
 // Facts this text relies on (check them when the site changes): hosted on GitHub Pages; no
 // cookies or third-party embeds (CSP allows 'self' and the stats endpoint); localStorage keys
-// "lang" and "theme"; LeAI answers in the browser from prepared content. LeAI usage counting
-// (src/lib/leai/stats.ts, repo leape/leai-stats): daily counters without question text or
+// "lang", "theme" and "play" (src/lib/play); LeAI answers in the browser from prepared
+// content. LeAI usage counting (src/lib/leai/stats.ts, repo leape/leai-stats): daily counters without question text or
 // visitor data; question texts only after a click, deleted after 183 days; webspace at
 // all-inkl under a data processing agreement, access logs fully anonymised, kept 14 days.
 const githubPrivacy =
@@ -62,8 +62,10 @@ const githubPrivacy =
       <p>
         Wenn du in den Einstellungen eine Sprache oder ein Farbschema wählst, speichert die Website
         diese Auswahl im lokalen Speicher deines Browsers (localStorage, Einträge „lang“ und
-        „theme“). So bleibt deine Auswahl beim nächsten Besuch erhalten. Die Einträge werden nicht
-        an mich oder Dritte übertragen.
+        „theme“). Wenn du ein Easter Egg entdeckst oder die Eiersuche nutzt, speichert sie dort auch
+        deinen Spielstand (Eintrag „play“): ob die Eiersuche läuft, welche Easter Eggs du gefunden
+        hast und ob du das Pride-Farbschema gewählt hast. So bleiben Auswahl und Spielstand beim
+        nächsten Besuch erhalten. Die Einträge werden nicht an mich oder Dritte übertragen.
       </p>
       <p>
         Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG, weil die Speicherung für die von dir gewünschte
@@ -207,8 +209,11 @@ const githubPrivacy =
       <h2>4. Settings stored in your browser</h2>
       <p>
         If you choose a language or colour scheme in the settings, the website stores your choice in
-        your browser’s local storage (localStorage, entries “lang” and “theme”), so it is kept for
-        your next visit. These entries are not transmitted to me or to third parties.
+        your browser’s local storage (localStorage, entries “lang” and “theme”). If you find an
+        Easter egg or use the egg hunt, it also stores your progress there (entry “play”): whether
+        the egg hunt is on, which Easter eggs you have found and whether you chose the pride colour
+        scheme. Your choice and progress are kept for your next visit. These entries are not
+        transmitted to me or to third parties.
       </p>
       <p>
         The legal basis is Section 25(2) no. 2 TDDDG, because the storage is strictly necessary for
