@@ -6,6 +6,10 @@ const axe = (page: Page) =>
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
 
+/** Waits for the end of the slide; clicks during it do not reach the page. */
+const settled = (page: Page) =>
+  expect(page.locator('html')).not.toHaveAttribute('data-slide', /.*/);
+
 test('the standalone case study shows the agreed structure (Requirement 4)', async ({ page }) => {
   await page.goto('/de/work/db-design-system/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -42,68 +46,112 @@ test('the standalone case study shows the agreed structure (Requirement 4)', asy
   );
 });
 
-test('a project card opens the full-screen overlay with its own URL', async ({ page }) => {
+test('a project card slides in the subpage with its own URL and title', async ({ page }) => {
   await page.goto('/de/');
   const card = page.locator('#work .project-card__link').first();
   await card.click();
 
-  const overlay = page.getByRole('dialog', {
+  const subpage = page.getByRole('main', {
     name: /Skalierbare Konsistenz für alle digitalen Produkte/,
   });
-  await expect(overlay).toBeVisible();
+  await expect(subpage).toBeVisible();
   await expect(page).toHaveURL(/\/de\/work\/db-design-system\/$/);
-  const size = await overlay.evaluate((d) => [d.clientWidth, d.clientHeight]);
+  await expect(page).toHaveTitle('DB Design System · Lea Perchermeier');
+  const size = await subpage.evaluate((d) => [d.clientWidth, d.clientHeight]);
   const viewport = page.viewportSize();
   expect(size[0]).toBe(viewport?.width);
   expect(size[1]).toBe(viewport?.height);
 
-  await overlay.getByRole('button', { name: 'Projekt schließen' }).click();
-  await expect(overlay).toBeHidden();
+  await subpage.getByRole('button', { name: 'Zurück zur Startseite' }).click();
+  await expect(subpage).toBeHidden();
   await expect(page).toHaveURL(/\/de\/(#[a-z-]+)?$/);
   await expect(card).toBeFocused();
 });
 
-test('Escape and the browser back button close the overlay', async ({ page }) => {
+test('the home page slides out to the left and keeps its place', async ({ page }) => {
+  await page.goto('/de/');
+  const card = page.locator('#work .project-card__link').nth(1);
+  await card.scrollIntoViewIfNeeded();
+  const title = await page.title();
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { slides: string[] }).slides = seen;
+    new MutationObserver(() => {
+      const slide = document.documentElement.dataset['slide'];
+      if (slide) seen.push(slide);
+    }).observe(document.documentElement, { attributeFilter: ['data-slide'] });
+    // The place at the moment of the click: the page may still be scrolling to the card.
+    document.addEventListener('click', () => (document.body.dataset['y'] = `${window.scrollY}`), {
+      capture: true,
+      once: true,
+    });
+  });
+  await card.click();
+  await expect(page.locator('[data-subpage]')).toBeVisible();
+  await settled(page);
+  await page.goBack();
+  await expect(page.locator('[data-subpage]')).toBeHidden();
+  await settled(page);
+  expect(await page.evaluate(() => (window as unknown as { slides: string[] }).slides)).toEqual([
+    'forward',
+    'back',
+  ]);
+  const before = Number(await page.locator('body').getAttribute('data-y'));
+  expect(before).toBeGreaterThan(0);
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(2);
+  await expect(page).toHaveTitle(title);
+});
+
+test('the standalone pages have the same way back', async ({ page }) => {
+  await page.goto('/de/work/db-design-system/');
+  await page.getByRole('link', { name: 'Zurück zur Startseite' }).click();
+  await expect(page).toHaveURL(/\/de\/#work$/);
+  await page.goto('/en/cv/');
+  await page.getByRole('link', { name: 'Back to Home' }).click();
+  await expect(page).toHaveURL(/\/en\/#about$/);
+});
+
+test('Escape and the browser back button slide back to the home page', async ({ page }) => {
   await page.goto('/en/');
   await page.locator('#work .project-card__link').first().click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('[data-subpage]')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.locator('[data-subpage]')).toBeHidden();
   await expect(page).toHaveURL(/\/en\/(#[a-z-]+)?$/);
 
   await page.locator('#work .project-card__link').nth(1).click();
   await expect(page).toHaveURL(/\/en\/work\/working-with-ai\/$/);
   await page.goBack();
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.locator('[data-subpage]')).toBeHidden();
   await expect(page).toHaveURL(/\/en\/(#[a-z-]+)?$/);
 });
 
-test('chapter links switch the chapter inside the overlay; back still closes it', async ({
+test('chapter links switch the chapter inside the subpage; back still leads home', async ({
   page,
 }) => {
   await page.goto('/de/');
   await page.locator('#work .project-card__link').first().click();
-  const overlay = page.getByRole('dialog');
-  await overlay
+  const subpage = page.locator('[data-subpage]');
+  await subpage
     .getByRole('navigation', { name: 'Kapitel des Projekts' })
     .getByRole('link', { name: /Die KI-Werkzeuge/ })
     .click();
   await expect(page).toHaveURL(/\/de\/work\/working-with-ai\/$/);
-  await expect(overlay.locator('[data-case-slug="working-with-ai"]')).toBeVisible();
+  await expect(subpage.locator('[data-case-slug="working-with-ai"]')).toBeVisible();
   await page.goBack();
-  await expect(overlay).toBeHidden();
+  await expect(subpage).toBeHidden();
   await expect(page).toHaveURL(/\/de\/(#[a-z-]+)?$/);
 });
 
-test('"All work" closes the overlay and jumps to the projects', async ({ page }) => {
+test('"All work" slides back and jumps to the projects', async ({ page }) => {
   await page.goto('/de/');
   await page.locator('#work .project-card__link').first().click();
-  await page.getByRole('dialog').getByRole('link', { name: 'Alle Projekte' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.locator('[data-subpage]').getByRole('link', { name: 'Alle Projekte' }).click();
+  await expect(page.locator('[data-subpage]')).toBeHidden();
   await expect(page).toHaveURL(/\/de\/#work$/);
 });
 
-test('skill evidence links open the overlay at the right section', async ({ page }) => {
+test('skill evidence links open the subpage at the right section', async ({ page }) => {
   await page.goto('/de/');
   await page.locator('#skills').scrollIntoViewIfNeeded();
   await page.locator('#skills').getByRole('button', { name: 'KI-Orchestrierung' }).click();
@@ -112,7 +160,7 @@ test('skill evidence links open the overlay at the right section', async ({ page
     .getByRole('link', { name: /Zur Case Study/ })
     .click();
   await expect(page).toHaveURL(/\/de\/work\/working-with-ai\/#changes$/);
-  await expect(page.getByRole('dialog').locator('#changes')).toBeFocused();
+  await expect(page.locator('[data-subpage]').locator('#changes')).toBeFocused();
 });
 
 test.describe('without JavaScript', () => {
@@ -126,10 +174,10 @@ test.describe('without JavaScript', () => {
 });
 
 for (const scheme of ['light', 'dark'] as const) {
-  test(`case page and open overlay have no axe violations (${scheme})`, async ({ page }) => {
+  test(`case page and open subpage have no axe violations (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/en/work/db-design-system/');
-    // Same as for the overlay below: wait for transitions, half-faded text fails contrast.
+    // Same as for the subpage below: wait for transitions, half-faded text fails contrast.
     await page.waitForFunction(() =>
       document
         .getAnimations()
@@ -139,7 +187,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
     await page.goto('/en/');
     await page.locator('#work .project-card__link').first().click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.locator('[data-subpage]')).toBeVisible();
     await page.waitForFunction(() =>
       document
         .getAnimations()
@@ -149,44 +197,45 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test('the CV opens in the overlay from the home page', async ({ page }) => {
+test('the CV slides in from the home page', async ({ page }) => {
   await page.goto('/de/');
   await page.getByRole('link', { name: 'Gesamter Lebenslauf' }).click();
-  const overlay = page.getByRole('dialog', { name: 'Lea Perchermeier' });
-  await expect(overlay).toBeVisible();
+  const subpage = page.getByRole('main', { name: 'Lea Perchermeier' });
+  await expect(subpage).toBeVisible();
   await expect(page).toHaveURL(/\/de\/cv\/$/);
-  await expect(overlay.getByRole('heading', { name: 'Berufserfahrung' })).toBeVisible();
+  await expect(subpage.getByRole('heading', { name: 'Berufserfahrung' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/de\/(#[a-z-]+)?$/);
 });
 
-test('a project opened from the CV overlay returns to the CV when closed', async ({ page }) => {
+test('a project opened from the CV returns to the CV', async ({ page }) => {
   await page.goto('/de/');
   await page.getByRole('link', { name: 'Gesamter Lebenslauf' }).click();
-  const overlay = page.getByRole('dialog');
-  const projectLink = overlay.locator('#projects a').first();
+  const subpage = page.locator('[data-subpage]');
+  await settled(page);
+  const projectLink = subpage.locator('#projects a').first();
   await projectLink.scrollIntoViewIfNeeded();
-  const scrollTop = await overlay.evaluate((d) => d.scrollTop);
+  const scrollTop = await subpage.evaluate((d) => d.scrollTop);
   const href = await projectLink.getAttribute('href');
   await projectLink.click();
   await expect(page).toHaveURL(/\/de\/work\/[a-z-]+\/$/);
-  await expect(overlay.locator('#cv-title')).toHaveCount(0);
+  await expect(subpage.locator('#cv-title')).toHaveCount(0);
 
-  // The close button leads back to the CV, at the same place, with focus on the link.
-  await overlay.getByRole('button', { name: 'Projekt schließen' }).click();
+  // The back button leads back to the CV, at the same place, with focus on the link.
+  await subpage.getByRole('button', { name: 'Zurück zum Lebenslauf' }).click();
   await expect(page).toHaveURL(/\/de\/cv\/$/);
-  await expect(overlay.locator('#cv-title')).toBeVisible();
-  await expect(overlay.locator(`#projects a[href="${href}"]`)).toBeFocused();
-  expect(Math.abs((await overlay.evaluate((d) => d.scrollTop)) - scrollTop)).toBeLessThan(2);
+  await expect(subpage.locator('#cv-title')).toBeVisible();
+  await expect(subpage.locator(`#projects a[href="${href}"]`)).toBeFocused();
+  expect(Math.abs((await subpage.evaluate((d) => d.scrollTop)) - scrollTop)).toBeLessThan(2);
 
-  // Back from a project does the same, Escape on the CV then closes the overlay.
-  await overlay.locator('#projects a').first().click();
+  // Back from a project does the same, Escape on the CV then leads home.
+  await subpage.locator('#projects a').first().click();
   await expect(page).toHaveURL(/\/de\/work\/[a-z-]+\/$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/de\/cv\/$/);
-  await expect(overlay.locator('#cv-title')).toBeVisible();
+  await expect(subpage.locator('#cv-title')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(overlay).toBeHidden();
+  await expect(subpage).toBeHidden();
   await expect(page).toHaveURL(/\/de\/(#[a-z-]+)?$/);
 });
 

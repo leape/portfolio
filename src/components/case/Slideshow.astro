@@ -161,7 +161,7 @@ const position = (n: number) =>
 <script>
   /**
    * Progressive enhancement as a custom element, so it also starts for case studies that
-   * the project overlay clones from a <template>.
+   * the subpage screen clones from a <template>.
    */
   class CaseSlideshow extends HTMLElement {
     #index = 0;
@@ -227,7 +227,7 @@ const position = (n: number) =>
         const busy =
           'input, textarea, select, [contenteditable], [role="listbox"], [role="menu"], [role="slider"], [role="radiogroup"]';
         if (active && active !== document.body && active.closest(busy)) return;
-        // Another dialog in front (e.g. the chat) keeps its keys; the project overlay does not.
+        // Another dialog in front (e.g. the chat) keeps its keys.
         const dialog = active?.closest('dialog');
         if (dialog && !dialog.contains(this)) return;
         const all = [...document.querySelectorAll<CaseSlideshow>('case-slideshow[data-ready]')];

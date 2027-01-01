@@ -1,18 +1,24 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CvContent from '../../components/CvContent.astro';
+import SubpageBar from '../../components/SubpageBar.astro';
 import { localeFromParams, localeStaticPaths } from '../../i18n/paths';
-import { t } from '../../i18n/ui';
+import { localizedPath, t } from '../../i18n/ui';
 
 export const getStaticPaths = localeStaticPaths;
 
-// CV page for direct links, no JavaScript and the PDF. On the home page the same content
-// opens in the overlay.
+// CV page for direct links, no JavaScript and the PDF. From the home page the same content
+// slides in from the right (Subpage.astro).
 const locale = localeFromParams(Astro.params);
 ---
 
 <BaseLayout locale={locale} path="/cv/" title={t(locale, 'page.cv')}>
-  <div class="site-container">
+  <SubpageBar
+    locale={locale}
+    name={t(locale, 'page.cv')}
+    href={`${localizedPath(locale, '/')}#about`}
+  />
+  <div class="site-container subpage__body">
     <CvContent locale={locale} />
   </div>
 </BaseLayout>

@@ -85,7 +85,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && 'logoStep' in document.documentElement.dataset) shrinkLogo();
 });
 // Scrolling the page with the chat closed shrinks it as well, after a short distance. The
-// start point moves along while a dialog is open, so closing it (iOS restores the scroll
+// start point moves along while a dialog or subpage is open, so closing it (iOS restores the scroll
 // position then) does not count as scrolling.
 const SHRINK_DISTANCE = 160;
 let scrollStart = window.scrollY;
@@ -93,7 +93,9 @@ window.addEventListener(
   'scroll',
   () => {
     if (!('logoStep' in document.documentElement.dataset)) return;
-    if (document.querySelector('[role="dialog"][data-state="open"], dialog[open]')) {
+    if (
+      document.querySelector('[role="dialog"][data-state="open"], [data-subpage]:not([hidden])')
+    ) {
       scrollStart = window.scrollY;
       return;
     }
@@ -126,22 +128,22 @@ logo?.addEventListener('click', (event) => {
 
 // Pride: the rail and the case study anchor navigation float over the colour bands and
 // take the accent of the band at their middle. Scroll events of the page and of the
-// project overlay.
+// subpage screen.
 const BANDS =
   'main > .site-section, .cv > *, .case > .case__header, .case > .case__hero, .case > .case__section';
 let tocFrame = 0;
 const syncToc = () => {
   tocFrame = 0;
   if (!('pride' in document.documentElement.dataset)) return;
-  const overlay = document.querySelector<HTMLDialogElement>('[data-case-overlay][open]');
+  const subpage = document.querySelector<HTMLElement>('[data-subpage]:not([hidden])');
   for (const floating of document.querySelectorAll<HTMLElement>('[data-case-toc], .rail')) {
     const rect = floating.getBoundingClientRect();
     if (rect.height === 0) continue;
     const middle = rect.top + rect.height / 2;
-    // The rail follows the overlay while it is open, else the page.
-    const scope = floating.matches('.rail') ? (overlay ?? document) : floating.parentElement;
+    // The rail follows the subpage while it is open, else the page.
+    const scope = floating.matches('.rail') ? (subpage ?? document) : floating.parentElement;
     const bands = [...(scope?.querySelectorAll<HTMLElement>(BANDS) ?? [])].filter(
-      (el) => !overlay || floating.matches('[data-case-toc]') || overlay.contains(el),
+      (el) => !subpage || floating.matches('[data-case-toc]') || subpage.contains(el),
     );
     const shown = bands.filter((el) => el.getBoundingClientRect().height > 0);
     const band = shown.filter((el) => el.getBoundingClientRect().top <= middle).at(-1) ?? shown[0];
@@ -156,7 +158,8 @@ const scheduleToc = () => {
 };
 document.addEventListener('scroll', scheduleToc, { capture: true, passive: true });
 window.addEventListener('resize', scheduleToc);
-// The overlay renders its case study on open, and pride can switch on at any time.
+// The subpage renders its content on open, and pride can switch on at any time.
+document.addEventListener('subpagechange', scheduleToc);
 new MutationObserver(scheduleToc).observe(document.documentElement, {
   attributes: true,
   attributeFilter: ['data-pride'],

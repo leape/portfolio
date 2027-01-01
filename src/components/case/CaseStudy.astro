@@ -14,7 +14,7 @@ import { localizedPath, t, type Locale } from '../../i18n/ui';
 /**
  * Case-study body (Requirement 4): benefit title, summary (project, role, key figures), fact sheet, problem,
  * changes, result, role, skills and cross-links. Used by the standalone page and by the
- * full-screen overlay on the home page, so both always show the same content.
+ * subpage screen of the home page, so both always show the same content.
  * Section ids are the evidence anchors of the content model (schema.caseAnchors).
  */
 type Props = { project: Project; locale: Locale };
@@ -523,8 +523,8 @@ const sharedSource =
 
 <script>
   // Anchor navigation (with sub-headings for the building blocks): the section in view is the current one; dots before it are filled
-  // (progress), the current one has a ring, the ones after it are outlined. Works on the page and in the overlay, which
-  // scrolls its own dialog (scroll events are caught in the capture phase).
+  // (progress), the current one has a ring, the ones after it are outlined. Works on the page and in the subpage screen,
+  // which scrolls by itself (scroll events are caught in the capture phase).
   const initToc = (nav: HTMLElement) => {
     if (nav.dataset.tocReady !== undefined) return;
     nav.dataset.tocReady = '';

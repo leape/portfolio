@@ -93,21 +93,22 @@ test('the LeAI button in the rail opens the chat on any page', async ({ page }) 
   await expect(page.getByRole('dialog', { name: 'LeAI' })).toBeVisible();
 });
 
-test('the rail stays visible and usable over the project overlay', async ({ page }) => {
+test('the rail stays visible and usable over the project subpage', async ({ page }) => {
   await page.goto('/de/');
   await page.locator('#work .project-card__link').first().click();
-  await expect(page.locator('.case-overlay')).toBeVisible();
+  await expect(page.locator('[data-subpage]')).toBeVisible();
+  await expect(page.locator('html')).not.toHaveAttribute('data-slide', /.*/);
   const rail = page.getByRole('navigation', { name: 'Hauptnavigation' });
   await expect(rail).toBeVisible();
-  // Rail on top of the overlay: the element at its centre belongs to the rail.
+  // Rail on top of the subpage: the element at its centre belongs to the rail.
   const onTop = await page.locator('.rail__logo').evaluate((el) => {
     const r = el.getBoundingClientRect();
     return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
   });
   expect(onTop).toBe(true);
-  // A section link closes the overlay and jumps there.
+  // A section link closes the subpage and jumps there.
   await rail.getByRole('link', { name: 'Über mich' }).click();
-  await expect(page.locator('.case-overlay')).toBeHidden();
+  await expect(page.locator('[data-subpage]')).toBeHidden();
   await expect(page).toHaveURL(/\/de\/#about$/);
 });
 

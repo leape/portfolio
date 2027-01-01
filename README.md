@@ -10,14 +10,16 @@ being finalised. Still open: the portfolio PDF.
 
 ## How it works
 
-### One-pager with overlays
+### Home page and subpages side by side
 
 The home page has three blocks: work, about (with skills and milestones) and contact. A navigation
-rail sits on the left from 48rem and at the bottom below. Case studies and the CV open as a
-full-screen overlay on the home page. Every case study is rendered at build time into an inert
-`<template>`, so opening one needs no request. The address changes to the case study URL
-(`/<lang>/work/<slug>/`), so it can be shared, and Back closes the overlay. Without JavaScript the
-same links lead to standalone pages.
+rail sits on the left from 48rem and at the bottom below. Case studies and the CV lie on a screen
+to the right of the home page: opening one pushes the home page out to the left, "← Home" at the top
+left, Escape and the browser's Back slide back. Every case study is rendered at build time into an
+inert `<template>`, so opening one needs no request. The address changes to the page's own URL
+(`/<lang>/work/<slug>/`), so it can be shared. The slide uses the View Transitions API; reduced
+motion gets a short fade, and browsers without the API switch instantly. Without JavaScript the same
+links lead to standalone pages with the same bar.
 
 ### LeAI
 
@@ -92,7 +94,8 @@ saved as PDF through the browser's print dialogue. Both use `src/content/cv.yaml
 | Interface texts (labels, buttons), DE and EN | `src/i18n/ui.ts`                   |
 | Schemas and content checks                   | `src/lib/content/`                 |
 | Home page                                    | `src/pages/[lang]/index.astro`     |
-| Case study blocks and overlay                | `src/components/case/`             |
+| Case study blocks                            | `src/components/case/`             |
+| Subpage screen and its slide                 | `src/components/Subpage.astro`     |
 | Interactive React parts (islands)            | `src/islands/`                     |
 | Page frame, meta tags                        | `src/layouts/BaseLayout.astro`     |
 | Inline scripts (hashed for the CSP)          | `src/scripts/inline.ts`            |

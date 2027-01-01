@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 /**
  * Large entry image of the case studies (Lea, 24.12.2026): after the intro, before
  * "Ausgangslage"; heroImage, else cardImage; never the file the first change already shows;
- * the same on the page and in the overlay of the home page.
+ * the same on the page and in the subpage of the home page.
  */
 const CASES = [
   {
@@ -96,19 +96,19 @@ test('the dark scheme shows the dark entry image, the theme switch overrides it'
   await expect(page.locator('[data-case-hero] [data-hero-mode="light"] img')).toBeVisible();
 });
 
-test('the overlay on the home page shows the same entry image before "Ausgangslage"', async ({
+test('the subpage on the home page shows the same entry image before "Ausgangslage"', async ({
   page,
 }) => {
   await page.goto('/de/');
   await page.locator('#work a.project-card__link[href="/de/work/working-with-ai/"]').click();
-  const overlay = page.getByRole('dialog');
-  await expect(overlay).toBeVisible();
-  const hero = overlay.locator('[data-case-hero]');
+  const subpage = page.locator('[data-subpage]');
+  await expect(subpage).toBeVisible();
+  const hero = subpage.locator('[data-case-hero]');
   await expect(hero).toHaveCount(1);
   await expect(hero).toHaveAttribute('data-hero-source', 'hero');
   const next = await hero.evaluate((h) => h.nextElementSibling?.id);
   expect(next).toBe('problem');
-  const img = shown(overlay);
+  const img = shown(subpage);
   await img.scrollIntoViewIfNeeded();
   await expect(img).toHaveJSProperty('complete', true);
   expect(await img.evaluate((i) => (i as HTMLImageElement).currentSrc)).toContain('kdb-hero-de-');

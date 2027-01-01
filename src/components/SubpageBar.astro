@@ -1,0 +1,31 @@
+---
+import { Icon } from '@leape/design-system/ui/icon';
+import { ArrowLeft } from '@leape/design-system/icons';
+import { t, type Locale } from '../i18n/ui';
+
+/**
+ * Top bar of a subpage (Lea, 01.01.2027): the way back to the left and the page's name. On
+ * the home page (Subpage.astro) the way back is a button that slides back; the standalone
+ * pages use a link (`href`), so both look the same after a reload.
+ */
+type Props = { locale: Locale; name?: string; href?: string };
+const { locale, name = '', href } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<div class="subpage__bar">
+  <div class="site-container subpage__bar-inner">
+    <Tag
+      class="subpage__back"
+      {...(href ? { href } : { type: 'button' })}
+      data-subpage-back
+      aria-label={t(locale, 'subpage.backHome')}
+    >
+      <Icon as={ArrowLeft} size="md" />
+      <span data-subpage-back-text>{t(locale, 'nav.home')}</span>
+    </Tag>
+    <p class="subpage__name" data-subpage-name>
+      {name}
+    </p>
+  </div>
+</div>

@@ -11,6 +11,15 @@
      only help the system fallback. Ligatures stay off, code shows as typed. */
   --site-font-mono: 'Fira Code Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --site-container: 72rem;
+  /* One thickness for every underline, and one for hover (Lea, 01.01.2027). */
+  --site-underline: 1px;
+  --site-underline-hover: 2px;
+  /* Chat bubbles in the hero and in LeAI: the corner next to the sender stays pointed. */
+  --site-bubble-radius: 1.25rem;
+  --site-bubble-corner: var(--ds-radius-sm);
+  /* Slide between home and subpages: soft start, long gentle settling. */
+  --site-slide-duration: 760ms;
+  --site-slide-ease: cubic-bezier(0.45, 0.05, 0.1, 1);
   --site-gutter: var(--ds-space-5);
   /* Interactive accent (Input Lea 20.12.2026): purple, used sparingly for interaction
      states and a few highlights. HSL channels like the design system tokens. Both values
@@ -186,12 +195,12 @@ p {
 a {
   color: inherit;
   text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: var(--site-underline);
 }
 
 a:hover {
   text-decoration-color: hsl(var(--site-accent));
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--site-underline-hover);
 }
 
 a:focus-visible {
@@ -281,14 +290,14 @@ video {
   transform: none;
 }
 
-/* Navigation rail (Input Lea 20.12.2026): floating, always visible, also over the
-   project overlay. Vertical on the left from 48rem, a bar at the bottom below. */
+/* Navigation rail (Input Lea 20.12.2026): floating, always visible, also over
+   the subpages. Vertical on the left from 48rem, a bar at the bottom below. */
 
 :root {
   --rail-space: 6.5rem;
   --rail-bottom: 5rem;
   --rail-layer: calc(var(--ds-layer-modal) - 2);
-  --overlay-layer: calc(var(--ds-layer-modal) - 4);
+  --subpage-layer: calc(var(--ds-layer-modal) - 4);
 }
 
 body.has-rail {
@@ -870,7 +879,8 @@ body.has-rail {
   border-color: hsl(var(--foreground) / 0.4);
 }
 
-.project-card:focus-within {
+/* Keyboard only: a clicked card slides out without a ring (Lea, 01.01.2027). */
+.project-card:has(.project-card__link:focus-visible) {
   outline: var(--ds-focus-outline);
   outline-offset: var(--ds-focus-ring-offset);
 }
@@ -1633,7 +1643,7 @@ body.has-rail {
 .chat__message {
   max-width: 85%;
   padding: var(--ds-space-3) var(--ds-space-4);
-  border-radius: var(--ds-radius-lg);
+  border-radius: var(--site-bubble-radius);
 }
 
 .chat__message p {
@@ -1641,10 +1651,12 @@ body.has-rail {
 }
 
 .chat__message--leai {
+  border-end-start-radius: var(--site-bubble-corner);
   background: hsl(var(--muted));
 }
 
 .chat__message--user {
+  border-end-end-radius: var(--site-bubble-corner);
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
 }
@@ -2326,7 +2338,7 @@ a.cv__contact-item:not([href]) {
     display: none;
   }
 }
-/* Case study (Requirement 4), on its own page and in the overlay */
+/* Case study (Requirement 4), on its own page and in the subpage screen */
 
 .case-page {
   padding-block: var(--ds-space-10);
@@ -3939,49 +3951,85 @@ a.cv__contact-item:not([href]) {
   font-weight: var(--ds-weight-semibold);
 }
 
-/* Full-screen project overlay (Input Lea 20.12.2026) */
+/* The screen to the right of the home page (Lea, 01.01.2027; Subpage.astro): case studies and
+   the CV. It fills the viewport and scrolls by itself, so the home page keeps its place. */
 
-.case-overlay {
+.subpage {
   position: fixed;
   inset: 0;
-  z-index: var(--overlay-layer);
-  padding-bottom: calc(var(--rail-bottom) + var(--ds-safe-bottom)) !important;
-  width: 100%;
-  max-width: none;
+  z-index: var(--subpage-layer);
   height: 100vh;
   height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  padding-bottom: calc(var(--rail-bottom) + var(--ds-safe-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
 
+.subpage:focus {
+  outline: none;
+}
+
 @media (min-width: 48rem) {
-  .case-overlay {
-    padding-bottom: 0 !important;
-    padding-inline-start: var(--rail-space) !important;
+  .subpage {
+    padding-bottom: 0;
+    padding-inline-start: var(--rail-space);
   }
 }
 
-.case-overlay[open] {
-  animation: case-overlay-in var(--ds-duration-moderate) var(--ds-ease-standard);
+/* The slide (src/lib/screen-slide.ts): the subpage moves by a full width. The home page to
+   its left moves a little slower and lies below it, which gives the movement some depth
+   (Lea, 01.01.2027: smoother, more organic). The rail has its own layer and stays in place.
+   "fade" (reduced motion) keeps the default cross-fade. */
+:root[data-slide] .rail {
+  view-transition-name: rail;
 }
-
-@keyframes case-overlay-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(1.5rem * var(--ds-motion-space)));
-  }
-}
-
-:root[data-motion='off'] .case-overlay[open] {
+:root[data-slide]::view-transition-group(rail) {
+  z-index: 1;
   animation: none;
 }
-/* Switching projects inside the overlay, e.g. between the DB chapters: the entry image fades
+:root[data-slide]::view-transition-old(rail) {
+  display: none;
+}
+:root[data-slide]::view-transition-new(rail) {
+  animation: none;
+}
+:root[data-slide='fade']::view-transition-group(root) {
+  animation-duration: var(--ds-duration-fast);
+}
+:root:is([data-slide='forward'], [data-slide='back'])::view-transition-old(root),
+:root:is([data-slide='forward'], [data-slide='back'])::view-transition-new(root) {
+  animation: screen-slide var(--site-slide-duration) var(--site-slide-ease) both;
+  mix-blend-mode: normal;
+}
+/* The screen on the right, coming in or going out, lies on top. */
+:root[data-slide='forward']::view-transition-new(root),
+:root[data-slide='back']::view-transition-old(root) {
+  z-index: 1;
+}
+:root[data-slide='forward']::view-transition-new(root) {
+  --slide-from: 100%;
+}
+:root[data-slide='back']::view-transition-old(root) {
+  --slide-to: 100%;
+}
+:root[data-slide='forward']::view-transition-old(root) {
+  --slide-to: -60%;
+}
+:root[data-slide='back']::view-transition-new(root) {
+  --slide-from: -60%;
+}
+@keyframes screen-slide {
+  from {
+    transform: translate3d(var(--slide-from, 0), 0, 0);
+  }
+  to {
+    transform: translate3d(var(--slide-to, 0), 0, 0);
+  }
+}
+
+/* Switching projects inside the subpage, e.g. between the DB chapters: the entry image fades
    in instead of appearing at once (Lea, 28.12.2026). Opacity only, without movement, so it
    stays for reduced motion like the other fades; motion "off" turns it off. */
 .case__hero[data-hero-fade] {
@@ -4003,7 +4051,7 @@ a.cv__contact-item:not([href]) {
   opacity: 1;
 }
 
-.case-overlay__bar {
+.subpage__bar {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -4012,25 +4060,79 @@ a.cv__contact-item:not([href]) {
   padding-top: var(--ds-safe-top);
 }
 
-.case-overlay__bar-inner {
+.subpage__bar-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ds-space-4);
+  gap: var(--ds-space-6);
   padding-block: var(--ds-space-2);
 }
 
-.case-overlay__name {
-  margin: 0;
+/* The lines of the bar and the footer run to the left edge, behind the rail. */
+@media (min-width: 48rem) {
+  .has-rail .site-footer,
+  .subpage__bar {
+    margin-inline-start: calc(-1 * var(--rail-space));
+    padding-inline-start: var(--rail-space);
+  }
+}
+
+/* The way back to the left; the arrow moves that way on hover. */
+.subpage__back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: var(--ds-control-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-weight: var(--ds-weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.case-overlay__body {
-  padding-block: var(--ds-space-10);
+.subpage__back:hover {
+  color: hsl(var(--site-accent));
 }
 
-/* The overlay bar already names the project. */
-.case-overlay .case__eyebrow {
+.subpage__back:focus-visible {
+  outline: var(--ds-focus-outline);
+  outline-offset: var(--ds-focus-ring-offset);
+  border-radius: var(--ds-radius-sm);
+}
+
+.subpage__back .ds-icon {
+  transition: transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.subpage__back:hover .ds-icon {
+  transform: translateX(calc(-0.25rem * var(--ds-motion-space)));
+}
+
+.subpage__name {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--ds-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subpage__body {
+  padding-block: var(--ds-space-12) var(--ds-space-10);
+}
+
+/* The body already has the space above. */
+.subpage__body .cv__header {
+  padding-top: 0;
+}
+
+/* The bar already names the project. */
+.subpage__body .case__eyebrow {
   display: none;
 }
 
@@ -4301,7 +4403,8 @@ a.cv__contact-item:not([href]) {
   max-width: 34rem;
   margin: 0 0 var(--ds-space-5) calc(-1 * var(--sender-under-bubble));
   padding: var(--ds-space-4) var(--ds-space-5);
-  border-radius: 1.25rem 1.25rem 1.25rem var(--ds-radius-sm);
+  border-radius: var(--site-bubble-radius);
+  border-end-start-radius: var(--site-bubble-corner);
   background: hsl(var(--site-accent-soft));
   color: hsl(var(--foreground));
 }
@@ -4527,11 +4630,14 @@ a.cv__contact-item:not([href]) {
   margin-top: var(--ds-space-8);
   font-weight: var(--ds-weight-semibold);
   text-decoration: none;
-  border-bottom: 2px solid hsl(var(--site-accent));
-  padding-bottom: 0.125rem;
+  border-bottom: var(--site-underline) solid hsl(var(--site-accent));
+  padding-bottom: 0.25rem;
 }
 
 .block__action:hover {
+  border-bottom-width: var(--site-underline-hover);
+  /* The thicker line grows inwards, so nothing below moves. */
+  padding-bottom: calc(0.25rem + var(--site-underline) - var(--site-underline-hover));
   color: hsl(var(--site-accent));
 }
 
@@ -5086,16 +5192,7 @@ button.skill-chip[aria-pressed='true'] {
 }
 
 /* Case header rhythm (Input Lea 20.12.2026): project name and chapters belong together, then
-   clear steps to the title and from the title to the content. Same on the page and in the
-   overlay. */
-.case-page {
-  padding-block: var(--ds-space-16, 4rem) var(--ds-space-10);
-}
-
-.case-overlay__body {
-  padding-top: var(--ds-space-12);
-}
-
+   clear steps to the title and from the title to the content. */
 .case__eyebrow {
   margin-bottom: var(--ds-space-3);
 }
@@ -5642,11 +5739,11 @@ picture.case__visual-picture--dark {
   --site-hint: var(--ds-gray-600);
 }
 :root[data-pride] body,
-:root[data-pride] .case-overlay {
+:root[data-pride] .subpage {
   background: hsl(var(--pride-violet));
 }
-/* The overlay bar is inset from the rail; its colour runs to both edges. */
-:root[data-pride] .case-overlay__bar {
+/* The subpage bar is inset from the rail; its colour runs to both edges. */
+:root[data-pride] .subpage__bar {
   /* A border-image replaces the border, so the bottom line is part of the image; width 0
      lets the image cover the border strip too. */
   border-image: linear-gradient(
@@ -5668,7 +5765,7 @@ picture.case__visual-picture--dark {
   background: hsl(var(--border));
 }
 /* Colour bands, top to bottom in flag order: the sections of the home page, the CV and the
-   case studies (also in the project overlay); the footer continues with blue. Each band
+   case studies (also in the subpage screen); the footer continues with blue. Each band
    sets its tokens: background, decorative line (--border) and adaptive accent. The band
    runs full width through a border-image outset, which paints outside the box without
    widening the page or clipping popovers (ink overflow only) and also covers the contrast
@@ -5688,13 +5785,20 @@ picture.case__visual-picture--dark {
   border-image: linear-gradient(hsl(var(--pride-bg)) 0 0) 1 / var(--ds-space-6) 100vmax /
     var(--ds-space-6) 100vmax;
 }
-/* The first band reaches up to the page top (or the overlay bar), the last one down to the
+/* The first band reaches up to the page top (or the subpage bar), the last one down to the
    footer, over the page padding. */
 :root[data-pride] .case > .case__header {
   border-image-outset: 100vmax 100vmax 0;
 }
 :root[data-pride] .case > .case__section:last-child:not(.case__section--tinted) {
   border-image-outset: 0 100vmax 100vmax;
+}
+/* The same for the CV: its bands cover the padding of .subpage__body. */
+:root[data-pride] .subpage__body > .cv > :first-child {
+  border-image-outset: var(--ds-space-12) 100vmax 0;
+}
+:root[data-pride] .subpage__body > .cv > :last-child {
+  border-image-outset: 0 100vmax var(--ds-space-10);
 }
 :root[data-pride] main > .site-section:nth-of-type(6n + 1),
 :root[data-pride] .cv > :nth-child(6n + 1),
@@ -5748,7 +5852,7 @@ picture.case__visual-picture--dark {
 :root[data-pride] .site-footer {
   --border: var(--pride-blue-line);
   --site-accent: var(--pride-blue-accent);
-  /* The top line is part of the image, as in the overlay bar. */
+  /* The top line is part of the image, as in the subpage bar. */
   border-image: linear-gradient(
       hsl(var(--pride-blue-line)) var(--ds-border-width),
       hsl(var(--pride-blue)) var(--ds-border-width)

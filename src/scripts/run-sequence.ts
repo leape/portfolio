@@ -9,7 +9,7 @@
  * progress or a line being typed) and are done when the next item shows.
  *
  * A custom element, like <case-slideshow>, so it also starts in case studies the project
- * overlay clones from a <template>. States: static (end state, no control), ready (armed,
+ * subpage clones from a <template>. States: static (end state, no control), ready (armed,
  * waiting), playing, paused, done. The host carries the control labels as
  * `data-label-pause`, `data-label-resume` and `data-label-replay`.
  *

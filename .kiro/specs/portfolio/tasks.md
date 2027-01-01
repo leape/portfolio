@@ -96,6 +96,7 @@ Jeder Schritt endet in lauffähigem Code. Unteraufgaben mit `*` sind optionale T
 
   - [x] 5.5 Projekt-Overlay (Input Lea 20.12.2026): Case Studies öffnen auf der Startseite in einem Overlay über volle Höhe und Breite, mit X schließbar. Escape und der Zurück-Button schließen ebenfalls. Die Adresse wechselt auf die Case-Study-URL, die Inhalte kommen aus vorgerenderten `<template>`s. Querverlinkungen (`related`), „Alle Projekte“ und Lebenslauf am Ende jeder Case Study, ohne JavaScript normale Seiten. Tests in `tests/e2e/case.spec.ts`
     - Stand: Auch der CV öffnet im Overlay. Ein Projekt, das aus dem CV geöffnet wurde, kehrt beim Schließen zum CV zurück.
+    - Umbau (Input Lea 01.01.2027): Statt des Overlays liegt rechts neben der Startseite ein zweiter Screen (`Subpage.astro`). Öffnen schiebt die Startseite nach links hinaus, „← Startseite“ (bzw. „← Lebenslauf“), Escape und der Zurück-Button schieben zurück. Kein X mehr. Die Einzelseiten haben dieselbe Leiste.
     - _Requirements: 4.1–4.6_
 
   - [x] 5.6 Navigation-Rail (Input Lea 20.12.2026): schwebende Navigation mit Logo, Sprungmarken, LeAI-Button und Einstellungs-Icon für Sprache und Farbschema, auch über dem Overlay. Dafür öffnet das Overlay nicht modal, und der Rest der Seite ist `inert`. LeAI hat einen einzigen Dialog in der Rail, den der Prompt auf der Startseite per Event öffnet. Der Abschnitt Projekte beginnt direkt mit dem Fokusprojekt. Tests in `tests/e2e/rail.spec.ts`

@@ -381,25 +381,25 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test('the visuals work in the overlay on the home page without errors', async ({ page }) => {
+test('the visuals work in the subpage on the home page without errors', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/de/');
   await page.locator('#work .project-card__link').first().click();
-  const overlay = page.getByRole('dialog');
-  await expect(overlay).toBeVisible();
-  const change = overlay.locator('#change-1');
+  const subpage = page.locator('[data-subpage]');
+  await expect(subpage).toBeVisible();
+  const change = subpage.locator('#change-1');
   await hydrated(change);
   await pick(page, change, 'data-mode', 'light', 'dark');
   await expect(change.getByTestId('foundation-surface')).toHaveAttribute('data-mode', 'dark');
-  // Escape in a popover closes only the popover, not the overlay.
+  // Escape in a popover closes only the popover, not the subpage.
   await change.getByRole('button', { name: 'data-mode: dark', exact: true }).focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
   await expect(change.getByRole('listbox')).toHaveCount(0);
-  await expect(overlay).toBeVisible();
+  await expect(subpage).toBeVisible();
 
   // The slideshow starts in the cloned case study too.
-  const show = overlay.locator('#change-3 .slideshow');
+  const show = subpage.locator('#change-3 .slideshow');
   await show.scrollIntoViewIfNeeded();
   await show.getByRole('button', { name: 'Nächstes Bild' }).click();
   await expect(show.locator('[data-slideshow-slide]').nth(1)).toHaveAttribute(

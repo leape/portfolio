@@ -102,8 +102,8 @@ const ogLocale = (l: Locale) => (l === 'de' ? 'de_DE' : 'en_GB');
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <!-- Full-screen layers that must not become inert with main (project overlay). -->
-    <slot name="overlay" />
+    <!-- The screen to the right of the home page; must not become inert with main. -->
+    <slot name="subpage" />
     {!bare && <SiteFooter locale={locale} />}
     {!bare && (
       <PlayToast

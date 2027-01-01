@@ -8,7 +8,7 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import TidesCard from '../../components/TidesCard.astro';
 import ProjectName from '../../components/ProjectName.astro';
 import LeAI from '../../components/LeAI.astro';
-import ProjectOverlay from '../../components/case/ProjectOverlay.astro';
+import Subpage from '../../components/Subpage.astro';
 import SkillExplorer from '../../islands/SkillExplorer';
 import portrait from '../../assets/cv/lea-portrait-square.jpg';
 import { emphasis } from '../../lib/emphasis';
@@ -255,7 +255,7 @@ const milestones = [
     </div>
   </section>
 
-  <ProjectOverlay slot="overlay" locale={locale} />
+  <Subpage slot="subpage" locale={locale} />
 </BaseLayout>
 
 <script>

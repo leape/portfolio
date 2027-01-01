@@ -401,9 +401,9 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test('the video works in the project overlay on the home page', async ({ page }) => {
+test('the video works in the project subpage on the home page', async ({ page }) => {
   const errors = watchErrors(page);
-  // A real case study in the overlay: STIHL direct, change 2, a gallery whose second slide is a
+  // A real case study in the subpage: STIHL direct, change 2, a gallery whose second slide is a
   // video (Lea, 28.12.2026). Its H.264 clips are answered with the placeholder WebM, which
   // Playwright's Chromium can play.
   await page.route(/\/[^/]*\.mp4$/, (route) =>
@@ -419,9 +419,9 @@ test('the video works in the project overlay on the home page', async ({ page })
   );
   await page.goto('/de/');
   await page.locator('#work .project-card__link[href="/de/work/stihl-direct/"]').click();
-  const overlay = page.getByRole('dialog');
-  await expect(overlay).toBeVisible();
-  const figure = overlay.locator('#change-2 .case__visual--images');
+  const subpage = page.locator('[data-subpage]');
+  await expect(subpage).toBeVisible();
+  const figure = subpage.locator('#change-2 .case__visual--images');
   await figure.evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await figure.hover();
   await figure.locator('[data-slideshow-next]').click();

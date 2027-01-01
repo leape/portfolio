@@ -11,7 +11,7 @@ import { locales, localizedPath, t, type Locale } from '../i18n/ui';
  * a bar at the bottom below. Order: logo → sections of the home page → LeAI → language
  * and colour scheme behind one icon. Only anchors of the one-page home, no pages mixed
  * in (the CV is reached from About, the footer and LeAI). Stays visible over the
- * project overlay.
+ * subpages.
  */
 type Props = { locale: Locale; path: string };
 const { locale, path } = Astro.props;
@@ -96,7 +96,7 @@ const items = [
   };
 
   // The hash follows the section in view (Input Lea 20.12.2026). replaceState adds no
-  // history entries, so Back still leaves the page. Not while the project overlay owns
+  // history entries, so Back still leaves the page. Not while a subpage owns
   // the URL, and a hash pointing into the current section (e.g. #skills in #about) stays.
   const homePath = location.pathname;
   const syncHash = (current: HTMLElement | undefined) => {

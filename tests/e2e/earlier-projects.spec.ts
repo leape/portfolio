@@ -28,7 +28,7 @@ for (const lang of ['de', 'en'] as const) {
     expect(hrefs.sort()).toEqual(earlier.map((s) => `/${lang}/work/${s}/`).sort());
     await expect(page.locator('template[data-case="stihl-direct"]')).toHaveCount(1);
     for (const slug of hidden) {
-      // No card, no overlay template, no link from skills or other case studies.
+      // No card, no subpage template, no link from skills or other case studies.
       await expect(page.locator(`a[href*="${slug}"]`)).toHaveCount(0);
       await expect(page.locator(`template[data-case="${slug}"]`)).toHaveCount(0);
     }
