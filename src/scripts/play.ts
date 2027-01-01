@@ -127,7 +127,7 @@ logo?.addEventListener('click', (event) => {
 });
 
 // Pride: the rail and the case study anchor navigation float over the colour bands and
-// take the accent of the band at their middle. Scroll events of the page and of the
+// take the hue and accent of the band at their middle. Scroll events of the page and of the
 // subpage screen.
 const BANDS =
   'main > .site-section, .cv > *, .case > .case__header, .case > .case__hero, .case > .case__section';
@@ -149,6 +149,7 @@ const syncToc = () => {
     const band = shown.filter((el) => el.getBoundingClientRect().top <= middle).at(-1) ?? shown[0];
     if (!band) continue;
     const style = getComputedStyle(band);
+    floating.style.setProperty('--pride-float-hue', style.getPropertyValue('--pride-hue'));
     floating.style.setProperty('--pride-float-accent', style.getPropertyValue('--site-accent'));
     floating.style.setProperty('--pride-float-soft', style.getPropertyValue('--site-accent-soft'));
   }

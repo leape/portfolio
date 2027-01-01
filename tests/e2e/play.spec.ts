@@ -175,6 +175,49 @@ test.describe('pride colour scheme', () => {
     await expect(root).toHaveAttribute('data-theme', 'dark');
   });
 
+  for (const path of ['/de/', '/de/cv/', '/de/work/working-with-ai/']) {
+    test(`derives text, surfaces and lines from the band hue on ${path}`, async ({ page }) => {
+      await page.addInitScript(() =>
+        localStorage.setItem(
+          'play',
+          JSON.stringify({ on: true, unlocked: true, pride: true, found: [] }),
+        ),
+      );
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('data-pride', '');
+      const result = await page.evaluate(() => {
+        const bands = document.querySelectorAll<HTMLElement>(
+          'main > .site-section, .cv > *, .case > .case__header, .case > .case__section, .rail, .site-footer',
+        );
+        const tokens = [
+          '--background',
+          '--foreground',
+          '--muted',
+          '--muted-foreground',
+          '--primary',
+          '--input',
+          '--border',
+          '--ds-tone',
+        ];
+        const neutral: string[] = [];
+        for (const band of bands) {
+          const style = getComputedStyle(band);
+          for (const token of tokens) {
+            const saturation = Number.parseFloat(style.getPropertyValue(token).split(' ')[1] ?? '');
+            if (!(saturation >= 30)) neutral.push(`${band.className}: ${token}`);
+          }
+        }
+        return { bands: bands.length, neutral };
+      });
+      expect(result.bands).toBeGreaterThan(2);
+      expect(result.neutral).toEqual([]);
+      const contrast = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(contrast.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))).toEqual(
+        [],
+      );
+    });
+  }
+
   for (const scheme of ['light', 'dark'] as const) {
     test(`has no axe violations (system ${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
