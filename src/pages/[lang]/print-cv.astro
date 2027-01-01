@@ -47,7 +47,9 @@ const languages = cv.languages.map((l) => `${l.language[locale]}: ${l.level[loca
 <BaseLayout locale={locale} path="/print-cv/" title={t(locale, 'page.printCv')} noindex bare>
   <div class="print-cv">
     <p class="print-cv__screen-only">
-      <a href={localizedPath(locale, '/cv/')}>{t(locale, 'cv.backToCv')}</a>
+      <a class="ds-link" href={localizedPath(locale, '/cv/')}>
+        {t(locale, 'cv.backToCv')}
+      </a>
       {' · '}
       {t(locale, 'cv.printHint')}
     </p>

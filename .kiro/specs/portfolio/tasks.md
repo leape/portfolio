@@ -30,7 +30,7 @@ Jeder Schritt endet in lauffähigem Code. Unteraufgaben mit `*` sind optionale T
     - _Requirements: 10.6_
 
 - [ ] 2. Design System erweitern (im Repo `design-system`, neues Tag `v0.2.0`)
-  - Stand: Im Design System ist noch nichts davon umgesetzt, das Portfolio nutzt weiter `v0.1.0`. Die Bausteine liegen vorerst im Portfolio: Display-Schrift `--site-font-display` (Bricolage Grotesque), Container `--site-container` in `src/styles/site.css` und `src/components/MetricValue.astro`. Offen ist, ob sie ins Design System wandern.
+  - Stand: Im Design System ist noch nichts davon umgesetzt, das Portfolio nutzt `v0.3.0` (Link, Loader, Popover-Fläche, Tooltip). Die Bausteine liegen vorerst im Portfolio: Display-Schrift `--site-font-display` (Bricolage Grotesque), Container `--site-container` in `src/styles/site.css` und `src/components/MetricValue.astro`. Offen ist, ob sie ins Design System wandern.
   - [ ] 2.1 Typografie-Tokens ergänzen: Die Stufen `--ds-text-xs` bis `--ds-text-3xl`, Gewichte, Zeilenhöhen und Laufweiten gibt es schon. Es fehlen größere Display-Stufen für Hero und Case-Study-Titel, mobile first, mit Vorschlag zur Abstimmung mit Lea
     - _Requirements: 9.1, 9.2, 9.5_
   - [ ] 2.2 Layout-Tokens: Container-Breiten und Abschnittsabstände

@@ -50,7 +50,13 @@ export default function SkillExplorer({ fields, labels }: Props) {
             <dt>{field.label}</dt>
             {field.skills.map((skill) => (
               <dd key={skill.id}>
-                {skill.href ? <a href={skill.href}>{skill.label}</a> : skill.label}
+                {skill.href ? (
+                  <a className="ds-link" href={skill.href}>
+                    {skill.label}
+                  </a>
+                ) : (
+                  skill.label
+                )}
                 {skill.context ? `: ${skill.context}` : ''}
               </dd>
             ))}

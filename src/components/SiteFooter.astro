@@ -67,13 +67,19 @@ const social = [
     <div class="site-footer__nav">
       <ul class="site-footer__links" role="list">
         <li>
-          <a href={localizedPath(locale, '/cv/')}>{t(locale, 'page.cv')}</a>
+          <a class="ds-link" href={localizedPath(locale, '/cv/')}>
+            {t(locale, 'page.cv')}
+          </a>
         </li>
         <li>
-          <a href={localizedPath(locale, '/imprint/')}>{t(locale, 'footer.imprint')}</a>
+          <a class="ds-link" href={localizedPath(locale, '/imprint/')}>
+            {t(locale, 'footer.imprint')}
+          </a>
         </li>
         <li>
-          <a href={localizedPath(locale, '/privacy/')}>{t(locale, 'footer.privacy')}</a>
+          <a class="ds-link" href={localizedPath(locale, '/privacy/')}>
+            {t(locale, 'footer.privacy')}
+          </a>
         </li>
       </ul>
       {social.length > 0 && (

@@ -3,15 +3,15 @@ import type { HTMLAttributes } from 'astro/types';
 import { externalAttrs, isExternal } from '../lib/external';
 import { t, type Locale } from '../i18n/ui';
 /**
- * Text link. External targets open in a new tab and say so to screen readers; internal
- * links render as a plain <a>.
+ * Text link in the design system's link style. External targets open in a new tab and say so
+ * to screen readers. An own `class` replaces the link style, e.g. for a pill.
  */
 type Props = HTMLAttributes<'a'> & { href: string; locale: Locale };
-const { href, locale, ...rest } = Astro.props;
+const { href, locale, class: className = 'ds-link', ...rest } = Astro.props;
 const external = isExternal(href);
 ---
 
-<a href={href} {...rest} {...externalAttrs(href)}>
+<a class={className} href={href} {...rest} {...externalAttrs(href)}>
   <slot />
-  {external && <span class="visually-hidden"> ({t(locale, 'link.newTab')})</span>}
+  {external && <span class="ds-link-hint"> ({t(locale, 'link.newTab')})</span>}
 </a>

@@ -158,7 +158,9 @@ const [roleFirst, ...roleRest] = profile.role[locale].split(' · ');
                   {project.chapters.map((chapter) => (
                     <li>
                       <h4 class="cv__chapter-title">
-                        <a href={chapter.href}>{chapter.title}</a>
+                        <a class="ds-link" href={chapter.href}>
+                          {chapter.title}
+                        </a>
                       </h4>
                       <p>{chapter.responsibility}</p>
                     </li>
@@ -169,7 +171,9 @@ const [roleFirst, ...roleRest] = profile.role[locale].split(' · ');
               project.chapters.map((chapter) => (
                 <>
                   <h3 class="cv__title">
-                    <a href={chapter.href}>{chapter.title}</a>
+                    <a class="ds-link" href={chapter.href}>
+                      {chapter.title}
+                    </a>
                   </h3>
                   <p>{chapter.responsibility}</p>
                 </>

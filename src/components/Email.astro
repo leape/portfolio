@@ -5,10 +5,11 @@ import { hideEmail, splitEmail } from '../lib/email';
  * non-clickable fallback "hallo [at] lea-perchermeier.de" in an <a> without href. The
  * script below sets the real address and the mailto link in the browser, so with
  * JavaScript it looks and behaves like a normal link (also in the printed PDF).
- * The default slot goes before the address (e.g. an icon).
+ * The default slot goes before the address (e.g. an icon). An own `class` replaces the
+ * design system's link style.
  */
 type Props = { email: string; class?: string };
-const { email, class: className } = Astro.props;
+const { email, class: className = 'ds-link' } = Astro.props;
 const { user, domain } = splitEmail(email);
 ---
 

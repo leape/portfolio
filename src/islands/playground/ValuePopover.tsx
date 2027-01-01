@@ -14,7 +14,8 @@ type Props = {
 
 /**
  * An attribute value in the code panel that opens a list of the other values (Input Lea
- * 21.12.2026). The design system has no popover, so this is a small listbox popover: the
+ * 21.12.2026). A listbox of its own: the design system's Popover has no option list, and its
+ * Select is a form field, too large for a value within a line of code. The
  * trigger has aria-expanded, arrow keys, Home and End move through the options, Enter or
  * Space picks one, Escape and Tab close, and the focus returns to the trigger. Spans,
  * not a list, because the popover sits inside <pre>, which only allows phrasing content.

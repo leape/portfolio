@@ -9,6 +9,7 @@ import {
 import { Icon } from '@leape/design-system/ui/icon';
 import { IconButton } from '@leape/design-system/ui/icon-button';
 import { Input } from '@leape/design-system/ui/input';
+import { Loader } from '@leape/design-system/ui/loader';
 import WithTooltip from './ui/WithTooltip';
 import { COMMAND_EVENT, findEgg, readPlayState, resetEggs, type PlayCommand } from '../lib/play';
 import { EGGS } from '../lib/play/state';
@@ -950,11 +951,7 @@ export default function LeAIChat({
               {leaiAvatar}
               <div className="chat__message chat__message--leai">
                 <span className="visually-hidden">{labels.typing}</span>
-                <span className="chat__dots" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </span>
+                <Loader variant="dots" className="chat__dots" />
               </div>
             </div>
           )}
