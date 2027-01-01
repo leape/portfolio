@@ -197,7 +197,7 @@ function useTouchLandscape(): boolean {
  * accessible name, hidden like the long placeholder (R2.9).
  */
 function ChipLabel({ label, short }: { label: string; short?: string | undefined }) {
-  if (!short || short === label) return <>{label}</>;
+  if (!short || short === label) return <span className="suggestion-chip__label">{label}</span>;
   return (
     <>
       <span className="suggestion-chip__long">{label}</span>

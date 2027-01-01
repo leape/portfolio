@@ -305,6 +305,15 @@ describe('entry questions (44.1, R2.9)', () => {
       expect(answers.find((a) => a.id === id)?.short, id).toBeDefined();
     }
   });
+  it('have a short chip text wherever the question is too long for a phone', () => {
+    // 33 characters fit the chat on a 320px screen; out-of-scope answers are never offered.
+    for (const a of bundle.leai.answers.filter((x) => !x.outOfScope)) {
+      for (const lang of ['de', 'en'] as const) {
+        const chip = a.short?.[lang] ?? a.question[lang];
+        expect(chip.length, `${a.id} ${lang}: ${chip}`).toBeLessThanOrEqual(33);
+      }
+    }
+  });
   it('link outside the site only to the public DB UX Design System (R3.4, R4.7)', () => {
     const external = bundle.leai.answers
       .flatMap((a) => a.links)

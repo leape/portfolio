@@ -211,6 +211,7 @@ answers:
 
   - id: leadership
     question: { de: Hast du Führungserfahrung?, en: Do you have leadership experience? }
+    short: { de: Hast du Führungserfahrung?, en: Any leadership experience? }
     variants:
       de:
         [
@@ -255,6 +256,7 @@ answers:
         de: Was unterscheidet die Arbeit in der Agentur von der bei der DB?,
         en: How does agency work differ from your work at DB?,
       }
+    short: { de: Agentur und DB im Vergleich?, en: Agency and DB compared? }
     variants:
       de:
         [
@@ -422,6 +424,7 @@ answers:
   - id: experience
     question:
       { de: Wie lange arbeitest du schon im Design?, en: How long have you worked in design? }
+    short: { de: Wie lange schon im Design?, en: How long in design? }
     variants:
       de:
         [
@@ -463,6 +466,7 @@ answers:
         de: Hast du an Erweiterungen des DB Design System mitgearbeitet?,
         en: Did you work on extensions of the DB Design System?,
       }
+    short: { de: Arbeit an Erweiterungen?, en: Work on extensions? }
     variants:
       de:
         [
@@ -555,6 +559,7 @@ answers:
         de: Was war dein Beitrag zum Design System?,
         en: What was your contribution to the design system?,
       }
+    short: { de: Was war dein Beitrag?, en: What did you contribute? }
     variants:
       de:
         [
@@ -595,6 +600,7 @@ answers:
     question:
       de: 'Wie baust du eine Figma-Library, die dem Code entspricht?'
       en: How do you build a Figma library that matches the code?
+    short: { de: Figma-Library passend zum Code?, en: Matching Figma and code? }
     variants:
       de:
         [
@@ -639,6 +645,7 @@ answers:
 
   - id: tokens
     question: { de: Wie arbeitest du mit Design Tokens?, en: How do you work with design tokens? }
+    short: { de: Wie nutzt du Design Tokens?, en: How do you use tokens? }
     variants:
       de:
         [
@@ -700,6 +707,7 @@ answers:
         de: Wie funktioniert Theming im DB Design System?,
         en: How does theming work in the DB Design System?,
       }
+    short: { de: Wie funktioniert Theming?, en: How does theming work? }
     variants:
       de:
         [
@@ -756,6 +764,7 @@ answers:
   - id: collaboration
     question:
       { de: Wie arbeitest du mit der Entwicklung zusammen?, en: How do you work with development? }
+    short: { de: Wie arbeitest du mit Devs?, en: How do you work with devs? }
     variants:
       de:
         [
@@ -844,6 +853,7 @@ answers:
   - id: docs
     question:
       { de: Wie dokumentierst du ein Design System?, en: How do you document a design system? }
+    short: { de: Wie dokumentierst du?, en: How do you document? }
     variants:
       de:
         [
@@ -888,6 +898,7 @@ answers:
   - id: accessibility
     question:
       { de: Wie berücksichtigst du Barrierefreiheit?, en: How do you approach accessibility? }
+    short: { de: Und Barrierefreiheit?, en: What about accessibility? }
     variants:
       de:
         [
@@ -934,6 +945,7 @@ answers:
   - id: planning
     question:
       { de: Wie organisierst du die Arbeit im Team?, en: How do you organise the team’s work? }
+    short: { de: Wie organisierst du Teamarbeit?, en: How do you organise teamwork? }
     variants:
       de:
         [
@@ -981,6 +993,7 @@ answers:
         de: Wie priorisierst du Features in einem Design System?,
         en: How do you prioritise features in a design system?,
       }
+    short: { de: Wie priorisierst du Features?, en: How do you prioritise? }
     variants:
       de:
         [
@@ -1027,6 +1040,7 @@ answers:
         de: Wie misst du den Erfolg eines Design Systems?,
         en: How do you measure a design system’s success?,
       }
+    short: { de: Wie misst du den Erfolg?, en: How do you measure success? }
     variants:
       de:
         [
@@ -1075,6 +1089,7 @@ answers:
         de: Wie treibst du die Adoption eines Design Systems voran?,
         en: How do you drive adoption of a design system?,
       }
+    short: { de: Wie förderst du die Adoption?, en: How do you drive adoption? }
     variants:
       de:
         [
@@ -1117,6 +1132,7 @@ answers:
 
   - id: design-review
     question: { de: Wie führst du Design Reviews durch?, en: How do you run design reviews? }
+    short: { de: Wie laufen Design Reviews?, en: How do you run reviews? }
     variants:
       de:
         [
@@ -1155,6 +1171,7 @@ answers:
 
   - id: component-process
     question: { de: Wie entsteht bei dir eine Komponente?, en: How do you create a component? }
+    short: { de: Wie entsteht eine Komponente?, en: How do you create a component? }
     variants:
       de:
         [
@@ -1200,6 +1217,7 @@ answers:
         de: Wie gehst du mit Sonderwünschen von Anwender*innen um?,
         en: How do you handle special requests from users?,
       }
+    short: { de: Umgang mit Sonderwünschen?, en: Handling special requests? }
     variants:
       de:
         [
@@ -1287,6 +1305,7 @@ answers:
 
   - id: b2b-b2c
     question: { de: Hast du Erfahrung mit B2B und B2C?, en: Do you have B2B and B2C experience? }
+    short: { de: Erfahrung mit B2B und B2C?, en: B2B and B2C experience? }
     variants:
       de:
         [
@@ -1328,6 +1347,7 @@ answers:
   - id: system-story
     question:
       { de: Wie ist das DB Design System entstanden?, en: How did the DB Design System come about? }
+    short: { de: Wie entstand das System?, en: How did the system start? }
     variants:
       de:
         [
@@ -1374,6 +1394,7 @@ answers:
         de: Wie verbindest du Konsistenz und Flexibilität?,
         en: How do you balance consistency and flexibility?,
       }
+    short: { de: Konsistent und flexibel?, en: Consistent and flexible? }
     variants:
       de:
         [
@@ -1505,6 +1526,7 @@ answers:
         de: Wie führst du ohne disziplinarische Verantwortung?,
         en: How do you lead without line authority?,
       }
+    short: { de: Wie führst du fachlich?, en: Leading without authority? }
     variants:
       de:
         [
@@ -1779,6 +1801,7 @@ answers:
         de: 'Wie verhinderst du, dass KI-Agenten allgemeine Lösungen erfinden?',
         en: How do you keep AI agents from inventing generic solutions?,
       }
+    short: { de: Wie hältst du KI auf Kurs?, en: How do you keep AI on track? }
     variants:
       de:
         [
@@ -1883,6 +1906,7 @@ answers:
 
   - id: plugins
     question: { de: Welche Figma-Plugins hast du gebaut?, en: Which Figma plugins have you built? }
+    short: { de: Welche Figma-Plugins?, en: Which Figma plugins? }
     variants:
       de:
         [
@@ -1960,6 +1984,7 @@ answers:
         de: Wie machst du komplexe Themen verständlich?,
         en: How do you make complex topics easy to understand?,
       }
+    short: { de: Wie erklärst du Komplexes?, en: How do you explain complexity? }
     variants:
       de:
         [
@@ -2036,6 +2061,7 @@ answers:
 
   - id: looking-for
     question: { de: Was suchst du ab 2027?, en: What are you looking for from 2027? }
+    short: { de: Was suchst du ab 2027?, en: What’s next from 2027? }
     variants:
       de:
         [
@@ -2076,6 +2102,7 @@ answers:
   - id: motivation
     question:
       { de: Was motiviert dich an Design Systems?, en: What motivates you about design systems? }
+    short: { de: Was motiviert dich?, en: What motivates you? }
     variants:
       de:
         [
@@ -2269,6 +2296,7 @@ answers:
 
   - id: portfolio
     question: { de: Wie hast du dieses Portfolio gebaut?, en: How did you build this portfolio? }
+    short: { de: Wie entstand dieses Portfolio?, en: How did you build this site? }
     variants:
       de:
         [
@@ -2304,6 +2332,7 @@ answers:
         de: Was passiert mit meinen Daten auf dieser Seite?,
         en: What happens to my data on this site?,
       }
+    short: { de: Was passiert mit meinen Daten?, en: What happens to my data? }
     variants:
       de:
         [
@@ -2338,6 +2367,7 @@ answers:
 
   - id: favourite
     question: { de: Was ist deine Lieblingskomponente?, en: Which component do you like best? }
+    short: { de: Deine Lieblingskomponente?, en: Your favourite component? }
     variants:
       de:
         [

@@ -1784,6 +1784,8 @@ body.has-rail {
 }
 :root[data-chat-compact] .chat .prompt__suggestions li {
   flex: none;
+  /* This row scrolls sideways, so long questions show in full. */
+  max-width: none;
 }
 /* Typing indicator: Loader (dots) of the design system, which also follows the motion levels. */
 .chat__typing {
@@ -4310,6 +4312,18 @@ a.cv__contact-item:not([href]) {
   font-weight: var(--ds-weight-regular);
   color: hsl(var(--muted-foreground));
   white-space: nowrap;
+}
+
+/* Safety net: a text wider than the screen ends in an ellipsis instead of pushing the chat
+   sideways. Long questions have a short text (`short` in leai.yaml), so it should not show. */
+.ds-button.suggestion-chip,
+.prompt__suggestions > li,
+.chat__choices > li {
+  max-width: 100%;
+}
+.suggestion-chip__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* "Alle Themen" opens the overview: the icon tells it apart from the questions. */

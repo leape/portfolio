@@ -369,3 +369,22 @@ test('answered questions offer no send button', async ({ page }) => {
   await expect(dialog.getByRole('log')).toContainText('AI helps, I decide.');
   await expect(dialog.getByRole('button', { name: 'Send question to Lea' })).toHaveCount(0);
 });
+
+test('a long suggestion fits a phone and never pushes the chat sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/de/');
+  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'LeAI' });
+  const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
+  await field.fill('Was ist die Knowledge Database?');
+  await field.press('Enter');
+  const chip = dialog.getByRole('button', {
+    name: 'Wie verhinderst du, dass KI-Agenten allgemeine Lösungen erfinden?',
+  });
+  await expect(chip).toBeVisible();
+  await expect(chip.locator('.suggestion-chip__short')).toHaveText('Wie hältst du KI auf Kurs?');
+  const box = (await chip.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});
