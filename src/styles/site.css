@@ -594,6 +594,8 @@ body.has-rail {
   top: calc(var(--ds-space-4) - var(--ds-space-1));
   inset-inline-end: calc(var(--ds-space-4) - var(--ds-space-1));
   --ds-button-height: 1.5rem;
+  /* No larger than the button, or it covers the controls next to it. */
+  --ds-hit-area: 1.5rem;
   --ds-button-icon-size: 1rem;
   --ds-button-radius: var(--ds-radius-sm);
   --ds-button-foreground: hsl(var(--muted-foreground));
@@ -720,6 +722,8 @@ body.has-rail {
 /* 24px target (WCAG 2.2 SC 2.5.8, AA) with a 16px glyph, sized to the small footer text. */
 .site-footer__social .ds-button {
   --ds-button-height: 1.5rem;
+  /* No larger than the button, or it covers the controls next to it. */
+  --ds-hit-area: 1.5rem;
   --ds-button-icon-size: 1rem;
   --ds-button-radius: var(--ds-radius-sm);
   --ds-button-foreground: hsl(var(--muted-foreground));
