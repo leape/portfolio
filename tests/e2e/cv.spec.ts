@@ -113,8 +113,7 @@ for (const locale of ['de', 'en'] as const) {
     expect(text).toContain(locale === 'de' ? 'Fließend (B2/C1)' : 'Fluent (B2/C1)');
     expect(text).toContain('2006–2022');
     expect(text).not.toMatch(/Trainee|Praktikum|internship|Ting Camp/);
-    // Launch in January 2027 (Lea, 24.12.2026): the DB role is closed, the positioning has no
-    // home greeting.
+    // The design lead role is closed, the positioning has no home greeting (Lea, 24.12.2026).
     expect(text).toContain('2022–2026');
     // Job and role split (Lea, 26.12.2026): the job since 2022, the role 2022–2026.
     expect(text).toContain(locale === 'de' ? 'seit 2022' : 'since 2022');

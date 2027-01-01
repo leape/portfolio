@@ -199,7 +199,7 @@ Jeder Abschnitt hat einen Anker (`#work`, `#skills`, `#about`, `#contact`). Die 
 - Der Bereich ist ein `<form action="/[lang]/ask/" method="get">` mit einem Eingabefeld (`Input` aus dem Design System) und vier Vorschlägen als echte Links (`Button` mit `asChild` auf `<a>`; `Pill` ist ein Toggle und passt hier nicht):
   - DBDS → `/work/db-ux-design-system/`
   - Skills → `#skills`
-  - Stellenabgleich → `/ask/#job-match`
+  - Rolle → `/#about` (Stellenabgleich erst, wenn er gebaut ist)
   - CV → `/[lang]/cv.pdf`
 - Ohne JavaScript führt das Absenden zu `/ask/`. Diese statische Seite sagt ehrlich, dass bisher nur die Vorschläge beantwortet werden, und zeigt die Vorschläge und die Navigation (Req 13.3).
 - Der Hinweis „LeAI ist meine digitale Persona, die Antworten habe ich vorbereitet“ steht dauerhaft sichtbar am Feld (Req 13.4).

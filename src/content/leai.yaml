@@ -7,7 +7,7 @@
 # when asked, never offered as a suggestion, follow-up or typing suggestion. Link targets:
 # "work:<slug>#<anchor>", "home#<anchor>", "cv", "contact" or a public page of the DB UX
 # Design System, one per language where the pages differ.
-suggestions: [focus, ai, role]
+suggestions: [design-lead, ai, role]
 # "Alle Themen" in the chat: every question LeAI may offer belongs to one topic, in this order.
 topics:
   - id: about
@@ -169,16 +169,13 @@ answers:
     approved: true
 
   - id: design-lead
-    question:
-      {
-        de: Was waren deine Aufgaben als Design Lead?,
-        en: What were your responsibilities as design lead?,
-      }
+    question: { de: Was hast du als Design Lead gemacht?, en: What did you do as design lead? }
+    short: { de: Deine Lead-Rolle?, en: Your lead role? }
     variants:
       de:
         [
           Hauptverantwortlichkeiten als Design Lead,
-          Was hast du als Design Lead gemacht,
+          Was waren deine Aufgaben als Design Lead,
           Deine Rolle als Design Lead,
           Wofür warst du verantwortlich,
           Was ist deine Rolle bei der DB,
@@ -191,7 +188,7 @@ answers:
       en:
         [
           Main responsibilities as design lead,
-          What did you do as design lead,
+          What were your responsibilities as design lead,
           Your role as design lead,
           What were you responsible for,
           What is your role at DB,
@@ -1535,8 +1532,8 @@ answers:
           Lateral leadership,
         ]
     answer:
-      de: 'Beim DB Design System war ich fachlich für das Design verantwortlich, disziplinarische Lead-Rollen gibt es im Design System nicht. Mir war Zusammenarbeit auf Augenhöhe wichtig, bei der jede Stimme zählt: Grundentscheidungen haben wir gemeinsam vorangetrieben, mit gemeinsamen Design-Regeln und gegenseitigen Design Reviews. Bei Produktteams habe ich das System sichtbar gemacht und seine Vorteile vermittelt.'
-      en: 'At the DB Design System I was the subject-matter lead for design; there are no disciplinary lead roles in the design system. Collaboration as equals, where every voice counts, mattered to me: we drove the core decisions together, with shared design rules and mutual design reviews. With product teams I made the system visible and explained its benefits.'
+      de: 'Beim DB Design System habe ich das Design fachlich verantwortet, in einem Designteam von zwei bis vier Personen und ohne disziplinarische Führung. Ich habe die gestalterische Linie zusammengehalten, von der Konzeption bis zur Qualität jeder Komponente, und die Grundentscheidungen gemeinsam mit Design und Entwicklung vorangetrieben. Wichtig ist mir dabei Augenhöhe: Gemeinsame Design-Regeln und gegenseitige Reviews geben Orientierung, und jede Stimme zählt.'
+      en: 'At the DB Design System I was the subject-matter lead for design, in a design team of two to four people and without line management. I held the design line together, from concept to the quality of every component, and drove the core decisions together with design and development. Working as equals matters to me: shared design rules and mutual reviews give direction, and every voice counts.'
     links:
       - {
           label: { de: Zur Case Study, en: Go to the case study },
@@ -2029,8 +2026,8 @@ answers:
           Open to offers,
         ]
     answer:
-      de: 'Ich suche eine Rolle als Senior Design Engineer, Design System Specialist oder etwas Vergleichbares, an der Schnittstelle von Design und Entwicklung und sehr gern im Kontext eines Design Systems. Meine Skills mit Belegen findest du auf der Startseite. Oder du schreibst mir, und ich sage dir ehrlich, was passt.'
-      en: 'I’m looking for a role as Senior Design Engineer, Design System Specialist or something comparable, where design and development meet, ideally in the context of a design system. My skills with evidence are on the home page. Or write to me, and I will tell you honestly what fits.'
+      de: 'Ich suche eine Rolle rund um Design Systems, als Lead oder in der Fachrolle, an der Schnittstelle von Design, Entwicklung und KI. Auf einen Titel lege ich mich nicht fest, wichtiger ist mir, dass die Aufgabe passt. Startdatum, Ort und Arbeitsmodell bespreche ich gern persönlich mit dir, schreib mir einfach.'
+      en: 'I’m looking for a role around design systems, as a lead or as a specialist, where design, development and AI meet. I’m not set on one title; what matters more to me is that the work fits. I’m happy to discuss start date, location and working model with you in person, just write to me.'
     links:
       - { label: { de: Skills mit Belegen, en: Skills with evidence }, target: 'home#skills' }
       - { label: { de: E-Mail schreiben, en: Write an email }, target: contact }
@@ -2069,8 +2066,8 @@ answers:
           What do you want from your next job,
         ]
     answer:
-      de: 'Ich suche eine Festanstellung als Senior Design Engineer, Design System Specialist oder in einer vergleichbaren Rolle, gern im Kontext eines Design Systems, in einem Unternehmen oder Produktteam. Besonders interessieren mich nachhaltige Unternehmen mit gesellschaftlicher Relevanz. Wichtiger als die Teamgröße ist mir, dass es menschlich passt und wir auf Augenhöhe, gern und mit Spaß zusammenarbeiten.'
-      en: 'I’m looking for a permanent position as Senior Design Engineer, Design System Specialist or in a comparable role, ideally in the context of a design system, in a company or product team. I’m especially interested in sustainable companies with social relevance. More important to me than team size is that we get on well as people and enjoy working together as equals.'
+      de: 'Ich suche eine Festanstellung rund um Design Systems, als Lead oder in der Fachrolle, lieber inhouse als in einer Agentur. Besonders interessieren mich nachhaltige Unternehmen mit gesellschaftlicher Relevanz. Wichtiger als die Teamgröße ist mir, dass es menschlich passt und wir auf Augenhöhe, gern und mit Spaß zusammenarbeiten.'
+      en: 'I’m looking for a permanent position around design systems, as a lead or as a specialist, preferably in-house rather than at an agency. I’m especially interested in sustainable companies with social relevance. More important to me than team size is that we get on well as people and enjoy working together as equals.'
     links:
       - { label: { de: E-Mail schreiben, en: Write an email }, target: contact }
     followUps: [way-of-working, role, contact]

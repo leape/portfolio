@@ -1353,14 +1353,14 @@ body.has-rail {
   }
 }
 /* Phones: badge, headline and image only; the facts are on the case page (Lea, 30.12.2026).
-   "Coming soon" on Tides stays: it says in words that the card is not a link yet. */
+   "In progress" on Tides stays: it says in words that the card is not a link yet. */
 @media (max-width: 39.99rem) {
   .project-list .project-card__extra:not(:has(.project-card__soon)) {
     display: none;
   }
 }
 /* Tides, inactive until its case study exists (Lea, 29.12.2026): no link, so no hover or
-   focus state; the line "Coming soon" names it in words. The media area shows the animated
+   focus state; the line "In progress" names it in words. The media area shows the animated
    wave of the Tides start screen on a light turquoise surface in the wave's hue (Lea). */
 .project-card__soon {
   display: inline-flex;

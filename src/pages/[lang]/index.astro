@@ -67,11 +67,12 @@ if (toolField.skills.length > 0) {
 }
 
 // Milestones: the DB role, the agency years as one line, and the studies. The DB role is the
-// entry with the system (Design Lead des DB UX Design Systems 2022–2026), not the job entry "Senior UX
-// Design Manager seit 2022" above it (Lea, 26.12.2026).
+// entry with the system (Design Lead des DB UX Design Systems 2022–2026). The job entry above it
+// (Senior UX Design Manager seit 2022) joins in the last line, so home and CV match (Lea, 01.01.2027).
 const db = cv.entries.find(
   (e) => e.kind === 'work' && orgText(e.organisation, 'de').includes('DB Design System'),
 );
+const job = cv.entries.find((e) => e.kind === 'work' && e.period.de.startsWith('seit'));
 const agency = cv.entries.filter((e) => e.organisation === 'Scholz & Volkmer');
 const study = cv.entries.find((e) => e.kind === 'education');
 const milestones = [
@@ -79,7 +80,12 @@ const milestones = [
   db && {
     period: db.period[locale],
     title: db.title[locale],
-    org: orgText(db.organisation, locale).split(',')[0] ?? '',
+    org: [
+      orgText(db.organisation, locale).split(',')[0],
+      job && `${job.title[locale]} ${job.period[locale]}`,
+    ]
+      .filter(Boolean)
+      .join(' · '),
   },
   agency.length > 0 && {
     period: locale === 'de' ? '2010–2022' : '2010–2022',

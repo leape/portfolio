@@ -17,10 +17,15 @@
   approved: true
 # Deliberately without a concrete amount (Lea, 20.12.2026). Basis: model calculation of building
 # and maintaining product-specific design systems instead of using the DB Design System.
-# Label and caption mark it as a projection (Requirement 6.2), so no extra estimate flag.
+# Label and caption mark it as a projection (Requirement 6.2), so no extra estimate flag. The
+# label says so itself, because the home card shows no caption.
 - id: ds-savings
   value: { de: Mehrere Mio. €, en: Millions of € }
-  label: { de: vermiedene Kosten über fünf Jahre, en: avoided costs over five years }
+  label:
+    {
+      de: hochgerechnet vermiedene Kosten über fünf Jahre,
+      en: projected avoided costs over five years,
+    }
   caption:
     { de: 'Hochrechnung, keine realisierte Einsparung', en: 'Projection, not realized savings' }
   source: { de: KPI-Auswertung, en: KPI evaluation }

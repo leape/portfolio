@@ -96,10 +96,10 @@ test('after an answer LeAI offers related questions', async ({ page }) => {
   await page
     .getByRole('navigation', { name: 'Beispielfragen' })
     .first()
-    .getByRole('link', { name: 'Zeig mir das DB Design System' })
+    .getByRole('link', { name: 'Was hast du als Design Lead gemacht?' })
     .click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
-  await expect(dialog.getByRole('log')).toContainText('Von 2022 bis 2026 war ich Design Lead');
+  await expect(dialog.getByRole('log')).toContainText('Als Design Lead war ich von 2022 bis 2026');
   await expect(dialog.getByText('Passende Fragen')).toBeVisible();
   await expect(
     dialog.getByRole('button', { name: 'Was war dein Beitrag zum Design System?' }),
@@ -147,7 +147,7 @@ test('a link in an answer closes the dialog and navigates', async ({ page }) => 
   await page
     .getByRole('navigation', { name: 'Beispielfragen' })
     .first()
-    .getByRole('link', { name: 'Zeig mir das DB Design System' })
+    .getByRole('link', { name: 'Was hast du als Design Lead gemacht?' })
     .click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.getByRole('link', { name: /Zur Case Study/ }).click();

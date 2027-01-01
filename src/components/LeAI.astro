@@ -46,8 +46,9 @@ if (!unknownEntry) throw new Error('LeAI needs an "unknown" answer');
 const fallback = suggestionTargets(locale, focus.slug);
 const fallbackHref: Record<string, string> = {
   focus: fallback.focus,
+  'design-lead': fallback.designLead,
   skills: fallback.skills,
-  role: fallback.jobMatch,
+  role: fallback.role,
   ai: fallback.ai,
   cv: fallback.cv,
 };

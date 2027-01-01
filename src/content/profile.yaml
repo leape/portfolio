@@ -6,8 +6,7 @@ name: Lea Perchermeier
 role:
   de: Senior Design Engineer · Design System Specialist
   en: Senior Design Engineer · Design System Specialist
-# Launch texts (Lea, 24.12.2026): the site goes live in January 2027, when Lea no longer
-# holds the DB role, so the hero names no employer and the DB role is in the past tense.
+# The hero names no employer; the design lead role is in the past tense (Lea, 24.12.2026).
 hero:
   de: Ich baue Design Systems, die Menschen und KI-Agenten gleichermaßen nutzen können.
   en: I build design systems that people and AI agents can use alike.
@@ -25,11 +24,12 @@ subline:
   en: I translate knowledge into rules, components and workflows for product teams and their AI agents.
 # Shared with the web CV positioning (Lea, 24.12.2026): the CV shows hero + subline + about.
 about:
-  de: 'Beim DB Design System habe ich als Design Lead Design und Entwicklung verbunden und die Wissensdatenbank und KI-Werkzeuge aufgebaut, mit denen das Team wiederkehrende Arbeit in gleichbleibender Qualität erledigt. Vorher habe ich bei Scholz & Volkmer digitale Markenplattformen gestaltet, unter anderem das Design System für STIHL direct.'
-  en: 'At the DB Design System I connected design and development as design lead and set up the knowledge base and AI tools the team uses to do recurring work at a consistent quality. Before that I designed digital brand platforms at Scholz & Volkmer, including the design system for STIHL direct.'
+  de: 'Beim DB Design System habe ich als Design Lead das Design fachlich verantwortet, in einem Designteam von zwei bis vier Personen, und Design und Entwicklung verbunden. Dazu habe ich die Wissensdatenbank und KI-Werkzeuge aufgebaut, mit denen das Team wiederkehrende Arbeit in gleichbleibender Qualität erledigt. Vorher habe ich bei Scholz & Volkmer digitale Markenplattformen gestaltet, unter anderem das Design System für STIHL direct.'
+  en: 'At the DB Design System I was the subject-matter lead for design, in a design team of two to four people, and connected design and development. I also set up the knowledge base and AI tools the team uses to do recurring work at a consistent quality. Before that I designed digital brand platforms at Scholz & Volkmer, including the design system for STIHL direct.'
+# A spectrum of roles, lead or specialist, instead of fixed titles (Lea, 01.01.2027).
 openTo:
-  de: Offen für Rollen als Senior Design Engineer und Design System Specialist.
-  en: Currently open to roles as Senior Design Engineer and Design System Specialist.
+  de: Offen für Rollen rund um Design Systems, als Lead oder in der Fachrolle, an der Schnittstelle von Design, Entwicklung und KI.
+  en: Open to roles around design systems, as a lead or as a specialist, where design, development and AI meet.
 targetRole:
   de: Senior Design Engineer · Design System Specialist
   en: Senior Design Engineer · Design System Specialist

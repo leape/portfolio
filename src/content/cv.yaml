@@ -9,8 +9,7 @@
 # home greeting profile.intro), so the home page and the CV stay in sync (Lea, 24.12.2026). Set `positioning` only to override it.
 # Print CV "Profil": positioning instead of adjectives, no years, no numbers (PDF brief, Q5).
 summary:
-  # Launch text (Lea, 24.12.2026): the DB role ends before the launch in January 2027, so the
-  # profile opens with the target role and names the DB role in the past tense.
+  # Opens with the target role and names the design lead role in the past tense (Lea, 24.12.2026).
   de: 'Design Engineer und Design System Specialist mit UX-Hintergrund und Schwerpunkt Wissensstrukturierung und KI-Integration in Design-Workflows. Hat als Design Lead des DB Design System die Wissensdatenbank aufgebaut, aus der Produktteams und KI-Agenten dasselbe Wissen lesen, und die KI-Werkzeuge für das Team entwickelt. Vorher Senior Art Direction bei Scholz & Volkmer mit digitalen Styleguides und dem Design System für STIHL direct.'
   en: 'Design engineer and design system specialist with a UX background, focused on knowledge structuring and AI integration in design workflows. As design lead of the DB Design System, set up the knowledge base from which product teams and AI agents read the same knowledge, and developed the AI tools for the team. Previously Senior Art Director at Scholz & Volkmer, with digital style guides and the design system for STIHL direct.'
 # Project references (Q18, Q19, Q21). Title, role and client come from the project file.
@@ -22,8 +21,7 @@ projects:
       # What Lea is responsible for in the system; how she fills the role is in the DB
       # experience line, so the two do not repeat (Lea, 24.12.2026, round 4). Source: case
       # summary ("von der Konzeption über die Figma-Library bis zur Qualität jeder Komponente").
-      # Follow-up round (Lea, 24.12.2026): subject-matter lead for design, not for the whole
-      # system (the overall lead role was a colleague's).
+      # Subject-matter lead for design, not for the whole system (Lea, 24.12.2026).
       de: Verantwortete fachlich das Design des Systems, von der Konzeption über die Figma-Library bis zur Qualität jeder Komponente.
       en: Subject-matter lead for the system’s design, from concept and the Figma library to the quality of every component.
     print:
@@ -79,11 +77,9 @@ projects:
 # Positions, newest first. Web shows `summary` (one to two lines), print shows `highlights`
 # (or `summary`) and `outcome`. One-line positions have neither (Q27, Q28).
 entries:
-  # Real title stays (Q23–Q26); employer from the newest PDF (Lea, 24.12.2026). The role ends
-  # before the launch in January 2027 (Lea, 24.12.2026), so the period closes with 2026 and
-  # the lines are in the past tense. Open: exact end (month or "Ende 2026").
+  # Real title stays (Q23–Q26); employer from the newest PDF (Lea, 24.12.2026).
   # Official job title (Lea, follow-up round 24.12.2026): "Senior UX Design Manager" at DB
-  # Fernverkehr AG since 2022, still employed; the role "Design Lead des DB UX Design Systems" ran
+  # Fernverkehr AG since 2022; the role "Design Lead des DB UX Design Systems" ran
   # 2022–2026. Two entries (Lea, 26.12.2026): the job without lines, the role with them.
   # Web lines (summary) and print lines (highlights) in the same terse style without "ich",
   # verb first (Lea, 24.12.2026, round 3; replaces the first person in the web CV).

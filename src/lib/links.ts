@@ -36,8 +36,10 @@ export function leaiHref(locale: Locale, localized: LeaiLinkTarget, email: strin
 export function suggestionTargets(locale: Locale, focusSlug: string) {
   return {
     focus: projectHref(locale, focusSlug),
+    designLead: evidenceHref(locale, `${focusSlug}#summary`),
     skills: `${localizedPath(locale, '/')}#skills`,
-    jobMatch: `${localizedPath(locale, '/ask/')}#job-match`,
+    // "Über mich" names the roles Lea is open to (the job match is not built yet).
+    role: `${localizedPath(locale, '/')}#about`,
     ai: projectHref(locale, 'working-with-ai'),
     // Task 8 generates /[lang]/cv.pdf; until then the suggestion leads to the CV page.
     cv: localizedPath(locale, '/cv/'),

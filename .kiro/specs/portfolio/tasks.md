@@ -55,7 +55,7 @@ Jeder Schritt endet in lauffähigem Code. Unteraufgaben mit `*` sind optionale T
 
 - [x] 4. Startseite und Prompt-Bereich (LeAI Stufe 1)
   - [x] 4.1 `PromptArea`: Name, Rolle, Intro-Zeile, Formular `GET /[lang]/ask/` mit `Input` und vier Vorschlägen als Links (`Button asChild`), dauerhafter Hinweis zu LeAI, Slot für das Visual
-    - Stand: umgesetzt in `src/components/LeAI.astro` und `src/islands/LeAIChat.tsx`. Die vier Vorschläge sind Fokusprojekt, KI, Rolle und CV (`suggestions` in `leai.yaml`).
+    - Stand: umgesetzt in `src/components/LeAI.astro` und `src/islands/LeAIChat.tsx`. Die drei Vorschläge sind Lead-Rolle, KI und gesuchte Rolle (Lea, 01.01.2027; `suggestions` in `leai.yaml`).
     - _Requirements: 1.2, 1.3, 13.1, 13.2, 13.4_
   - [x] 4.2 Seite `/[lang]/ask/`: ehrlicher Hinweis, dass bisher nur die Vorschläge beantwortet werden, dazu die Vorschläge, die Navigation und der Anker `#job-match` mit Hinweis auf Stufe 2
     - _Requirements: 13.3_

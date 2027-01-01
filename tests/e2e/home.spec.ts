@@ -18,19 +18,18 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
   test('suggestions are plain links to their evidence', async ({ page }) => {
     await page.goto('/en/');
     const nav = page.getByRole('navigation', { name: 'Example questions' });
-    await expect(nav.getByRole('link', { name: 'Show me the DB Design System' })).toHaveAttribute(
-      'href',
-      '/en/work/db-design-system/',
-    );
+    await expect(
+      nav.getByRole('link', { name: 'What did you do as design lead?' }),
+    ).toHaveAttribute('href', '/en/work/db-design-system/#summary');
     await expect(
       nav.getByRole('link', { name: 'How do you use AI in your work?' }),
     ).toHaveAttribute('href', '/en/work/working-with-ai/');
     await expect(
       nav.getByRole('link', { name: 'Which role are you looking for?' }),
-    ).toHaveAttribute('href', '/en/ask/#job-match');
+    ).toHaveAttribute('href', '/en/#about');
 
-    await nav.getByRole('link', { name: 'Show me the DB Design System' }).click();
-    await expect(page).toHaveURL(/\/en\/work\/db-design-system\/$/);
+    await nav.getByRole('link', { name: 'What did you do as design lead?' }).click();
+    await expect(page).toHaveURL(/\/en\/work\/db-design-system\/#summary$/);
   });
 
   test('a free question leads to the honest /ask/ page', async ({ page }) => {
@@ -41,7 +40,6 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
     await expect(
       page.getByText('Bisher beantworte ich nur die vorgeschlagenen Fragen.'),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Passt du zu unserer Stelle?' })).toBeVisible();
   });
 });
 
@@ -59,14 +57,16 @@ test('the home has three blocks: work, about, contact (Requirement 1.4)', async 
   await expect(page.locator('#projects .project-card__link')).toHaveCount(1);
   await expect(page.locator('#projects .project-card--soon a')).toHaveCount(0);
   await expect(page.locator('#projects .project-card--soon .project-card__soon')).toHaveText(
-    'Coming soon',
+    'In progress',
   );
   // About: skills and milestones as parts of the block.
   await expect(page.locator('#about #skills')).toHaveCount(1);
   await expect(page.locator('#about .milestones__item')).toHaveCount(3);
   // Milestones as in the CV (Lea, 24.12.2026).
   await expect(page.locator('#about .milestones')).toContainText('2022–2026');
-  await expect(page.locator('#about .milestones')).toContainText('DB Fernverkehr AG');
+  await expect(page.locator('#about .milestones')).toContainText(
+    'DB Fernverkehr AG · Senior UX Design Manager since 2022',
+  );
   await expect(page.locator('#about .milestones')).toContainText('Junior to Senior Art Director');
 });
 

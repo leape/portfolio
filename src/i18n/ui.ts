@@ -91,9 +91,6 @@ const de = {
     'Das hat leider nicht geklappt. Versuch es noch einmal oder schreib mir eine E-Mail.',
   'ask.intro':
     'Bisher beantworte ich nur die vorgeschlagenen Fragen. Freie Fragen kommen bald dazu. Wähle eine Frage oder nutze die Navigation.',
-  'ask.jobMatch.title': 'Passt du zu unserer Stelle?',
-  'ask.jobMatch.text':
-    'Den Abgleich mit einer Stellenanzeige baue ich gerade. Bis dahin findest du meine Skills mit Belegen auf der Startseite, oder du schreibst mir direkt.',
   'home.work': 'Projekte',
   'home.scrollCue': 'Weiter zum Inhalt',
   'home.aboutTitle': 'Lea Perchermeier',
@@ -113,7 +110,7 @@ const de = {
   'project.open': 'Case Study ansehen',
   // Tides, the project in progress: inactive card on the home (Lea, 29.12.2026).
   'tides.title': 'Ein Gesundheits-Tagebuch, das auf deinem Gerät bleibt',
-  'tides.line': 'Coming soon',
+  'tides.line': 'In Arbeit',
   'case.summary': 'Überblick',
   'case.facts': 'Steckbrief',
   'case.project': 'Projekt',
@@ -301,9 +298,6 @@ const en: Dictionary = {
   'leai.sendFailed': 'Sorry, that didn’t work. Try again or send me an email.',
   'ask.intro':
     'So far I only answer the suggested questions. Free questions follow soon. Pick a question or use the navigation.',
-  'ask.jobMatch.title': 'Do you fit our role?',
-  'ask.jobMatch.text':
-    'I am building the match with a job ad right now. Until then, my skills with evidence are on the home page, or write to me directly.',
   'home.work': 'Work',
   'home.scrollCue': 'Continue to the content',
   'home.aboutTitle': 'Lea Perchermeier',
@@ -322,7 +316,7 @@ const en: Dictionary = {
   'home.contactText': 'Write to me directly.',
   'project.open': 'View case study',
   'tides.title': 'A health journal that stays on your device',
-  'tides.line': 'Coming soon',
+  'tides.line': 'In progress',
   'case.summary': 'Overview',
   'case.facts': 'Fact sheet',
   'case.project': 'Project',

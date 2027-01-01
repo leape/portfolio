@@ -43,6 +43,9 @@ const chapterMetrics =
 const unapproved = chapterMetrics.some((m) => !m.approved);
 const value = (m: (typeof allMetrics)[number]) =>
   typeof m.value === 'string' ? m.value : m.value[locale];
+// Estimates stay marked on the card too (Requirement 6.2).
+const label = (m: (typeof allMetrics)[number]) =>
+  m.estimate ? `${m.label[locale]} (${t(locale, 'metric.estimate')})` : m.label[locale];
 const href = projectHref(locale, project.slug);
 
 const images = import.meta.glob<ImageMetadata>('../assets/work/**/*.{png,jpg,jpeg,webp}', {
@@ -79,7 +82,7 @@ const facts =
   variant !== 'earlier'
     ? []
     : approvedMetrics.length
-      ? approvedMetrics.map((m) => ({ value: value(m), label: m.label[locale] }))
+      ? approvedMetrics.map((m) => ({ value: value(m), label: label(m) }))
       : (project.cardFacts ?? []).map((f) => ({ value: f.value[locale], label: f.label[locale] }));
 const imageSizes =
   variant === 'earlier' ? '(min-width: 48rem) 36rem, 100vw' : '(min-width: 64rem) 28rem, 100vw';
@@ -158,7 +161,7 @@ const imageSizes =
           {chapterMetrics.map((m) => (
             <li>
               <span class="project-card__metric-value">{value(m)}</span>
-              <span class="project-card__metric-label">{m.label[locale]}</span>
+              <span class="project-card__metric-label">{label(m)}</span>
             </li>
           ))}
         </ul>

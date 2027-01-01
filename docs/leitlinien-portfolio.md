@@ -51,7 +51,8 @@ Sammlung von Leas Inputs für den Aufbau. Neue Inputs kommen in die passende Rub
 
 ## Zielrollen
 
-- **Design Engineer in Design Systems:** Das ist die einzige Zielrolle im Portfolio. Sie muss keine Lead-Rolle sein.
+- **Spektrum rund um Design Systems** (Input 01.01.2027, ersetzt „einzige Zielrolle“): Lead- oder Fachrolle, an der Schnittstelle von Design, Entwicklung und KI, keine reine Designrolle. Eine Seite für alle, keine Varianten pro Stelle. Headline und Seitentitel bleiben „Senior Design Engineer · Design System Specialist“.
+- **Nicht öffentlich:** Startdatum, Ort und Arbeitsmodell bespricht Lea persönlich.
 - **AI UX Designer:** Diese Rolle wird bewusst nicht genannt, damit der Fokus auf einer Stärke bleibt. Die KI-Kompetenz zeigen die Persona, die Kiro-Workflows und Tides. Bei Bewerbungen auf AI-UX-Stellen hebt das Anschreiben diesen Punkt hervor.
 
 ## 7b. Übernommen aus generischem Portfolio-Input (20.12.2026)
