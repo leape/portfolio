@@ -1605,6 +1605,11 @@ body.has-rail {
   margin-inline: calc(-1 * var(--ds-space-1));
 }
 
+/* Takes focus from script only, after a tap on a chip. */
+.chat__log:focus {
+  outline: none;
+}
+
 .chat__messages {
   display: flex;
   flex-direction: column;
@@ -1713,28 +1718,48 @@ body.has-rail {
   }
 }
 
-/* Suggestions stay on one row that scrolls sideways; "Alle Themen" stays in view at its end
-   (Lea, 02.01.2027). Their label is for screen readers only. */
+/* Suggestions stay on one row that scrolls sideways; "Alle Themen" stands next to it and stays
+   in view (Lea, 02.01.2027). Their label is for screen readers only. */
+.chat__offer-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+}
+.chat__offer-row > .ds-button {
+  flex: none;
+}
 .chat .prompt__suggestions {
   flex-wrap: nowrap;
-  overflow-x: auto;
+  min-width: 0;
+  overflow: auto hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   /* Room for the focus ring of the chips inside the scroll area. */
   padding: 0.25rem;
-  margin: -0.25rem;
+  margin: -0.25rem 0 -0.25rem -0.25rem;
 }
 .chat .prompt__suggestions li {
   flex: none;
   max-width: none;
 }
-.chat .prompt__suggestions .chat__all-topics {
-  position: sticky;
-  right: -0.25rem;
-  /* The fade fills only the gap, so it never covers a question while the row fits. */
-  padding-inline: var(--ds-space-2) 0.25rem;
-  margin-inline-start: calc(-1 * var(--ds-space-2));
-  background: linear-gradient(to right, transparent, hsl(var(--background)) var(--ds-space-2));
+/* More questions behind "Alle Themen" (LeAIChat.tsx sets data-more): the row fades out before
+   the button. At the screen edge it is simply cut (Lea, 02.01.2027). */
+.chat .prompt__suggestions[data-more]:not(:last-child) {
+  /* Keyboard focus scrolls a question out of the fade. */
+  scroll-padding-inline-end: 3rem;
+  mask-image: linear-gradient(to left, transparent, #000 3rem);
+}
+/* Phones: the row runs to the screen edges, like the one in the intro. */
+@media (max-width: 29.99rem) {
+  :root[data-chat-screen] .chat .prompt__suggestions {
+    margin-inline-start: calc(-1 * var(--ds-dialog-padding));
+    padding-inline-start: var(--ds-dialog-padding);
+    scroll-padding-inline-start: var(--ds-dialog-padding);
+  }
+  :root[data-chat-screen] .chat .prompt__suggestions:last-child {
+    margin-inline-end: calc(-1 * var(--ds-dialog-padding));
+    padding-inline-end: var(--ds-dialog-padding);
+  }
 }
 
 /* Touch devices in landscape: the chips replace the field, this line says how to type. */
@@ -1742,6 +1767,24 @@ body.has-rail {
   margin: 0;
   font-size: var(--ds-text-sm);
   color: hsl(var(--muted-foreground));
+}
+/* Touch devices: the chat is a full screen instead of a dialog over the page (LeAIChat.tsx
+   sets data-chat-screen; Lea, 02.01.2027). The page is hidden, so it cannot scroll behind it.
+   On tablets the content keeps its column. */
+:root[data-chat-screen] body > :is(.rail, main, .subpage, .site-footer, .ds-overlay) {
+  display: none;
+}
+:root[data-chat-screen] .chat {
+  --ds-dialog-margin: 0px;
+  --ds-dialog-width: 100%;
+  --chat-height: var(--chat-vh);
+  padding: max(var(--ds-dialog-padding), var(--ds-safe-top))
+    max(var(--ds-dialog-padding), var(--ds-safe-right), (100% - 56rem) / 2)
+    max(var(--ds-dialog-padding), var(--ds-safe-bottom))
+    max(var(--ds-dialog-padding), var(--ds-safe-left), (100% - 56rem) / 2);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 /* Compact chat while the visible area is low, mostly a tablet in landscape or a phone with
    the keyboard open (LeAIChat.tsx sets data-chat-compact; Lea, 30.12.2026): the dialog fills
@@ -4252,6 +4295,31 @@ a.cv__contact-item:not([href]) {
 
 .hero--tool .prompt__suggestions {
   justify-content: center;
+}
+
+/* Phones: one row as in the chat (Lea, 02.01.2027). It runs to both screen edges, so a cut
+   question shows that the row swipes; auto margins centre it while it fits. */
+@media (max-width: 29.99rem) {
+  .hero--tool .prompt__suggestions {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--site-gutter));
+    padding: 0.25rem var(--site-gutter);
+    scroll-padding-inline: var(--site-gutter);
+  }
+  .hero--tool .prompt__suggestions > li {
+    flex: none;
+    max-width: none;
+  }
+  .hero--tool .prompt__suggestions > li:first-child {
+    margin-inline-start: auto;
+  }
+  .hero--tool .prompt__suggestions > li:last-child {
+    margin-inline-end: auto;
+  }
 }
 
 /* Suggestion chips (M1, 24.12.2026): one look in the hero, the LeAI dialog and /ask.

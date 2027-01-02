@@ -1,4 +1,13 @@
-import { useEffect, useId, useMemo, useRef, useState, type SyntheticEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type SyntheticEvent,
+} from 'react';
 import { Button } from '@leape/design-system/ui/button';
 import {
   Dialog,
@@ -180,6 +189,38 @@ function useTouchLandscape(): boolean {
   return match;
 }
 
+/** Touch is the main input: phones and tablets without a mouse or trackpad. */
+const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
+
+/**
+ * The chat's row of suggestions. While more questions follow behind "Alle Themen", it fades out
+ * there (data-more, site.css), so it shows that it swipes even if a question happens to end right
+ * before the button (Lea, 02.01.2027).
+ */
+function SuggestionRow({ children, ...props }: ComponentPropsWithoutRef<'ul'>) {
+  const ref = useRef<HTMLUListElement>(null);
+  const update = () => {
+    const row = ref.current;
+    if (!row) return;
+    // 8 px: the row's own padding does not count as more.
+    row.toggleAttribute('data-more', row.scrollWidth - row.clientWidth - row.scrollLeft > 8);
+  };
+  // After every render: the questions may have changed.
+  useEffect(update);
+  useEffect(() => {
+    const row = ref.current;
+    if (!row) return;
+    const observer = new ResizeObserver(update);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <ul {...props} ref={ref} className="prompt__suggestions" role="list" onScroll={update}>
+      {children}
+    </ul>
+  );
+}
+
 /**
  * Chip text: on narrow screens the short label is shown and the full question stays the
  * visually hidden accessible name (R2.9).
@@ -325,51 +366,20 @@ export default function LeAIChat({
     };
   }, [open]);
 
-  // Touch scroll lock: iOS scrolls the page behind the dialog despite overflow: hidden (Lea,
-  // 30.12.2026). While the chat is open, a swipe only scrolls the message log or the
-  // suggestion row, and the log does not hand the swipe on at its ends. Pinch zoom stays.
-  useEffect(() => {
-    if (!open) return;
-    let startY = 0;
-    const onStart = (event: TouchEvent) => {
-      startY = event.touches[0]?.clientY ?? 0;
-    };
-    const onMove = (event: TouchEvent) => {
-      const touch = event.touches[0];
-      if (event.touches.length > 1 || !touch || !event.cancelable) return;
-      const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest('.chat .prompt__suggestions')) return;
-      const log = target?.closest<HTMLElement>('.chat__log');
-      if (!log) {
-        event.preventDefault();
-        return;
-      }
-      // iOS decides on the first move whether the gesture scrolls; that move often has no
-      // distance yet. Deciding then blocked every swipe in the log (Lea, 30.12.2026, iPad).
-      const distance = touch.clientY - startY;
-      if (distance === 0) return;
-      const down = distance > 0;
-      const atTop = log.scrollTop <= 0;
-      const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 1;
-      if ((down && atTop) || (!down && atEnd)) event.preventDefault();
-    };
-    document.addEventListener('touchstart', onStart, { passive: true });
-    document.addEventListener('touchmove', onMove, { passive: false });
-    // iOS still scrolls the page under overflow: hidden, mostly with the keyboard open; a
-    // fixed body has nothing to scroll. Touch devices only, the position is restored on close.
-    const body = document.body.style;
-    const fixBody = window.matchMedia('(pointer: coarse)').matches;
+  // Touch devices: the chat is a full screen and the page behind it is hidden (site.css), so
+  // there is nothing to scroll behind it (Lea, 02.01.2027). The scroll positions of the page
+  // and an open subpage come back on close.
+  useLayoutEffect(() => {
+    if (!open || !isTouch()) return;
+    const root = document.documentElement;
     const y = window.scrollY;
-    if (fixBody) {
-      Object.assign(body, { position: 'fixed', top: `-${y}px`, left: '0', right: '0' });
-    }
+    const subpage = document.querySelector<HTMLElement>('[data-subpage]:not([hidden])');
+    const subpageY = subpage?.scrollTop ?? 0;
+    root.setAttribute('data-chat-screen', '');
     return () => {
-      if (fixBody) {
-        Object.assign(body, { position: '', top: '', left: '', right: '' });
-        window.scrollTo({ top: y, behavior: 'instant' });
-      }
-      document.removeEventListener('touchstart', onStart);
-      document.removeEventListener('touchmove', onMove);
+      root.removeAttribute('data-chat-screen');
+      window.scrollTo({ top: y, behavior: 'instant' });
+      subpage?.scrollTo({ top: subpageY, behavior: 'instant' });
     };
   }, [open]);
 
@@ -381,14 +391,12 @@ export default function LeAIChat({
     });
   }, [messages, typing, level]);
 
-  /** Compact chat with the on-screen keyboard open (the visual viewport is clearly lower). */
-  const keyboardCompact = () =>
-    document.documentElement.hasAttribute('data-chat-compact') &&
-    (window.visualViewport?.height ?? window.innerHeight) < window.innerHeight * 0.85;
-  /** Back to the field after a chip; in the compact chat with the keyboard open, the keyboard
-   *  closes instead, so the answer gets the whole height (Lea, 30.12.2026, iPad landscape). */
+  /** Back to the field after a chip, ready to type. On touch devices the field takes focus only
+   *  on a tap: focus opens the on-screen keyboard, which covers the chat and kept the
+   *  suggestions from swiping on the iPhone (Lea, 02.01.2027). Focus moves to the log, because
+   *  the tapped chip disappears. */
   const refocus = () => {
-    if (keyboardCompact()) inputRef.current?.blur();
+    if (isTouch()) endRef.current?.parentElement?.focus({ preventScroll: true });
     else inputRef.current?.focus();
   };
 
@@ -524,7 +532,7 @@ export default function LeAIChat({
     const ok = await sendQuestion(text, lang);
     setSending((current) => ({ ...current, [key]: ok ? 'sent' : 'failed' }));
     // The button gives way to the confirmation; keep focus in the chat.
-    if (ok) inputRef.current?.focus();
+    if (ok) refocus();
   }
 
   /** "Alle Themen": the topic overview as LeAI's reply. */
@@ -589,7 +597,7 @@ export default function LeAIChat({
     if (!text || typing) return;
     askFree(text);
     setDraft('');
-    if (keyboardCompact()) inputRef.current?.blur();
+    if (isTouch()) refocus();
   }
 
   /** Links in answers close the dialog first, then navigate (also for same-page anchors). */
@@ -715,23 +723,21 @@ export default function LeAIChat({
   );
 
   /** "Alle Themen": navigation, not a question, so it carries the grid icon. */
-  const topicsChip = (
-    <li key="topics" className="chat__all-topics">
-      <Button
-        className="suggestion-chip suggestion-chip--topics"
-        variant="outline"
-        size="sm"
-        disabled={typing}
-        onClick={() => {
-          setDraft('');
-          showTopics();
-          refocus();
-        }}
-      >
-        <Icon as={LayoutGrid} size="sm" />
-        {labels.allTopics}
-      </Button>
-    </li>
+  const topicsButton = (
+    <Button
+      className="suggestion-chip suggestion-chip--topics"
+      variant="outline"
+      size="sm"
+      disabled={typing}
+      onClick={() => {
+        setDraft('');
+        showTopics();
+        refocus();
+      }}
+    >
+      <Icon as={LayoutGrid} size="sm" />
+      {labels.allTopics}
+    </Button>
   );
 
   const topicChip = (topic: ChatTopic) => (
@@ -758,8 +764,8 @@ export default function LeAIChat({
         className={detached ? 'chat chat--detached' : 'chat'}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
-          // Without the field (touch landscape), focus stays on the dialog itself.
-          if (inputRef.current) inputRef.current.focus();
+          // On touch devices focus stays on the dialog itself, so no keyboard opens.
+          if (inputRef.current && !isTouch()) inputRef.current.focus();
           else if (event.target instanceof HTMLElement) event.target.focus();
         }}
         onCloseAutoFocus={(event) => {
@@ -778,7 +784,7 @@ export default function LeAIChat({
               size="sm"
               onClick={() => {
                 setDetached(false);
-                inputRef.current?.focus();
+                refocus();
               }}
             >
               {commandCopy(lang).undo.replace(
@@ -797,7 +803,13 @@ export default function LeAIChat({
           </WithTooltip>
         </div>
 
-        <div className="chat__log" role="log" aria-live="polite" aria-label={labels.name}>
+        <div
+          className="chat__log"
+          role="log"
+          aria-live="polite"
+          aria-label={labels.name}
+          tabIndex={-1}
+        >
           <ol className="chat__messages">
             <li className="chat__row chat__row--leai">
               <div className="chat__message chat__message--leai">
@@ -839,7 +851,7 @@ export default function LeAIChat({
                       <p>{labels.topicIntro.replace('{topic}', topic.label)}</p>
                       <ul className="chat__choices" role="list">
                         {topic.questions.filter(isOffered).map((id) => chip(id, 'topic'))}
-                        {topicsChip}
+                        <li key="topics">{topicsButton}</li>
                       </ul>
                     </div>
                   </li>
@@ -940,11 +952,15 @@ export default function LeAIChat({
               <p className="visually-hidden" id={`${noteId}-offer`}>
                 {offered.heading}
               </p>
-              <ul className="prompt__suggestions" role="list" aria-labelledby={`${noteId}-offer`}>
-                {commandChips.map(commandChip)}
-                {offered.ids.map((id) => chip(id, 'suggestion'))}
-                {!typed && !replying && topics.length > 0 && topicsChip}
-              </ul>
+              <div className="chat__offer-row">
+                {(commandChips.length > 0 || offered.ids.length > 0) && (
+                  <SuggestionRow aria-labelledby={`${noteId}-offer`}>
+                    {commandChips.map(commandChip)}
+                    {offered.ids.map((id) => chip(id, 'suggestion'))}
+                  </SuggestionRow>
+                )}
+                {!typed && !replying && topics.length > 0 && topicsButton}
+              </div>
             </div>
           )}
           {chipsOnly ? (

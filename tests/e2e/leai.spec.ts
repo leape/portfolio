@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // LeAI stage 1 with JavaScript (Requirement 13.2–13.7).
 
@@ -234,7 +234,8 @@ for (const width of [360, 1280]) {
     await page.goto('/de/');
     await page.locator('.hero--tool .prompt__trigger').click();
     const row = page.getByRole('dialog').getByRole('list', { name: 'Beispielfragen' });
-    const chips = row.getByRole('button');
+    await expect(row.getByRole('button')).toHaveCount(3);
+    const chips = page.getByRole('dialog').locator('.chat__offer-row').getByRole('button');
     await expect(chips).toHaveCount(4);
     await expect(chips.last()).toHaveText('Alle Themen');
     await expect(chips.last()).toBeInViewport({ ratio: 1 });
@@ -242,8 +243,119 @@ for (const width of [360, 1280]) {
       els.map((el) => Math.round(el.getBoundingClientRect().top)),
     );
     expect(new Set(tops).size).toBe(1);
+    // Fades only where there is more to see.
+    if (width === 1280) await expect(row).not.toHaveAttribute('data-more', /.*/);
+    else await expect(row).toHaveAttribute('data-more', '');
   });
 }
+
+test.describe('phone: suggestions swipe sideways', () => {
+  test.use({ viewport: { width: 393, height: 760 }, hasTouch: true, isMobile: true });
+
+  /** Swipes left on the row with real touch input and returns how far it scrolled. */
+  const swipe = async (page: Page, row: Locator) => {
+    const box = await row.boundingBox();
+    if (!box) throw new Error('no suggestion row');
+    const cdp = await page.context().newCDPSession(page);
+    const y = box.y + box.height / 2;
+    const at = (x: number, dy = 0) => ({ touchPoints: [{ x, y: y + dy }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', ...at(200) });
+    // A finger rarely starts exactly sideways.
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', ...at(200, 1) });
+    for (let x = 180; x >= 60; x -= 20) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', ...at(x, 1) });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    return row.evaluate((el) => el.scrollLeft);
+  };
+
+  test('in the chat, also when the first move has no distance', async ({ page }) => {
+    await page.goto('/de/');
+    await page.locator('.hero--tool .prompt__trigger').tap();
+    const row = page.getByRole('dialog').getByRole('list', { name: 'Beispielfragen' });
+    await expect(row).toBeVisible();
+    // Nothing may cancel the first move: that ends the swipe.
+    const cancelled = await row
+      .getByRole('button')
+      .first()
+      .evaluate((el) => {
+        const touch = new Touch({ identifier: 1, target: el, clientX: 100, clientY: 100 });
+        const init = {
+          bubbles: true,
+          cancelable: true,
+          touches: [touch],
+          changedTouches: [touch],
+        };
+        el.dispatchEvent(new TouchEvent('touchstart', init));
+        const move = new TouchEvent('touchmove', init);
+        el.dispatchEvent(move);
+        return move.defaultPrevented;
+      });
+    expect(cancelled).toBe(false);
+    // The row fades before "Alle Themen" while more questions follow, and no longer at its end.
+    await expect(row).toHaveAttribute('data-more', '');
+    expect(await swipe(page, row)).toBeGreaterThan(40);
+    await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
+    await expect(row).not.toHaveAttribute('data-more', /.*/);
+    await expect(
+      page.getByRole('dialog').getByRole('button', { name: 'Alle Themen' }),
+    ).toBeInViewport({ ratio: 1 });
+  });
+
+  test('the chat fills the screen, and the page comes back where it was', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/de/');
+    await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
+    await page.locator('.rail__chat').tap();
+    const dialog = page.getByRole('dialog', { name: 'LeAI' });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('main')).toBeHidden();
+    await expect
+      .poll(() => dialog.evaluate((el) => el.getBoundingClientRect().toJSON()))
+      .toMatchObject({ x: 0, y: 0, width: 393, height: 760 });
+    await dialog.getByRole('button', { name: 'Chat schließen' }).tap();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('main')).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(900);
+    expect(errors).toEqual([]);
+  });
+
+  test('the keyboard stays closed until the field is tapped', async ({ page }) => {
+    await page.goto('/de/');
+    await page.locator('.hero--tool .prompt__trigger').tap();
+    const dialog = page.getByRole('dialog', { name: 'LeAI' });
+    const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
+    await expect(dialog).toBeFocused();
+    await dialog.getByRole('button', { name: 'Wie setzt du KI in deiner Arbeit ein?' }).tap();
+    await expect(dialog.getByRole('log')).toContainText('KI hilft, ich entscheide.');
+    await expect(field).not.toBeFocused();
+    await dialog.getByRole('button', { name: 'Alle Themen' }).tap();
+    await expect(dialog.getByRole('log')).toContainText('Wähle ein Thema:');
+    await expect(field).not.toBeFocused();
+    await field.tap();
+    await expect(field).toBeFocused();
+    // Sending closes it again, so the answer gets the whole screen.
+    await field.fill('Wie kann ich dich erreichen?');
+    await dialog.getByRole('button', { name: 'Frage senden' }).tap();
+    await expect(dialog.getByRole('log')).toContainText('hallo@lea-perchermeier.de');
+    await expect(field).not.toBeFocused();
+  });
+
+  test('in the intro, on one row', async ({ page }) => {
+    await page.goto('/de/');
+    const row = page.locator('.hero--tool .prompt__suggestions');
+    const tops = await row
+      .getByRole('link')
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(tops).toHaveLength(3);
+    expect(new Set(tops).size).toBe(1);
+    expect(await swipe(page, row)).toBeGreaterThan(40);
+    // The page itself stays as wide as the screen.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+  });
+});
 
 test('questions without a prepared answer find matching site content', async ({ page }) => {
   await page.goto('/de/');
@@ -318,7 +430,8 @@ test.describe('on a narrow screen', () => {
     for (const chip of await nav.getByRole('link').all()) {
       const box = await chip.boundingBox();
       expect(box?.height ?? 0).toBeLessThan(48);
-      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(375);
+      // The row swipes sideways; each question on its own fits between the page margins.
+      expect(box?.width ?? Infinity).toBeLessThanOrEqual(335);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       375,
