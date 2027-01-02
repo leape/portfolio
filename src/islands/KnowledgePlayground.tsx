@@ -300,7 +300,7 @@ export default function KnowledgePlayground({ components, labels, rulesNote, exa
       >
         {audience === 'human' ? (
           <div className="knowledge__card">
-            <p className="knowledge__name">{component.name}</p>
+            <p className="knowledge__name ds-text-heading-md">{component.name}</p>
             <p className="knowledge__description">{component.human.description}</p>
             <p className="knowledge__eyebrow">{labels.guidelines}</p>
             <ul className="knowledge__guidelines">

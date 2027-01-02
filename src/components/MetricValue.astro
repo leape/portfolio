@@ -16,7 +16,7 @@ const asOf = month ? `${month}/${year}` : year;
 ---
 
 <div class:list={['metric', `metric--${size}`]}>
-  <p class="metric__value">
+  <p class:list={['metric__value', size === 'lg' ? 'ds-text-heading-lg' : 'ds-text-heading-md']}>
     {typeof metric.value === 'string' ? metric.value : metric.value[locale]}
   </p>
   <p class="metric__label">

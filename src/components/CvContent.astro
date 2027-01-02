@@ -124,7 +124,7 @@ const [roleFirst, ...roleRest] = profile.role[locale].split(' · ');
     <h2 id="cv-skills-title">{t(locale, 'cv.skills')}</h2>
     {skillGroups.map((group) => (
       <>
-        <h3 class="cv__group-title">{groupTitle[group.id]}</h3>
+        <h3 class="cv__group-title ds-text-heading-md">{groupTitle[group.id]}</h3>
         <div class="cv__skills">
           {group.fields.map((field) => (
             <div>
@@ -208,7 +208,7 @@ const [roleFirst, ...roleRest] = profile.role[locale].split(' · ');
       <h2 id="talks-title">{t(locale, 'cv.talks')}</h2>
       {talkGroups.map((group) => (
         <>
-          {group.title && <h3 class="cv__group-title">{group.title}</h3>}
+          {group.title && <h3 class="cv__group-title ds-text-heading-md">{group.title}</h3>}
           <ol class="cv__list" role="list">
             {group.talks.map((talk) => (
               <li class="cv__entry">

@@ -171,22 +171,24 @@ h3 {
   font-optical-sizing: auto;
   font-weight: var(--ds-weight-heading);
   line-height: var(--ds-leading-tight);
-  letter-spacing: var(--ds-tracking-tight);
+  letter-spacing: var(--ds-tracking-heading);
   margin: 0 0 var(--ds-space-4);
 }
 
+/* Defaults: the text roles display-md, heading-lg and heading-md of the design system. A title
+   that looks different from its level carries the class of its role (.ds-text-*). */
 h1 {
-  font-size: var(--ds-text-3xl);
-  letter-spacing: var(--ds-tracking-tighter);
+  font-size: var(--ds-text-display-md);
+  line-height: var(--ds-leading-display-md);
+  letter-spacing: var(--ds-tracking-display);
 }
 
 h2 {
-  font-size: clamp(var(--ds-text-2xl), 1.25rem + 1.5vw, var(--ds-text-3xl));
-  letter-spacing: var(--ds-tracking-tighter);
+  font-size: var(--ds-text-heading-lg);
 }
 
 h3 {
-  font-size: var(--ds-text-xl);
+  font-size: var(--ds-text-heading-md);
 }
 
 p {
@@ -258,8 +260,7 @@ video {
 /* Imprint and privacy policy: one reading column; smaller section headings than the
    display h2, because the pages are read top to bottom, not scanned as blocks. */
 .legal h2 {
-  font-size: var(--ds-text-xl);
-  letter-spacing: var(--ds-tracking-tight);
+  font-size: var(--ds-text-heading-md);
   margin-top: var(--ds-space-10);
 }
 .legal h3 {
@@ -760,15 +761,11 @@ body.has-rail {
 }
 
 .hero__title {
-  font-size: clamp(var(--ds-text-2xl), 1.25rem + 2.5vw, 2.75rem);
-  letter-spacing: var(--ds-tracking-tighter);
   margin-bottom: var(--ds-space-8);
   max-width: 24ch;
-  text-wrap: balance;
 }
 
 .hero__title--sm {
-  font-size: var(--ds-text-3xl);
   margin-bottom: var(--ds-space-4);
 }
 
@@ -910,12 +907,7 @@ body.has-rail {
 }
 
 .project-card__title {
-  font-size: var(--ds-text-lg);
   margin-bottom: var(--ds-space-2);
-}
-
-.project-card--focus .project-card__title {
-  font-size: var(--ds-text-2xl);
 }
 
 /* The title link covers the whole card; its own focus ring is drawn by the card. */
@@ -966,11 +958,6 @@ body.has-rail {
 }
 
 .chapter-grid .project-card__title {
-  font-family: var(--site-font-display, inherit);
-  font-size: var(--ds-text-2xl);
-  font-weight: var(--ds-weight-heading);
-  letter-spacing: var(--ds-tracking-tight);
-  line-height: var(--ds-leading-tight);
   text-wrap: balance;
 }
 
@@ -1290,11 +1277,6 @@ body.has-rail {
 }
 
 .project-list .project-card__title {
-  font-family: var(--site-font-display, inherit);
-  font-size: var(--ds-text-2xl);
-  font-weight: var(--ds-weight-heading);
-  letter-spacing: var(--ds-tracking-tight);
-  line-height: var(--ds-leading-tight);
   text-wrap: balance;
   /* The title is an h4, which the h1–h3 reset does not cover: without this the browser
      default (1.33em) puts 32 px instead of 12 px between pill and title. */
@@ -1401,17 +1383,6 @@ body.has-rail {
   margin: 0;
 }
 
-.metric__value {
-  font-size: var(--ds-text-2xl);
-  font-weight: var(--ds-weight-heading);
-  letter-spacing: var(--ds-tracking-tight);
-  line-height: var(--ds-leading-tight);
-}
-
-.metric--lg .metric__value {
-  font-size: var(--ds-text-3xl);
-}
-
 .metric__label {
   font-size: var(--ds-text-sm);
 }
@@ -1473,9 +1444,9 @@ body.has-rail {
   font-size: var(--ds-text-lg);
 }
 
+/* 7vw keeps the address on one line on phones from 320 px. */
 .contact__email {
-  font-size: var(--ds-text-xl);
-  font-weight: var(--ds-weight-medium);
+  font-size: min(7vw, var(--ds-text-display-md));
 }
 
 .link-list {
@@ -1900,7 +1871,6 @@ a.cv__contact-item:not([href]) {
    large), group h3 (display, xl, extra space above), field label h4 (small, medium weight,
    muted, like the eyebrow; not bold). */
 .cv__group-title {
-  font-size: var(--ds-text-xl);
   margin: var(--ds-space-8) 0 0;
 }
 #skills h2 + .cv__group-title {
@@ -2059,6 +2029,7 @@ a.cv__contact-item:not([href]) {
 }
 .print-cv h1 {
   font-size: var(--ds-text-2xl);
+  line-height: var(--ds-leading-tight);
   font-weight: var(--ds-weight-medium);
 }
 .print-cv h2 {
@@ -2351,10 +2322,7 @@ a.cv__contact-item:not([href]) {
 }
 
 .case__title {
-  font-size: clamp(var(--ds-text-2xl), 1.25rem + 2.5vw, 2.75rem);
-  letter-spacing: var(--ds-tracking-tighter);
   max-width: 24ch;
-  text-wrap: balance;
   margin-bottom: var(--ds-space-8);
 }
 
@@ -2860,12 +2828,6 @@ a.cv__contact-item:not([href]) {
 }
 .knowledge__card p {
   margin: 0;
-}
-.knowledge__name {
-  font-family: var(--site-font-display);
-  font-size: var(--ds-text-2xl);
-  font-weight: var(--ds-weight-semibold);
-  line-height: 1.2;
 }
 .knowledge__eyebrow {
   margin-block-start: var(--ds-space-2) !important;
@@ -4093,21 +4055,6 @@ a.cv__contact-item:not([href]) {
 
 /* Focus project with chapters (Input Lea 20.12.2026) */
 
-.focus-block {
-  margin-bottom: var(--ds-space-8);
-}
-
-.focus-block__title {
-  font-size: var(--ds-text-3xl);
-  letter-spacing: var(--ds-tracking-tighter);
-  margin: var(--ds-space-2) 0;
-}
-
-.focus-block__intro {
-  color: hsl(var(--muted-foreground));
-  margin-bottom: var(--ds-space-6);
-}
-
 .case__chapters {
   margin: calc(-1 * var(--ds-space-2)) 0 var(--ds-space-6);
 }
@@ -4204,11 +4151,7 @@ a.cv__contact-item:not([href]) {
   margin-inline: auto;
   margin-bottom: var(--ds-space-5);
   /* 8.2vw keeps the German headline on three lines on phones from 320 px. */
-  font-size: min(8.2vw, clamp(1.875rem, 1.1rem + 4vw, 4.25rem));
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
+  font-size: min(8.2vw, var(--ds-text-display-lg));
 }
 
 .hero__subline {
@@ -4539,11 +4482,6 @@ a.cv__contact-item:not([href]) {
 
 .block__title {
   margin-bottom: var(--ds-space-4);
-  font-size: clamp(2rem, 1rem + 3.5vw, 3.75rem);
-  font-weight: 750;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
 }
 
 .block__intro {
@@ -4567,8 +4505,6 @@ a.cv__contact-item:not([href]) {
 }
 
 .block__subtitle {
-  font-size: var(--ds-text-2xl);
-  letter-spacing: var(--ds-tracking-tighter);
   margin-bottom: var(--ds-space-2);
 }
 
@@ -4613,12 +4549,6 @@ a.cv__contact-item:not([href]) {
 
 .block--contrast .block__action {
   border-bottom-color: hsl(var(--site-accent-soft));
-}
-
-.block--contrast .contact__email {
-  font-size: clamp(var(--ds-text-2xl), 1rem + 3vw, 3.25rem);
-  font-weight: 750;
-  letter-spacing: -0.03em;
 }
 
 .block--contrast a:focus-visible {
@@ -4719,9 +4649,6 @@ button.skill-chip[aria-pressed='true'] {
 
 .skills__detail-title {
   margin-top: var(--ds-space-2) !important;
-  font-size: var(--ds-text-2xl);
-  font-weight: var(--ds-weight-heading);
-  letter-spacing: var(--ds-tracking-tight);
 }
 
 .skills__detail-text {
@@ -4809,20 +4736,6 @@ button.skill-chip[aria-pressed='true'] {
   .hero--tool {
     min-height: 80svh;
   }
-}
-
-/* Display font also for the large non-heading numbers and the contact address */
-.metric__value,
-.block--contrast .contact__email,
-.focus-block__title {
-  font-family: var(--site-font-display);
-}
-
-/* Bricolage has its own rhythm: a little less negative tracking than the system font. */
-.hero__title,
-.block__title,
-.case__title {
-  letter-spacing: -0.03em;
 }
 
 /* Scroll cue: larger, same visual line weight (Input Lea 20.12.2026) */
@@ -5184,11 +5097,6 @@ button.skill-chip[aria-pressed='true'] {
 }
 
 .case__teaser-title {
-  font-family: var(--site-font-display, inherit);
-  font-size: clamp(var(--ds-text-xl), 1rem + 1.2vw, var(--ds-text-3xl));
-  font-weight: var(--ds-weight-heading);
-  letter-spacing: var(--ds-tracking-tight);
-  line-height: var(--ds-leading-tight);
   text-wrap: balance;
 }
 
@@ -5219,6 +5127,7 @@ button.skill-chip[aria-pressed='true'] {
 .case__teaser--small .case__teaser-title {
   font-family: inherit;
   font-size: var(--ds-text-base);
+  line-height: var(--ds-leading-tight);
   font-weight: var(--ds-weight-semibold);
   letter-spacing: normal;
 }

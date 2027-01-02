@@ -144,7 +144,7 @@ const sharedSource =
         </ol>
       </nav>
     )}
-    <h1 class="case__title" id="case-title">
+    <h1 class="case__title ds-text-display-md" id="case-title">
       {p.title[locale]}
     </h1>
     {/* Description and fact sheet side by side (2:1), then the key figures as cards with one
@@ -431,7 +431,9 @@ const sharedSource =
           <li>
             <a class="case__teaser" href={projectHref(locale, other.slug)}>
               <Badge number={label.number}>{label.text}</Badge>
-              <span class="case__teaser-title">{plain(other.title[locale])}</span>
+              <span class="case__teaser-title ds-text-heading-lg">
+                {plain(other.title[locale])}
+              </span>
               <span class="case__teaser-line">{other.oneLiner[locale]}</span>
               <span class="case__teaser-arrow" aria-hidden="true">
                 <Icon as={ArrowRight} size="md" />

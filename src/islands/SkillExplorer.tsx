@@ -71,7 +71,7 @@ export default function SkillExplorer({ fields, labels }: Props) {
       {current ? (
         <>
           <p className="skills__detail-field ds-text-eyebrow">{current.field}</p>
-          <p className="skills__detail-title">{current.label}</p>
+          <p className="skills__detail-title ds-text-heading-md">{current.label}</p>
           <p className="skills__detail-text">{current.context}</p>
           {current.href && (
             <a className="skills__detail-link" href={current.href}>
