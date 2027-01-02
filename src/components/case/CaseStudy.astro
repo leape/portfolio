@@ -167,38 +167,40 @@ const sharedSource =
         <dl class="case__facts">
           {/* No project row: the name stands above the title (Input Lea 20.12.2026). */}
           <div>
-            <dt>{t(locale, 'case.kind')}</dt>
+            <dt class="ds-text-eyebrow">{t(locale, 'case.kind')}</dt>
             <dd>{p.facts.kind[locale]}</dd>
           </div>
           {p.facts.agency && (
             <div>
-              <dt>{t(locale, 'case.agency')}</dt>
+              <dt class="ds-text-eyebrow">{t(locale, 'case.agency')}</dt>
               <dd>{p.facts.agency[locale]}</dd>
             </div>
           )}
           {p.facts.client && (
             <div>
-              <dt>{t(locale, p.facts.agency ? 'case.customer' : 'case.client')}</dt>
+              <dt class="ds-text-eyebrow">
+                {t(locale, p.facts.agency ? 'case.customer' : 'case.client')}
+              </dt>
               <dd>{p.facts.client[locale]}</dd>
             </div>
           )}
           <div>
-            <dt>{t(locale, 'case.role')}</dt>
+            <dt class="ds-text-eyebrow">{t(locale, 'case.role')}</dt>
             <dd>{p.facts.role[locale]}</dd>
           </div>
           <div>
-            <dt>{t(locale, 'case.period')}</dt>
+            <dt class="ds-text-eyebrow">{t(locale, 'case.period')}</dt>
             <dd>{p.facts.period[locale]}</dd>
           </div>
           {p.facts.team && (
             <div>
-              <dt>{t(locale, 'case.team')}</dt>
+              <dt class="ds-text-eyebrow">{t(locale, 'case.team')}</dt>
               <dd>{p.facts.team[locale]}</dd>
             </div>
           )}
           {p.facts.links.length > 0 && (
             <div>
-              <dt>{t(locale, 'case.links')}</dt>
+              <dt class="ds-text-eyebrow">{t(locale, 'case.links')}</dt>
               <dd>
                 <ul class="link-list" role="list">
                   {p.facts.links.map((link) => (
@@ -238,7 +240,7 @@ const sharedSource =
     )}
     {p.supports && (
       <p class="case__supports">
-        <span class="case__label">{t(locale, 'case.supports')}</span>
+        <span class="case__label ds-text-eyebrow">{t(locale, 'case.supports')}</span>
         {p.supports[locale]}
       </p>
     )}
@@ -251,11 +253,11 @@ const sharedSource =
     <h2 id="problem-title">{t(locale, 'case.problem')}</h2>
     <div class="case__columns">
       <div>
-        <h3 class="case__label">{t(locale, 'case.business')}</h3>
+        <h3 class="case__label ds-text-eyebrow">{t(locale, 'case.business')}</h3>
         <p>{p.problem.business[locale]}</p>
       </div>
       <div>
-        <h3 class="case__label">{t(locale, 'case.user')}</h3>
+        <h3 class="case__label ds-text-eyebrow">{t(locale, 'case.user')}</h3>
         <p>{p.problem.user[locale]}</p>
       </div>
     </div>
@@ -292,22 +294,22 @@ const sharedSource =
             {change.ownWork && <p class="case-badge">{t(locale, 'case.ownWork')}</p>}
             <dl class="case__change-details">
               <div>
-                <dt>{t(locale, 'case.changeDecision')}</dt>
+                <dt class="ds-text-eyebrow">{t(locale, 'case.changeDecision')}</dt>
                 <dd>{change.decision[locale]}</dd>
               </div>
               <div>
-                <dt>{t(locale, 'case.constraint')}</dt>
+                <dt class="ds-text-eyebrow">{t(locale, 'case.constraint')}</dt>
                 <dd>{change.constraint[locale]}</dd>
               </div>
               {change.myPart && (
                 <div>
-                  <dt>{t(locale, 'case.myPart')}</dt>
+                  <dt class="ds-text-eyebrow">{t(locale, 'case.myPart')}</dt>
                   <dd>{change.myPart[locale]}</dd>
                 </div>
               )}
               {change.aiUse && (
                 <div>
-                  <dt>{t(locale, 'case.ai')}</dt>
+                  <dt class="ds-text-eyebrow">{t(locale, 'case.ai')}</dt>
                   <dd>{change.aiUse[locale]}</dd>
                 </div>
               )}

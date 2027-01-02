@@ -905,12 +905,7 @@ body.has-rail {
   margin-bottom: var(--ds-space-2);
 }
 
-.project-card__eyebrow,
 .project-card__project {
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: hsl(var(--muted-foreground));
 }
 
@@ -2366,10 +2361,6 @@ a.cv__contact-item:not([href]) {
 .case__label {
   display: block;
   margin: 0 0 var(--ds-space-2);
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: hsl(var(--muted-foreground));
 }
 
@@ -2405,10 +2396,6 @@ a.cv__contact-item:not([href]) {
 }
 
 .case__facts dt {
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: hsl(var(--muted-foreground));
 }
 
@@ -2619,10 +2606,6 @@ a.cv__contact-item:not([href]) {
 }
 
 .case__change-details dt {
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: hsl(var(--muted-foreground));
 }
 
@@ -4551,10 +4534,6 @@ a.cv__contact-item:not([href]) {
 
 .block__eyebrow {
   margin: 0 0 var(--ds-space-3);
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: hsl(var(--site-accent));
 }
 
@@ -4735,10 +4714,6 @@ button.skill-chip[aria-pressed='true'] {
 }
 
 .skills__detail-field {
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: hsl(var(--site-accent));
 }
 
@@ -5364,7 +5339,8 @@ picture.case__visual-picture--dark {
   font-variant-numeric: tabular-nums;
 }
 
-/* In capitals, sitting directly on the cradle bar: the stage below starts at the bar. */
+/* In capitals, sitting directly on the cradle bar: the stage below starts at the bar. Part of
+   the illustration, as wide as the strings, so it does not take the eyebrow role. */
 .not-found__title {
   margin-top: var(--ds-space-10);
   font-size: var(--ds-text-sm);
