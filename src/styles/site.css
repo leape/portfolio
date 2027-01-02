@@ -4306,30 +4306,28 @@ a.cv__contact-item:not([href]) {
   }
 }
 
-/* Suggestion chips (M1, 24.12.2026): one look in the hero, the LeAI dialog and /ask.
-   Outlined because they are interactive; pills keep their shape (nested-surface rule). */
-.ds-button.suggestion-chip {
-  height: auto;
-  min-height: var(--ds-control-sm);
-  padding-inline: var(--ds-space-3);
-  border-color: hsl(var(--foreground) / 0.15);
-  border-radius: var(--ds-radius-full);
-  font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-regular);
-  color: hsl(var(--muted-foreground));
+/* Suggestion chips (M1, 24.12.2026): Chip of the design system, quieter and always on one
+   line. One look in the hero, the LeAI dialog and /ask. */
+.ds-chip.suggestion-chip {
+  --ds-chip-border-color: hsl(var(--foreground) / 0.15);
+  --ds-chip-foreground: hsl(var(--muted-foreground));
+  --ds-chip-hover-background: hsl(var(--accent));
   white-space: nowrap;
+}
+.ds-chip.suggestion-chip:hover:not(:disabled) {
+  --ds-chip-border-color: hsl(var(--foreground) / 0.4);
+  --ds-chip-foreground: hsl(var(--foreground));
 }
 
 /* The smallest phones: the longest short text still fits a message at 320 px. */
 @media (max-width: 22.49rem) {
-  .ds-button.suggestion-chip {
-    padding-inline: var(--ds-space-2);
+  .ds-chip.suggestion-chip {
+    --ds-chip-padding-inline: var(--ds-space-2);
   }
 }
 
 /* Safety net: a text wider than the screen ends in an ellipsis instead of pushing the chat
    sideways. Long questions have a short text (`short` in leai.yaml), so it should not show. */
-.ds-button.suggestion-chip,
 .prompt__suggestions > li,
 .chat__choices > li {
   max-width: 100%;
@@ -4339,14 +4337,6 @@ a.cv__contact-item:not([href]) {
   text-overflow: ellipsis;
 }
 
-/* "Alle Themen" opens the overview: the icon tells it apart from the questions. */
-.ds-button.suggestion-chip--topics {
-  gap: var(--ds-space-1);
-}
-.ds-button.suggestion-chip:hover:not(:disabled) {
-  border-color: hsl(var(--foreground) / 0.4);
-  color: hsl(var(--foreground));
-}
 /* Short chip text (R2.9): on phones everywhere, in the chat's one row of suggestions at every
    width. The full question stays the accessible name. */
 .suggestion-chip__short {

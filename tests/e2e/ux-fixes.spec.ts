@@ -56,7 +56,9 @@ test.describe('desktop', () => {
     const hero = await look('.hero--tool .prompt__suggestions .suggestion-chip');
     await openChat(page);
     const dialog = await look('.chat__footer .suggestion-chip');
-    expect(hero.borderRadius).toBe('9999px');
+    // Chip: half of its height of 36 px.
+    expect(hero.height).toBe(36);
+    expect(hero.borderRadius).toBe('18px');
     expect(ask).toEqual(hero);
     expect(dialog).toEqual(hero);
   });

@@ -9,6 +9,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { Button } from '@leape/design-system/ui/button';
+import { Chip } from '@leape/design-system/ui/chip';
 import {
   Dialog,
   DialogContent,
@@ -686,10 +687,8 @@ export default function LeAIChat({
     if (!answer) return null;
     return (
       <li key={id}>
-        <Button
+        <Chip
           className="suggestion-chip"
-          variant="outline"
-          size="sm"
           disabled={typing}
           onClick={() => {
             setDraft('');
@@ -698,7 +697,7 @@ export default function LeAIChat({
           }}
         >
           <ChipLabel label={answer.question} short={answer.short} />
-        </Button>
+        </Chip>
       </li>
     );
   };
@@ -706,10 +705,8 @@ export default function LeAIChat({
   /** A command chip sends its text like a typed question. */
   const commandChip = (text: string) => (
     <li key={`command-${text}`}>
-      <Button
+      <Chip
         className="suggestion-chip"
-        variant="outline"
-        size="sm"
         disabled={typing}
         onClick={() => {
           setDraft('');
@@ -718,16 +715,14 @@ export default function LeAIChat({
         }}
       >
         {text}
-      </Button>
+      </Chip>
     </li>
   );
 
   /** "Alle Themen": navigation, not a question, so it carries the grid icon. */
   const topicsButton = (
-    <Button
+    <Chip
       className="suggestion-chip suggestion-chip--topics"
-      variant="outline"
-      size="sm"
       disabled={typing}
       onClick={() => {
         setDraft('');
@@ -737,15 +732,13 @@ export default function LeAIChat({
     >
       <Icon as={LayoutGrid} size="sm" />
       {labels.allTopics}
-    </Button>
+    </Chip>
   );
 
   const topicChip = (topic: ChatTopic) => (
     <li key={topic.id}>
-      <Button
+      <Chip
         className="suggestion-chip"
-        variant="outline"
-        size="sm"
         disabled={typing}
         onClick={() => {
           setDraft('');
@@ -754,7 +747,7 @@ export default function LeAIChat({
         }}
       >
         {topic.label}
-      </Button>
+      </Chip>
     </li>
   );
 
@@ -1067,7 +1060,7 @@ export default function LeAIChat({
           </li>
           {suggestions.map((s) => (
             <li key={s.id}>
-              <Button asChild className="suggestion-chip" variant="outline" size="sm">
+              <Chip asChild className="suggestion-chip">
                 <a
                   href={s.href}
                   onClick={(event) => {
@@ -1078,7 +1071,7 @@ export default function LeAIChat({
                 >
                   <ChipLabel label={s.label} short={s.short} />
                 </a>
-              </Button>
+              </Chip>
             </li>
           ))}
         </ul>
