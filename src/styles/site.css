@@ -294,24 +294,6 @@ video {
   border: 0;
 }
 
-/* Skip link */
-
-.skip-link {
-  position: absolute;
-  inset-inline-start: var(--ds-space-2);
-  top: var(--ds-space-2);
-  z-index: var(--ds-layer-toast);
-  padding: var(--ds-space-2) var(--ds-space-3);
-  background: hsl(var(--background));
-  border: var(--ds-border-width) solid hsl(var(--border));
-  border-radius: var(--ds-radius-md);
-  transform: translateY(-200%);
-}
-
-.skip-link:focus {
-  transform: none;
-}
-
 /* Navigation rail (Input Lea 20.12.2026): floating, always visible, also over
    the subpages. Vertical on the left from 48rem, a bar at the bottom below. */
 

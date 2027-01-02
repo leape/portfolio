@@ -112,8 +112,13 @@ test('skip link moves focus to the main content', async ({ page }) => {
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport({ ratio: 1 });
   await skip.press('Enter');
   await expect(page).toHaveURL(/#main$/);
+  await expect(skip).not.toBeInViewport();
+  // Tab goes on inside the content, past the rail.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#main :focus')).toHaveCount(1);
 });
 
 test.describe('root page with a stored language choice', () => {
