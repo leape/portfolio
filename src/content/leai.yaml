@@ -99,8 +99,8 @@ answers:
           Tell me about you,
         ]
     answer:
-      de: 'Ich bin Lea, Design Engineer und Design System Specialist mit Wurzeln im UI- und Visual Design. Seit 2022 bin ich Senior UX Design Manager bei der DB Fernverkehr AG und war dort bis 2026 Design Lead des DB UX Design Systems, davor zwölf Jahre in der Art Direction bei Scholz & Volkmer. Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar.'
-      en: 'I’m Lea, Design Engineer and Design System Specialist with roots in UI and visual design. Since 2022 I’ve been Senior UX Design Manager at DB Fernverkehr AG, and until 2026 I was Design Lead of the DB UX Design System there; before that I spent twelve years in art direction at Scholz & Volkmer. I create structure, think holistically and make complex relationships easy to take in.'
+      de: 'Ich bin Lea, Senior Design Engineer und Design System Specialist mit Wurzeln im UI- und Visual Design. Seit 2022 bin ich Senior UX Design Manager bei der DB Fernverkehr AG und war dort bis 2026 Design Lead des DB UX Design Systems, davor zwölf Jahre in der Art Direction bei Scholz & Volkmer. Ich schaffe Struktur, denke ganzheitlich und mache komplexe Zusammenhänge einfach konsumierbar.'
+      en: 'I’m Lea, Senior Design Engineer and Design System Specialist with roots in UI and visual design. Since 2022 I’ve been Senior UX Design Manager at DB Fernverkehr AG, and until 2026 I was Design Lead of the DB UX Design System there; before that I spent twelve years in art direction at Scholz & Volkmer. I create structure, think holistically and make complex relationships easy to take in.'
     links:
       - { label: { de: Über mich, en: About me }, target: 'home#about' }
     followUps: [design-lead, skills, ai]
@@ -170,7 +170,7 @@ answers:
 
   - id: design-lead
     question: { de: Was hast du als Design Lead gemacht?, en: What did you do as design lead? }
-    short: { de: Deine Lead-Rolle?, en: Your lead role? }
+    short: { de: Was hast du als Lead gemacht?, en: What did you do as lead? }
     variants:
       de:
         [
@@ -256,7 +256,7 @@ answers:
         de: Was unterscheidet die Arbeit in der Agentur von der bei der DB?,
         en: How does agency work differ from your work at DB?,
       }
-    short: { de: Agentur und DB im Vergleich?, en: Agency and DB compared? }
+    short: { de: Was ist bei der DB anders?, en: What is different at DB? }
     variants:
       de:
         [
@@ -466,7 +466,7 @@ answers:
         de: Hast du an Erweiterungen des DB Design System mitgearbeitet?,
         en: Did you work on extensions of the DB Design System?,
       }
-    short: { de: Arbeit an Erweiterungen?, en: Work on extensions? }
+    short: { de: Hast du an Erweiterungen gearbeitet?, en: Did you work on extensions? }
     variants:
       de:
         [
@@ -1217,7 +1217,7 @@ answers:
         de: Wie gehst du mit Sonderwünschen von Anwender*innen um?,
         en: How do you handle special requests from users?,
       }
-    short: { de: Umgang mit Sonderwünschen?, en: Handling special requests? }
+    short: { de: Was machst du bei Sonderwünschen?, en: What about special requests? }
     variants:
       de:
         [
@@ -2367,7 +2367,7 @@ answers:
 
   - id: favourite
     question: { de: Was ist deine Lieblingskomponente?, en: Which component do you like best? }
-    short: { de: Deine Lieblingskomponente?, en: Your favourite component? }
+    short: { de: Was ist deine Lieblingskomponente?, en: What’s your favourite component? }
     variants:
       de:
         [

@@ -264,7 +264,7 @@ test.describe('pride colour scheme', () => {
 
 test.describe('LeAI secret commands', () => {
   async function ask(page: Page, text: string) {
-    await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+    await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
     const dialog = page.getByRole('dialog', { name: 'LeAI' });
     await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill(text);
     await dialog.getByRole('textbox', { name: 'Frag LeAI' }).press('Enter');
@@ -336,7 +336,7 @@ test.describe('LeAI secret commands', () => {
     await page.goto('/de/');
     await playOn(page);
     await page.evaluate(() => (document.documentElement.dataset['logoStep'] = '2'));
-    await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+    await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
     const dialog = page.getByRole('dialog', { name: 'LeAI' });
     await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill('Logo');
     await dialog.getByRole('button', { name: 'Kannst du das Logo größer machen?' }).click();

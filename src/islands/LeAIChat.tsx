@@ -26,7 +26,7 @@ import {
   nextLogoStep,
   undoKeys,
 } from '../lib/play/commands';
-import { ArrowUp, LayoutGrid, User, X } from '@leape/design-system/icons';
+import { ArrowUp, LayoutGrid, X } from '@leape/design-system/icons';
 import { useMotionLevel } from '@leape/design-system/motion';
 import {
   match,
@@ -69,8 +69,6 @@ export type ChatLabels = {
   name: string;
   formLabel: string;
   placeholder: string;
-  /** Shorter placeholder for narrow screens (L2). */
-  placeholderShort: string;
   /** Replaces the field on touch devices in landscape: questions through the chips only. */
   rotateHint: string;
   submit: string;
@@ -131,7 +129,7 @@ type Props = {
   /** Link target of the launcher without JavaScript: /[lang]/ask/. */
   launcherLabel?: string | undefined;
   lang: Lang;
-  /** Optimised URL of Lea's profile picture, shown as LeAI's avatar. */
+  /** Optimised URL of Lea's profile picture, shown in the rail. */
   avatar: string;
   /** Target of the form without JavaScript: /[lang]/ask/. */
   action: string;
@@ -163,19 +161,6 @@ type NewMessage = Message extends infer M ? (M extends Message ? Omit<M, 'key'> 
 
 type SendState = 'sending' | 'sent' | 'failed';
 
-/** Narrow screens get the short placeholder (L2). False on the server and first render. */
-function useNarrow(): boolean {
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 29.99rem)');
-    const update = () => setNarrow(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return narrow;
-}
-
 /**
  * Touch devices in landscape (Lea, 30.12.2026, iPad): the on-screen keyboard leaves too little
  * height to read answers, so the chat works through the chips only. A key press without the
@@ -197,7 +182,7 @@ function useTouchLandscape(): boolean {
 
 /**
  * Chip text: on narrow screens the short label is shown and the full question stays the
- * accessible name, hidden like the long placeholder (R2.9).
+ * visually hidden accessible name (R2.9).
  */
 function ChipLabel({ label, short }: { label: string; short?: string | undefined }) {
   if (!short || short === label) return <span className="suggestion-chip__label">{label}</span>;
@@ -264,8 +249,6 @@ export default function LeAIChat({
   const nextKey = useRef(0);
   const noteId = useId();
   const level = useMotionLevel();
-  const narrow = useNarrow();
-  const placeholder = narrow ? labels.placeholderShort : labels.placeholder;
   const touchLandscape = useTouchLandscape();
   const [hardwareKeys, setHardwareKeys] = useState(false);
   const chipsOnly = touchLandscape && !hardwareKeys;
@@ -690,11 +673,6 @@ export default function LeAIChat({
       .slice(0, 3);
   }
 
-  // Decorative: the speaker is named for screen readers inside each message.
-  const leaiAvatar = (
-    <img className="chat__avatar" src={avatar} alt="" width={36} height={36} decoding="async" />
-  );
-
   const chip = (id: string, via: StatsVia) => {
     const answer = byId.get(id);
     if (!answer) return null;
@@ -738,7 +716,7 @@ export default function LeAIChat({
 
   /** "Alle Themen": navigation, not a question, so it carries the grid icon. */
   const topicsChip = (
-    <li key="topics">
+    <li key="topics" className="chat__all-topics">
       <Button
         className="suggestion-chip suggestion-chip--topics"
         variant="outline"
@@ -811,10 +789,7 @@ export default function LeAIChat({
           </div>
         )}
         <div className="chat__header">
-          <div>
-            <DialogTitle>{labels.name}</DialogTitle>
-            <DialogDescription>{labels.note}</DialogDescription>
-          </div>
+          <DialogTitle>{labels.name}</DialogTitle>
           <WithTooltip text={labels.close}>
             <IconButton variant="ghost" label={labels.close} onClick={() => setOpen(false)}>
               <Icon as={X} size="md" />
@@ -825,7 +800,6 @@ export default function LeAIChat({
         <div className="chat__log" role="log" aria-live="polite" aria-label={labels.name}>
           <ol className="chat__messages">
             <li className="chat__row chat__row--leai">
-              {leaiAvatar}
               <div className="chat__message chat__message--leai">
                 <span className="visually-hidden">{labels.name}: </span>
                 <p>{labels.greeting}</p>
@@ -839,16 +813,12 @@ export default function LeAIChat({
                       <span className="visually-hidden">{labels.you}: </span>
                       <p>{message.text}</p>
                     </div>
-                    <span className="chat__avatar chat__avatar--user" aria-hidden="true">
-                      <Icon as={User} size="sm" />
-                    </span>
                   </li>
                 );
               }
               if (message.from === 'topics') {
                 return (
                   <li key={message.key} className="chat__row chat__row--leai">
-                    {leaiAvatar}
                     <div className="chat__message chat__message--leai">
                       <span className="visually-hidden">{labels.name}: </span>
                       <p>{labels.pickTopic}</p>
@@ -864,7 +834,6 @@ export default function LeAIChat({
                 if (!topic) return null;
                 return (
                   <li key={message.key} className="chat__row chat__row--leai">
-                    {leaiAvatar}
                     <div className="chat__message chat__message--leai">
                       <span className="visually-hidden">{labels.name}: </span>
                       <p>{labels.topicIntro.replace('{topic}', topic.label)}</p>
@@ -879,7 +848,6 @@ export default function LeAIChat({
               if (message.from === 'choices') {
                 return (
                   <li key={message.key} className="chat__row chat__row--leai">
-                    {leaiAvatar}
                     <div className="chat__message chat__message--leai">
                       <span className="visually-hidden">{labels.name}: </span>
                       <p>{labels.choices}</p>
@@ -892,7 +860,6 @@ export default function LeAIChat({
               }
               return (
                 <li key={message.key} className="chat__row chat__row--leai">
-                  {leaiAvatar}
                   <div className="chat__message chat__message--leai">
                     <span className="visually-hidden">{labels.name}: </span>
                     <p>{message.answer.answer}</p>
@@ -958,7 +925,6 @@ export default function LeAIChat({
           </ol>
           {typing && (
             <div className="chat__row chat__row--leai chat__typing">
-              {leaiAvatar}
               <div className="chat__message chat__message--leai">
                 <span className="visually-hidden">{labels.typing}</span>
                 <Loader variant="dots" className="chat__dots" />
@@ -971,7 +937,7 @@ export default function LeAIChat({
         <div className="chat__footer">
           {!typing && (offered.ids.length > 0 || commandChips.length > 0) && (
             <div className="chat__offer">
-              <p className="chat__offer-title" id={`${noteId}-offer`}>
+              <p className="visually-hidden" id={`${noteId}-offer`}>
                 {offered.heading}
               </p>
               <ul className="prompt__suggestions" role="list" aria-labelledby={`${noteId}-offer`}>
@@ -997,7 +963,7 @@ export default function LeAIChat({
                 enterKeyHint="send"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder={placeholder}
+                placeholder={labels.placeholder}
                 aria-label={labels.formLabel}
               />
               <WithTooltip text={labels.submit} side="top">
@@ -1013,6 +979,8 @@ export default function LeAIChat({
               </WithTooltip>
             </form>
           )}
+          {/* Small below the field, as in the intro (Lea, 02.01.2027). */}
+          <DialogDescription className="chat__note">{labels.note}</DialogDescription>
         </div>
       </DialogContent>
     </Dialog>
@@ -1052,27 +1020,20 @@ export default function LeAIChat({
           aria-describedby={noteId}
           onClick={() => openWith()}
         >
-          <img className="prompt__avatar" src={avatar} alt="" width={40} height={40} />
-          <span className="prompt__placeholder">
-            <span className="prompt__placeholder-long">{labels.placeholder}</span>
-            <span className="prompt__placeholder-short" aria-hidden="true">
-              {labels.placeholderShort}
-            </span>
-          </span>
+          <span className="prompt__placeholder">{labels.placeholder}</span>
           <span className="prompt__send" aria-hidden="true">
             <Icon as={ArrowUp} size="md" />
           </span>
         </button>
       ) : (
         <form className="prompt__form" action={action} method="get" aria-label={labels.formLabel}>
-          <img className="prompt__avatar" src={avatar} alt="" width={40} height={40} />
           <Input
             className="prompt__input"
             type="text"
             name="q"
             autoComplete="off"
             enterKeyHint="send"
-            placeholder={placeholder}
+            placeholder={labels.placeholder}
             aria-label={labels.formLabel}
             aria-describedby={noteId}
           />
@@ -1106,7 +1067,7 @@ export default function LeAIChat({
           ))}
         </ul>
       </nav>
-      {/* Below the chips and quiet: the chat header repeats it (Lea 28.12.2026). */}
+      {/* Below the chips and quiet: the chat repeats it in the same place (Lea 28.12.2026). */}
       <p className="prompt__note" id={noteId}>
         {labels.note}
       </p>

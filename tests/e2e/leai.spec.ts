@@ -7,20 +7,24 @@ test('clicking the prompt opens the chat in a modal dialog with focus in the fie
   page,
 }) => {
   await page.goto('/de/');
-  const trigger = page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ });
+  const trigger = page.getByRole('button', { name: 'Was möchtest du wissen?' });
   await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
   await trigger.click();
 
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('LeAI ist meine digitale Persona.');
+  // The note sits below the field, as in the intro, and describes the dialog.
+  await expect(dialog).toHaveAccessibleDescription(/^LeAI ist meine digitale Persona\./);
+  const note = await dialog.getByText('LeAI ist meine digitale Persona.').boundingBox();
+  const field = await dialog.getByRole('textbox', { name: 'Frag LeAI' }).boundingBox();
+  expect(note?.y).toBeGreaterThan((field?.y ?? Infinity) + (field?.height ?? 0));
   await expect(dialog.getByRole('textbox', { name: 'Frag LeAI' })).toBeFocused();
   await expect(page.locator('.ds-overlay')).toBeVisible();
 });
 
 test('focusing the prompt alone does not open the dialog (WCAG 3.2.1)', async ({ page }) => {
   await page.goto('/de/');
-  const trigger = page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ });
+  const trigger = page.getByRole('button', { name: 'Was möchtest du wissen?' });
   await trigger.focus();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.keyboard.press('Enter');
@@ -51,7 +55,7 @@ test('a suggestion starts the chat instead of jumping', async ({ page }) => {
 
 test('a free question gets the honest fallback', async ({ page }) => {
   await page.goto('/en/');
-  await page.getByRole('button', { name: /Ask me something about my work/ }).click();
+  await page.getByRole('button', { name: 'What do you want to know?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.getByRole('textbox', { name: 'Ask LeAI' }).fill('What is the weather like?');
   await dialog.getByRole('button', { name: 'Send question' }).click();
@@ -61,7 +65,7 @@ test('a free question gets the honest fallback', async ({ page }) => {
   // Fitting questions are offered inside the bubble and start the chat.
   const bubble = log.locator('.chat__row--leai').last();
   await bubble.getByRole('button', { name: 'Tell me about yourself' }).click();
-  await expect(log).toContainText('I’m Lea, Design Engineer and Design System Specialist');
+  await expect(log).toContainText('I’m Lea, Senior Design Engineer and Design System Specialist');
   await expect(dialog.getByRole('textbox', { name: 'Ask LeAI' })).toHaveValue('');
 });
 
@@ -80,7 +84,7 @@ test('LeAI shows typing dots before the answer', async ({ page }) => {
 
 test('typing suggests fitting questions that start the chat', async ({ page }) => {
   await page.goto('/de/');
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill('Plug');
   await expect(dialog.getByText('Meinst du', { exact: true })).toBeVisible();
@@ -108,7 +112,7 @@ test('after an answer LeAI offers related questions', async ({ page }) => {
 
 test('a free question with typos finds its answer', async ({ page }) => {
   await page.goto('/de/');
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog
     .getByRole('textbox', { name: 'Frag LeAI' })
@@ -119,7 +123,7 @@ test('a free question with typos finds its answer', async ({ page }) => {
 
 test('typing a prepared question gets its answer', async ({ page }) => {
   await page.goto('/en/');
-  await page.getByRole('button', { name: /Ask me something about my work/ }).click();
+  await page.getByRole('button', { name: 'What do you want to know?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.getByRole('textbox', { name: 'Ask LeAI' }).fill('what can you do');
   await dialog.getByRole('textbox', { name: 'Ask LeAI' }).press('Enter');
@@ -129,7 +133,7 @@ test('typing a prepared question gets its answer', async ({ page }) => {
 test('the contact answer shows the real e-mail address and link', async ({ page }) => {
   // The static HTML holds the address only in its hidden form (spam protection, round 4).
   await page.goto('/de/');
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill('Wie kann ich dich erreichen?');
   await dialog.getByRole('textbox', { name: 'Frag LeAI' }).press('Enter');
@@ -171,7 +175,7 @@ test('a same-page link closes the dialog and jumps to the section', async ({ pag
 
 test('Escape closes the dialog and returns focus to the prompt', async ({ page }) => {
   await page.goto('/de/');
-  const trigger = page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ });
+  const trigger = page.getByRole('button', { name: 'Was möchtest du wissen?' });
   await trigger.click();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -203,7 +207,7 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test('messages show avatars: Lea’s photo for LeAI, a user icon for visitors', async ({ page }) => {
+test('messages need no avatars, and only the visitor’s question is a bubble', async ({ page }) => {
   await page.goto('/de/');
   await page
     .getByRole('navigation', { name: 'Beispielfragen' })
@@ -212,16 +216,38 @@ test('messages show avatars: Lea’s photo for LeAI, a user icon for visitors', 
     .click();
   const log = page.getByRole('dialog').getByRole('log');
   await expect(log).toContainText('KI hilft, ich entscheide.');
-  const photo = log.locator('img.chat__avatar').first();
-  await expect(photo).toHaveAttribute('alt', '');
-  await expect(photo).toHaveAttribute('src', /\.webp$/);
-  expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-  await expect(log.locator('.chat__avatar--user svg')).toHaveCount(1);
+  await expect(log.locator('img')).toHaveCount(0);
+  const background = (selector: string) =>
+    log
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await background('.chat__message--leai')).toBe('rgba(0, 0, 0, 0)');
+  expect(await background('.chat__message--user')).not.toBe('rgba(0, 0, 0, 0)');
 });
+
+for (const width of [360, 1280]) {
+  test(`suggestions stay on one row that ends with "Alle Themen" (${width} px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/de/');
+    await page.locator('.hero--tool .prompt__trigger').click();
+    const row = page.getByRole('dialog').getByRole('list', { name: 'Beispielfragen' });
+    const chips = row.getByRole('button');
+    await expect(chips).toHaveCount(4);
+    await expect(chips.last()).toHaveText('Alle Themen');
+    await expect(chips.last()).toBeInViewport({ ratio: 1 });
+    const tops = await chips.evaluateAll((els) =>
+      els.map((el) => Math.round(el.getBoundingClientRect().top)),
+    );
+    expect(new Set(tops).size).toBe(1);
+  });
+}
 
 test('questions without a prepared answer find matching site content', async ({ page }) => {
   await page.goto('/de/');
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill('Hast du mit Jira gearbeitet?');
   await dialog.getByRole('textbox', { name: 'Frag LeAI' }).press('Enter');
@@ -234,7 +260,7 @@ test('tool synonyms find the tool: After Effects leads to Adobe Creative Cloud',
   page,
 }) => {
   await page.goto('/de/');
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
   await field.fill('Hast du mit After Effects gearbeitet?');
@@ -246,7 +272,7 @@ test('tool synonyms find the tool: After Effects leads to Adobe Creative Cloud',
 
 test('out-of-scope questions point to the e-mail and are never offered', async ({ page }) => {
   await page.goto('/de/');
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
   // Not suggested while typing (catalogue 43.2).
@@ -268,7 +294,7 @@ test('out-of-scope questions point to the e-mail and are never offered', async (
 
 test('answers can link to the public DB UX Design System', async ({ page }) => {
   await page.goto('/de/');
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
   await field.fill('Theme Builder');
@@ -304,7 +330,7 @@ test('"Alle Themen" in the dialog shows the topics and a topic its questions', a
   // The home page offers questions only; the overview lives in the dialog.
   const nav = page.getByRole('navigation', { name: 'Beispielfragen' }).first();
   await expect(nav.getByRole('button', { name: 'Alle Themen' })).toHaveCount(0);
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.locator('.chat__footer').getByRole('button', { name: 'Alle Themen' }).click();
   const log = dialog.getByRole('log');
@@ -325,7 +351,7 @@ test('an unknown question can be sent to Lea after a click, and only then', asyn
     await route.fulfill({ status: 204 });
   });
   await page.goto('/de/');
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.getByRole('textbox', { name: 'Frag LeAI' }).fill('Quokka Xylofon Zeppelin?');
   await dialog.getByRole('button', { name: 'Frage senden' }).click();
@@ -348,7 +374,7 @@ test('a failed send says so and keeps the button for another try', async ({ page
     route.fulfill({ status: 500 }),
   );
   await page.goto('/en/');
-  await page.getByRole('button', { name: /Ask me something about my work/ }).click();
+  await page.getByRole('button', { name: 'What do you want to know?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   await dialog.getByRole('textbox', { name: 'Ask LeAI' }).fill('What is the weather like?');
   await dialog.getByRole('button', { name: 'Send question' }).click();
@@ -373,7 +399,7 @@ test('answered questions offer no send button', async ({ page }) => {
 test('a long suggestion fits a phone and never pushes the chat sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
-  await page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).click();
+  await page.getByRole('button', { name: 'Was möchtest du wissen?' }).click();
   const dialog = page.getByRole('dialog', { name: 'LeAI' });
   const field = dialog.getByRole('textbox', { name: 'Frag LeAI' });
   await field.fill('Was ist die Knowledge Database?');

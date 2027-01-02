@@ -306,11 +306,12 @@ describe('entry questions (44.1, R2.9)', () => {
     }
   });
   it('have a short chip text wherever the question is too long for a phone', () => {
-    // 33 characters fit the chat on a 320px screen; out-of-scope answers are never offered.
+    // 36 characters fit the chat on a 320px screen (measured 02.01.2027, answers without a
+    // bubble have more room); out-of-scope answers are never offered.
     for (const a of bundle.leai.answers.filter((x) => !x.outOfScope)) {
       for (const lang of ['de', 'en'] as const) {
         const chip = a.short?.[lang] ?? a.question[lang];
-        expect(chip.length, `${a.id} ${lang}: ${chip}`).toBeLessThanOrEqual(33);
+        expect(chip.length, `${a.id} ${lang}: ${chip}`).toBeLessThanOrEqual(36);
       }
     }
   });

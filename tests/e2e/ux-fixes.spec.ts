@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // UX fixes after the visual audit (Lea, 24.12.2026): nested-surface radii (H1/L1), one
-// suggestion-chip design (M1), short placeholder (L2), carousel edges (M4), skill detail
+// suggestion-chip design (M1), one placeholder (L2), carousel edges (M4), skill detail
 // below the selection (M5), slashed zero in code (L3).
 
 const radius = (page: Page, selector: string) =>
@@ -59,17 +59,6 @@ test.describe('desktop', () => {
     expect(hero.borderRadius).toBe('9999px');
     expect(ask).toEqual(hero);
     expect(dialog).toEqual(hero);
-  });
-
-  test('the long placeholder shows on wide screens (L2)', async ({ page }) => {
-    await page.goto('/de/');
-    await expect(page.locator('.hero--tool .prompt__placeholder-long')).toBeVisible();
-    await expect(page.locator('.hero--tool .prompt__placeholder-short')).toBeHidden();
-    await openChat(page);
-    await expect(page.locator('.chat__form .prompt__input')).toHaveAttribute(
-      'placeholder',
-      'Frag mich etwas über meine Arbeit',
-    );
   });
 
   test('the skill detail stays in the right column (M5)', async ({ page }) => {
@@ -155,37 +144,33 @@ for (const width of [1280, 390]) {
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
-  test('the short placeholder fits in the hero and the chat (L2)', async ({ page }) => {
-    await page.goto('/de/');
-    const short = page.locator('.hero--tool .prompt__placeholder-short');
-    await expect(short).toBeVisible();
-    await expect(short).toHaveText('Frag mich etwas');
-    const fits = await page
-      .locator('.hero--tool .prompt__placeholder')
-      .evaluate((el) => el.scrollWidth <= el.clientWidth);
-    expect(fits).toBe(true);
-    // The accessible name stays the long text.
-    await expect(
-      page.getByRole('button', { name: /Frag mich etwas über meine Arbeit/ }).first(),
-    ).toBeVisible();
-    await openChat(page);
-    await expect(page.locator('.chat__form .prompt__input')).toHaveAttribute(
-      'placeholder',
-      'Frag mich etwas',
-    );
-  });
-
-  for (const lang of ['de', 'en'] as const) {
-    test(`${lang}: the short placeholder starts the accessible name (L2, WCAG 2.5.3)`, async ({
-      page,
-    }) => {
+  for (const [lang, text] of [
+    ['de', 'Was möchtest du wissen?'],
+    ['en', 'What do you want to know?'],
+  ] as const) {
+    test(`${lang}: one placeholder for all widths fits on phones (L2)`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
       await page.goto(`/${lang}/`);
       const trigger = page.locator('.hero--tool .prompt__placeholder');
-      const short = (await trigger.locator('.prompt__placeholder-short').textContent())?.trim();
-      const long = (await trigger.locator('.prompt__placeholder-long').textContent())?.trim();
-      expect(short).toBe(lang === 'de' ? 'Frag mich etwas' : 'Ask me something');
-      expect(long?.startsWith(short ?? '\u0000')).toBe(true);
+      await expect(trigger).toHaveText(text);
       expect(await trigger.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      // The dialog takes more room, so its field is measured at 360 px.
+      await page.setViewportSize({ width: 360, height: 700 });
+      await openChat(page);
+      const field = page.locator('.chat__form .prompt__input');
+      await expect(field).toHaveAttribute('placeholder', text);
+      const fits = await field.evaluate((el: HTMLInputElement) => {
+        const style = getComputedStyle(el);
+        const context = document.createElement('canvas').getContext('2d');
+        if (!context) throw new Error('no canvas');
+        context.font = style.font;
+        const room =
+          el.clientWidth -
+          Number.parseFloat(style.paddingLeft) -
+          Number.parseFloat(style.paddingRight);
+        return context.measureText(el.placeholder).width <= room;
+      });
+      expect(fits).toBe(true);
     });
   }
 

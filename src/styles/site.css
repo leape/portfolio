@@ -801,9 +801,12 @@ body.has-rail {
   background: hsl(var(--background));
 }
 
+/* Quiet focus (Lea, 02.01.2027): the border turns to full text colour with a soft halo
+   instead of the ring. The transparent outline shows in forced colours. */
 .prompt__form:focus-within {
-  outline: var(--ds-focus-outline);
-  outline-offset: var(--ds-focus-ring-offset);
+  border-color: hsl(var(--foreground));
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 3px hsl(var(--foreground) / 0.12);
 }
 
 /* The form carries the border and focus ring, the field inside stays flat. */
@@ -1521,40 +1524,12 @@ body.has-rail {
   border-color: hsl(var(--foreground) / 0.6);
 }
 
-.prompt__trigger:focus-visible {
-  outline: var(--ds-focus-outline);
-  outline-offset: var(--ds-focus-ring-offset);
-}
-
 .prompt__placeholder {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.prompt__placeholder-short {
-  display: none;
-}
-
-@media (max-width: 29.99rem) {
-  /* Same declarations as .visually-hidden: the long text stays the accessible name. */
-  .prompt__placeholder-long {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .prompt__placeholder-short {
-    display: inline;
-  }
 }
 
 .prompt__send {
@@ -1606,13 +1581,18 @@ body.has-rail {
 
 .chat__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--ds-space-4);
 }
 
-.chat__header p {
-  margin: var(--ds-space-1) 0 0;
+/* Same look as the note below the field in the intro. */
+.chat__note {
+  max-width: none;
+  margin: 0;
+  font-size: var(--ds-text-xs);
+  color: hsl(var(--site-hint));
+  text-align: center;
 }
 
 .chat__log {
@@ -1620,13 +1600,15 @@ body.has-rail {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Room for focus rings; the text still starts on the edge of header and field. */
   padding: 0 var(--ds-space-1);
+  margin-inline: calc(-1 * var(--ds-space-1));
 }
 
 .chat__messages {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-space-3);
+  gap: var(--ds-space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1647,21 +1629,6 @@ body.has-rail {
   justify-content: flex-end;
 }
 
-.chat__avatar {
-  flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--ds-radius-full);
-  object-fit: cover;
-}
-
-.chat__avatar--user {
-  display: inline-grid;
-  place-items: center;
-  background: hsl(var(--secondary));
-  color: hsl(var(--secondary-foreground));
-}
-
 .chat__message {
   max-width: 85%;
   padding: var(--ds-space-3) var(--ds-space-4);
@@ -1672,9 +1639,10 @@ body.has-rail {
   margin: 0;
 }
 
+/* Answers are plain text, only the visitor's questions are bubbles (Lea, 02.01.2027). */
 .chat__message--leai {
-  border-end-start-radius: var(--site-bubble-corner);
-  background: hsl(var(--muted));
+  max-width: 42rem;
+  padding: 0;
 }
 
 .chat__message--user {
@@ -1735,11 +1703,38 @@ body.has-rail {
   list-style: none;
 }
 
-.chat__offer-title {
-  margin: 0 0 var(--ds-space-2);
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-medium);
-  color: hsl(var(--muted-foreground));
+/* Phones: tighter insets, so the placeholder fits the field from 360 px. */
+@media (max-width: 29.99rem) {
+  .chat {
+    --ds-dialog-padding: var(--ds-space-4);
+  }
+  .chat__form .prompt__input {
+    padding-inline: var(--ds-space-2) 0;
+  }
+}
+
+/* Suggestions stay on one row that scrolls sideways; "Alle Themen" stays in view at its end
+   (Lea, 02.01.2027). Their label is for screen readers only. */
+.chat .prompt__suggestions {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* Room for the focus ring of the chips inside the scroll area. */
+  padding: 0.25rem;
+  margin: -0.25rem;
+}
+.chat .prompt__suggestions li {
+  flex: none;
+  max-width: none;
+}
+.chat .prompt__suggestions .chat__all-topics {
+  position: sticky;
+  right: -0.25rem;
+  /* The fade fills only the gap, so it never covers a question while the row fits. */
+  padding-inline: var(--ds-space-2) 0.25rem;
+  margin-inline-start: calc(-1 * var(--ds-space-2));
+  background: linear-gradient(to right, transparent, hsl(var(--background)) var(--ds-space-2));
 }
 
 /* Touch devices in landscape: the chips replace the field, this line says how to type. */
@@ -1750,8 +1745,7 @@ body.has-rail {
 }
 /* Compact chat while the visible area is low, mostly a tablet in landscape or a phone with
    the keyboard open (LeAIChat.tsx sets data-chat-compact; Lea, 30.12.2026): the dialog fills
-   the visible area, the header is one row without the note, and the suggestions sit in one
-   row that scrolls sideways, so the messages keep room to read. */
+   the visible area, and the note is hidden, so the messages keep room to read. */
 :root[data-chat-compact] .chat {
   --ds-dialog-margin: 0px;
   --ds-dialog-padding: var(--ds-space-3);
@@ -1759,12 +1753,8 @@ body.has-rail {
   --chat-height: var(--chat-vh);
   border-radius: 0;
 }
-:root[data-chat-compact] .chat__header {
-  align-items: center;
-}
 /* Same declarations as .visually-hidden: the note stays the dialog description. */
-:root[data-chat-compact] .chat__header p,
-:root[data-chat-compact] .chat__offer-title {
+:root[data-chat-compact] .chat__note {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1778,20 +1768,6 @@ body.has-rail {
 :root[data-chat-compact] .chat__footer {
   gap: var(--ds-space-2);
 }
-:root[data-chat-compact] .chat .prompt__suggestions {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  /* Room for the focus ring of the chips inside the scroll area. */
-  padding: 0.25rem;
-  margin: -0.25rem;
-}
-:root[data-chat-compact] .chat .prompt__suggestions li {
-  flex: none;
-  /* This row scrolls sideways, so long questions show in full. */
-  max-width: none;
-}
 /* Typing indicator: Loader (dots) of the design system, which also follows the motion levels. */
 .chat__typing {
   margin-top: var(--ds-space-3);
@@ -1801,7 +1777,7 @@ body.has-rail {
   --ds-loader-size: 1.2rem;
   --ds-loader-color: hsl(var(--site-accent));
 
-  /* Keeps the bubble at the height of one line */
+  /* Keeps the row at the height of one line */
   vertical-align: bottom;
 }
 
@@ -4204,7 +4180,7 @@ a.cv__contact-item:not([href]) {
 .hero--tool {
   --hero-body: clamp(var(--ds-text-base), 0.9rem + 0.4vw, var(--ds-text-lg));
   --hero-small: var(--ds-text-sm);
-  --hero-column: 46rem;
+  --hero-column: 40rem;
 }
 
 .hero--tool .hero__inner {
@@ -4217,7 +4193,8 @@ a.cv__contact-item:not([href]) {
   max-width: none;
   margin-inline: auto;
   margin-bottom: var(--ds-space-5);
-  font-size: clamp(2.25rem, 1.1rem + 4vw, 4.25rem);
+  /* 8.2vw keeps the German headline on three lines on phones from 320 px. */
+  font-size: min(8.2vw, clamp(1.875rem, 1.1rem + 4vw, 4.25rem));
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.035em;
@@ -4232,8 +4209,8 @@ a.cv__contact-item:not([href]) {
   text-wrap: pretty;
 }
 
-/* The field keeps the column width; the suggestions may run wider, so they stay on one
-   line on desktop. */
+/* Greeting and field share one column; the suggestions may run wider, so the full questions
+   stay on one line on desktop (Lea, 02.01.2027). */
 .hero--tool .prompt__form {
   max-width: var(--hero-column);
   margin-inline: auto;
@@ -4266,18 +4243,6 @@ a.cv__contact-item:not([href]) {
   border-radius: var(--nest-inner-radius);
 }
 
-.prompt__avatar {
-  flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--ds-radius-full);
-  object-fit: cover;
-}
-
-.prompt:not(.hero--tool *) .prompt__avatar {
-  display: none;
-}
-
 .hero--tool .prompt__note {
   margin: var(--ds-space-4) auto 0;
   font-size: var(--ds-text-xs);
@@ -4303,6 +4268,13 @@ a.cv__contact-item:not([href]) {
   white-space: nowrap;
 }
 
+/* The smallest phones: the longest short text still fits a message at 320 px. */
+@media (max-width: 22.49rem) {
+  .ds-button.suggestion-chip {
+    padding-inline: var(--ds-space-2);
+  }
+}
+
 /* Safety net: a text wider than the screen ends in an ellipsis instead of pushing the chat
    sideways. Long questions have a short text (`short` in leai.yaml), so it should not show. */
 .ds-button.suggestion-chip,
@@ -4323,10 +4295,24 @@ a.cv__contact-item:not([href]) {
   border-color: hsl(var(--foreground) / 0.4);
   color: hsl(var(--foreground));
 }
-/* Short chip text on narrow screens (R2.9, Lea 24.12.2026), same breakpoint and pattern as
-   the short placeholder: the full question stays the accessible name. */
+/* Short chip text (R2.9): on phones everywhere, in the chat's one row of suggestions at every
+   width. The full question stays the accessible name. */
 .suggestion-chip__short {
   display: none;
+}
+.chat .prompt__suggestions .suggestion-chip__long {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.chat .prompt__suggestions .suggestion-chip__short {
+  display: inline;
 }
 @media (max-width: 29.99rem) {
   .suggestion-chip__long {
@@ -4349,49 +4335,34 @@ a.cv__contact-item:not([href]) {
   margin-inline: auto;
 }
 
-/* The introduction as Lea's first chat message (Lea, 01.01.2027). The photo is much larger
-   than a chat avatar and breaks out of the column to the left. Three layers overlap: photo,
-   then the bubble on its right edge, then the field's top left corner on its lower edge. The
-   overlaps stay on background and shoulders, never on the face. */
+/* Photo and greeting side by side above the field, on its column (Lea, 02.01.2027). */
 .hero__message {
-  --sender-size: 8rem;
-  --sender-out: 0.75rem;
-  --sender-under-bubble: 1.75rem;
-  --sender-under-field: 1.25rem;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  gap: var(--ds-space-4);
   max-width: var(--hero-column);
-  margin: var(--ds-space-6) auto 0;
+  margin: var(--ds-space-8) auto var(--ds-space-6);
   text-align: start;
 }
 
 .hero__message picture {
   flex: none;
-  margin-inline-start: calc(-1 * var(--sender-out));
-  margin-bottom: calc(-1 * var(--sender-under-field));
 }
 
 .hero__sender {
   display: block;
-  width: var(--sender-size);
-  height: var(--sender-size);
+  width: 6rem;
+  height: 6rem;
   border-radius: var(--ds-radius-full);
   object-fit: cover;
 }
 
 .hero__message .hero__subline {
-  position: relative;
-  max-width: 34rem;
-  margin: 0 0 var(--ds-space-5) calc(-1 * var(--sender-under-bubble));
-  padding: var(--ds-space-4) var(--ds-space-5);
-  border-radius: var(--site-bubble-radius);
-  border-end-start-radius: var(--site-bubble-corner);
-  background: hsl(var(--site-accent-soft));
+  max-width: none;
+  margin: 0;
+  /* One step above the field, so the greeting leads (Lea, 02.01.2027). */
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, var(--ds-text-xl));
   color: hsl(var(--foreground));
-}
-
-.hero--tool .prompt__form {
-  position: relative;
 }
 
 .hero__message strong {
@@ -4400,38 +4371,28 @@ a.cv__contact-item:not([href]) {
 
 @media (min-width: 48rem) {
   .hero__message {
-    --sender-size: 12rem;
-    --sender-out: 1rem;
-    --sender-under-bubble: 2rem;
-    --sender-under-field: 2rem;
+    gap: var(--ds-space-6);
   }
 
-  /* The photo is taller than the bubble here: the bubble's pointed corner sits at mouth
-     height, 42% above the photo's lower edge. */
-  .hero__message .hero__subline {
-    margin-bottom: calc(0.42 * var(--sender-size) - var(--sender-under-field));
+  .hero__sender {
+    width: 9rem;
+    height: 9rem;
   }
-}
-
-@media (min-width: 64rem) {
-  .hero__message {
-    --sender-size: 14rem;
-    --sender-out: 4rem;
-    --sender-under-bubble: 2.25rem;
-    --sender-under-field: 2.25rem;
-  }
-}
-
-/* The sender's photo stands right above, so the field needs no second one. */
-.hero--tool .prompt__avatar {
-  display: none;
 }
 
 .hero--tool .prompt__form {
-  padding-inline-start: var(--ds-space-5);
+  padding-inline-start: var(--ds-space-4);
+  gap: var(--ds-space-2);
 }
 
-/* Accent button: the field is the main action of the hero. */
+@media (min-width: 30rem) {
+  .hero--tool .prompt__form {
+    padding-inline-start: var(--ds-space-5);
+    gap: var(--ds-space-3);
+  }
+}
+
+/* Only the button carries the accent: it is the main action of the hero (Lea, 02.01.2027). */
 .hero--tool :is(.prompt__send, .prompt__submit) {
   background: hsl(var(--site-accent));
   color: hsl(var(--site-accent-foreground));
@@ -4501,21 +4462,15 @@ a.cv__contact-item:not([href]) {
     transform var(--ds-duration-slow) var(--ds-ease-standard);
 }
 
-/* Accent, used sparingly: current navigation item, prompt focus, chapter in view,
-   scroll cue, typing indicator, selected skill. */
+/* Accent, used sparingly: current navigation item, chapter in view, typing indicator,
+   selected skill. */
 .rail__item[aria-current] {
   background: hsl(var(--site-accent-soft));
   color: hsl(var(--site-accent));
 }
 
-.hero--tool .prompt__form:hover,
 .hero--tool .prompt__form:focus-within {
-  border-color: hsl(var(--site-accent));
-  outline-color: hsl(var(--site-accent));
-}
-
-.scroll-cue {
-  color: hsl(var(--site-accent));
+  border-color: hsl(var(--foreground));
 }
 
 .case__chapter[aria-current='page'] {
@@ -5975,7 +5930,7 @@ picture.case__visual-picture--dark {
 
 /* Easter egg "detach instance" (src/lib/play/commands.ts): the chat looks like plain
    browser HTML, as if it had lost its main component: serif text, black hairlines, no
-   radii, no colour, blue underlined links, grey default buttons, a grey avatar. The layout
+   radii, no colour, blue underlined links, grey default buttons. The layout
    stays, so it reads as a tidy wireframe rather than broken markup. The bar with the undo
    button keeps the design system. */
 .chat.chat--detached {
@@ -6007,9 +5962,6 @@ picture.case__visual-picture--dark {
   border: 1px solid #000;
   background: #fff;
   color: #000;
-}
-.chat--detached :is(.chat__avatar, .prompt__avatar, img) {
-  filter: grayscale(1);
 }
 .chat--detached a:not(.chat__detached *) {
   border: 0;

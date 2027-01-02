@@ -107,14 +107,13 @@ const milestones = [
         <h1 class="hero__title" id="hero-title">
           {(profile.heroHeadline ?? profile.hero)[locale]}
         </h1>
-        {/* The introduction reads as Lea's first message above the chat field (Lea,
-            01.01.2027), with a large photo that overlaps with both. */}
+        {/* Photo and greeting side by side, without a bubble (Lea, 02.01.2027). */}
         <div class="hero__message">
           <Picture
             class="hero__sender"
             src={portrait}
-            widths={[128, 224, 448]}
-            sizes="(min-width: 64rem) 224px, (min-width: 48rem) 192px, 128px"
+            widths={[96, 144, 288, 432]}
+            sizes="(min-width: 48rem) 144px, 96px"
             formats={['avif', 'webp']}
             alt={t(locale, 'cv.photoAlt')}
             loading="eager"

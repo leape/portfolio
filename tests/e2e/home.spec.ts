@@ -6,7 +6,7 @@ test.describe('home page without JavaScript (Requirement 1.7, 13.2)', () => {
   test('shows name, role, intro line and the prompt with three suggestions', async ({ page }) => {
     await page.goto('/de/');
     await expect(
-      page.getByText('Ich bin Lea, Design Engineer und Design System Specialist.'),
+      page.getByText('Ich bin Lea, Senior Design Engineer und Design System Specialist.'),
     ).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Frag LeAI' })).toBeVisible();
