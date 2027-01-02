@@ -418,9 +418,7 @@ const sharedSource =
         return (
           <li>
             <a class="case__teaser" href={projectHref(locale, other.slug)}>
-              <Badge {...(label.number !== undefined && { number: label.number })}>
-                {label.text}
-              </Badge>
+              <Badge number={label.number}>{label.text}</Badge>
               <span class="case__teaser-title">{plain(other.title[locale])}</span>
               <span class="case__teaser-line">{other.oneLiner[locale]}</span>
               <span class="case__teaser-arrow" aria-hidden="true">

@@ -101,9 +101,7 @@ const imageSizes =
     {variant === 'chapter' && project.chapterTitle ? (
       /* Same badge as the teasers on the case pages (Input Lea 22.12.2026). */
       <p class="project-card__badge">
-        <Badge {...(chapter !== undefined && { number: chapter })}>
-          {project.chapterTitle[locale]}
-        </Badge>
+        <Badge number={chapter}>{project.chapterTitle[locale]}</Badge>
       </p>
     ) : variant === 'earlier' ? (
       /* Same badge as the chapter cards, with the project name instead of a number. */

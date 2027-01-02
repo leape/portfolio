@@ -6,6 +6,8 @@
 :root {
   /* Headline font (Input Lea 20.12.2026): Bricolage Grotesque, self-hosted (OFL). */
   --site-font-display: 'Bricolage Grotesque Variable', var(--ds-font-sans);
+  /* Titles inside design system components, e.g. the LeAI dialog */
+  --ds-font-display: var(--site-font-display);
   /* Code font (L3, 24.12.2026): Fira Code, self-hosted (OFL). Its zero is slashed by default;
      the Fontsource builds drop the "zero" feature, so the declarations at the code rules
      only help the system fallback. Ligatures stay off, code shows as typed. */
