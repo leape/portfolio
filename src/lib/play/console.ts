@@ -1,7 +1,7 @@
 /* eslint-disable no-console -- The DevTools console is this easter egg's interface. */
 /**
  * Easter egg "console": a styled greeting in the DevTools console and a small command line
- * on `window.lea` (help, play, stop, tokens, eggs). The first command counts as the find.
+ * on `window.lea` (help, play, stop, tokens, eggs, comicsans). The first command counts as the find.
  * Unknown commands (typos like `lea.paly()`) get a suggestion instead of a TypeError.
  */
 import { EGGS, type EggId } from './state';
@@ -12,7 +12,7 @@ type Lang = 'de' | 'en';
 declare global {
   interface Window {
     /** The named commands; any other name answers with a suggestion (Proxy below). */
-    lea?: Record<'help' | 'play' | 'stop' | 'reset' | 'tokens' | 'eggs', () => string | undefined>;
+    lea?: Record<CommandName, () => string | undefined>;
   }
 }
 
@@ -28,10 +28,14 @@ const COPY = {
       reset: 'Eiersuche von vorn',
       tokens: 'Design Tokens dieser Seite',
       eggs: 'Deine gefundenen Easter Eggs',
+      comicsans: 'Bitte nicht',
     },
     on: 'Eiersuche gestartet. Beenden mit lea.stop() oder mit dem Ei in den Optionen.',
     off: 'Eiersuche beendet. Neu starten mit lea.play().',
     reset: 'Alles wieder versteckt. Viel Spaß beim Suchen!',
+    comicOn: 'Du hast es so gewollt.',
+    comicOnNote: 'In zehn Sekunden ist es vorbei. Ich schaue so lange weg.',
+    comicOff: 'Danke. Wir reden nie wieder darüber.',
     colours: 'Farben',
     sizes: 'Abstände, Radien und Schriftgrößen',
     eggs: 'Easter Eggs: {found} von {total} gefunden',
@@ -51,10 +55,14 @@ const COPY = {
       reset: 'Start the egg hunt over',
       tokens: 'Design tokens of this page',
       eggs: 'The easter eggs you found',
+      comicsans: 'Please don’t',
     },
     on: 'Egg hunt started. End it with lea.stop() or with the egg in the settings.',
     off: 'Egg hunt ended. Start again with lea.play().',
     reset: 'Everything is hidden again. Happy hunting!',
+    comicOn: 'You asked for it.',
+    comicOnNote: 'It will be over in ten seconds. I’ll look away until then.',
+    comicOff: 'Thank you. We will never speak of this again.',
     colours: 'Colours',
     sizes: 'Spacing, radii and text sizes',
     eggs: 'Easter eggs: {found} of {total} found',
@@ -66,7 +74,10 @@ const COPY = {
 } satisfies Record<Lang, unknown>;
 
 type CommandName = keyof (typeof COPY)['de']['commands'];
-const COMMANDS: CommandName[] = ['help', 'play', 'stop', 'reset', 'tokens', 'eggs'];
+const COMMANDS: CommandName[] = ['help', 'play', 'stop', 'reset', 'tokens', 'eggs', 'comicsans'];
+
+/** lea.comicsans(): the page is back to its own fonts after this time (ms). */
+const COMIC_DURATION = 10_000;
 
 /** Semantic colours, then the scales, as defined by @leape/design-system and site.css. */
 const COLOUR_TOKENS = [
@@ -164,6 +175,15 @@ export function installConsole() {
 
   const found = () => findEgg('console', { turnOn: false });
 
+  // lea.comicsans(): the whole page in Comic Sans (site.css), for a moment only.
+  const comicFont = "font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', cursive;";
+  let comicTimer = 0;
+  const comicOff = () => {
+    window.clearTimeout(comicTimer);
+    delete document.documentElement.dataset['comicSans'];
+    console.log(`%c${copy.comicOff}`, `${font} color: ${tone().quiet};`);
+  };
+
   const commands: Record<CommandName, () => string | undefined> = {
     help() {
       found();
@@ -233,6 +253,22 @@ export function installConsole() {
       }
       if (state.found.length < EGGS.length)
         console.log(`%c${copy.eggsTip}`, `${font} color: ${tone().quiet};`);
+      return undefined;
+    },
+    comicsans() {
+      found();
+      // Called again, it ends early.
+      if ('comicSans' in document.documentElement.dataset) {
+        comicOff();
+        return undefined;
+      }
+      document.documentElement.dataset['comicSans'] = '';
+      comicTimer = window.setTimeout(comicOff, COMIC_DURATION);
+      console.log(
+        `%c${copy.comicOn}%c\n${copy.comicOnNote}`,
+        `${comicFont} font-size: 28px; font-weight: 700; color: ${tone().command};`,
+        `${comicFont} font-size: 13px; color: ${tone().quiet};`,
+      );
       return undefined;
     },
   };

@@ -9,8 +9,8 @@
  * the static headline keeps its kerning. Every letter keeps the width it has at the resting
  * weight, so lines never re-break. Screen readers keep the whole sentence (aria-label).
  */
-import { motionLevel } from '@leape/design-system/motion';
 import { findEgg } from './index';
+import { playMotionLevel } from './motion';
 
 /** Weight at rest (site.css .hero--tool .hero__title) and at the pointer. */
 export const REST = 700;
@@ -142,7 +142,7 @@ const schedule = () => {
 };
 
 const onMove = (event: PointerEvent) => {
-  if (event.pointerType !== 'mouse' || motionLevel() === 'off') return;
+  if (event.pointerType !== 'mouse' || playMotionLevel() === 'off') return;
   window.clearTimeout(leaveTimer);
   split();
   pointer = { x: event.clientX, y: event.clientY };
@@ -158,7 +158,7 @@ const onLeave = (event: PointerEvent) => {
 };
 
 const onTap = (event: PointerEvent) => {
-  if (event.pointerType === 'mouse' || motionLevel() !== 'full') return;
+  if (event.pointerType === 'mouse' || playMotionLevel() !== 'full') return;
   window.clearTimeout(leaveTimer);
   split();
   tapAt = { x: event.clientX, y: event.clientY };

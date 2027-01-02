@@ -692,6 +692,11 @@ body.has-rail {
     animation: play-bubble-in 2500ms ease-out both;
   }
 }
+/* data-play-motion: easter eggs move on touch devices despite reduced motion
+   (src/lib/play/motion.ts). */
+:root[data-play-motion] .play-bubble {
+  animation: play-bubble-in 2500ms ease-out both;
+}
 @keyframes play-bubble-in {
   0% {
     opacity: 0;
@@ -5892,6 +5897,9 @@ picture.case__visual-picture--dark {
     animation: pride-logo 12s linear infinite;
   }
 }
+:root[data-pride][data-play-motion] .logo__tile {
+  animation: pride-logo 12s linear infinite;
+}
 @keyframes pride-logo {
   0%,
   100% {
@@ -5958,6 +5966,11 @@ picture.case__visual-picture--dark {
       width 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
       height 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
+}
+:root[data-play-motion] .rail__logo {
+  transition:
+    width 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    height 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Easter egg "detach instance" (src/lib/play/commands.ts): the chat looks like plain
@@ -6064,4 +6077,17 @@ picture.case__visual-picture--dark {
       font-weight 320ms ease-out,
       scale 320ms ease-out;
   }
+}
+:root[data-play-motion] .hero__title[data-wave] .wave__char {
+  transition:
+    font-weight 320ms ease-out,
+    scale 320ms ease-out;
+}
+
+/* Console command lea.comicsans() (src/lib/play/console.ts): every font token turns into
+   Comic Sans for ten seconds. Sorry. */
+:root[data-comic-sans] {
+  --ds-font-sans: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', cursive;
+  --site-font-display: var(--ds-font-sans);
+  --site-font-mono: var(--ds-font-sans);
 }

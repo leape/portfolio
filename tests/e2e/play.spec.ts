@@ -9,6 +9,7 @@ const settingsPanel = (page: Page) => page.getByRole('group', { name: 'Sprache u
 const eggButton = (page: Page) => settingsPanel(page).getByRole('button', { name: 'Eiersuche' });
 const counterText = (page: Page) => page.locator('[data-play-counter-text]');
 const logo = (page: Page) => page.getByRole('link', { name: 'Lea Perchermeier, Startseite' });
+const root = (page: Page) => page.locator('html');
 
 async function openSettings(page: Page) {
   await page.locator('.settings[data-hydrated]').waitFor({ state: 'attached' });
@@ -77,6 +78,26 @@ test('the console greets, lists commands, catches typos and counts the first com
   await expect(counterText(page)).toHaveText('0/6 Easter Eggs entdeckt');
 });
 
+test('lea.comicsans() sets the page in Comic Sans for ten seconds or until called again', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('/de/');
+  await page.waitForFunction(() => typeof window.lea?.comicsans === 'function');
+  const title = page.locator('.hero__title');
+  const comic = () => page.evaluate(() => window.lea?.comicsans());
+  await expect(title).not.toHaveCSS('font-family', /Comic Sans/);
+  await comic();
+  await expect(title).toHaveCSS('font-family', /^"Comic Sans MS"/);
+  await expect(page.locator('body')).toHaveCSS('font-family', /^"Comic Sans MS"/);
+  await comic();
+  await expect(title).not.toHaveCSS('font-family', /Comic Sans/);
+  await comic();
+  await expect(title).toHaveCSS('font-family', /^"Comic Sans MS"/);
+  await page.clock.fastForward(10_000);
+  await expect(title).not.toHaveCSS('font-family', /Comic Sans/);
+});
+
 test('lea.play() in the console turns the mode on and counts as an easter egg', async ({
   page,
 }) => {
@@ -121,14 +142,16 @@ test('on other pages the logo stays a link to the home page', async ({ page }) =
   await expect(page).toHaveURL(/\/de\/$/);
 });
 
-test('in play mode a colour scheme change finds the pimped theme switch egg', async ({ page }) => {
+test('in play mode a colour scheme change grows as an ink blot and is no easter egg', async ({
+  page,
+}) => {
   await page.goto('/de/');
   await playOn(page);
-  await page.waitForFunction(() => typeof window.__playThemeChange === 'function');
+  await page.waitForFunction(() => typeof window.__playThemeShape === 'function');
   await openSettings(page);
   await settingsPanel(page).getByRole('radio', { name: 'Dunkel' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(counterText(page)).toHaveText('2/6 Easter Eggs entdeckt');
+  await expect(counterText(page)).toHaveText('1/6 Easter Eggs entdeckt');
   await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', /.*/);
 });
 
@@ -139,7 +162,7 @@ test('without play mode the colour scheme changes with the standard transition',
   await openSettings(page);
   await settingsPanel(page).getByRole('radio', { name: 'Dunkel' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  expect(await page.evaluate(() => typeof window.__playThemeChange)).toBe('undefined');
+  expect(await page.evaluate(() => typeof window.__playThemeShape)).toBe('undefined');
 });
 
 test.describe('pride colour scheme', () => {
@@ -163,6 +186,8 @@ test.describe('pride colour scheme', () => {
     const root = page.locator('html');
     await expect(root).toHaveAttribute('data-pride', '');
     await expect(root).toHaveAttribute('data-theme', 'light');
+    // Choosing it is the easter egg "pride".
+    await expect(counterText(page)).toHaveText('2/6 Easter Eggs entdeckt');
     expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
 
     // The choice survives a reload, applied before first paint.
@@ -254,8 +279,31 @@ test.describe('LeAI secret commands', () => {
     await playOn(page);
     dialog = await ask(page, 'easter eggs?');
     await expect(dialog.getByRole('log')).toContainText('1 von 6 gefunden');
-    await dialog.getByRole('button', { name: 'Noch ein Tipp' }).click();
-    await expect(dialog.getByRole('log')).toContainText('Noch einer:');
+    // Five eggs are open: every one gets its tip before the tips start over.
+    const more = dialog.getByRole('button', { name: 'Noch ein Tipp' });
+    for (let given = 1; given < 5; given++) {
+      await more.click();
+      await expect(dialog.getByRole('log').getByText(/^Noch einer:/)).toHaveCount(given);
+    }
+    await expect(dialog.getByRole('log')).not.toContainText('alle Tipps');
+    await more.click();
+    await expect(dialog.getByRole('log')).toContainText('alle Tipps');
+  });
+
+  test('a hard tip offers a more concrete one', async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'play',
+        JSON.stringify({ on: true, unlocked: true, found: ['pride', 'wave', 'logo'] }),
+      ),
+    );
+    await page.goto('/de/');
+    const dialog = await ask(page, 'easter eggs?');
+    await expect(dialog.getByRole('log')).toContainText('Running Gag');
+    await dialog.getByRole('button', { name: 'Geht’s genauer?' }).click();
+    await expect(dialog.getByRole('log')).toContainText('immer zu klein');
+    await expect(dialog.getByRole('button', { name: 'Geht’s genauer?' })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: 'Noch ein Tipp' })).toBeVisible();
   });
 
   test('without play mode they hint at the egg in the settings', async ({ page }) => {
@@ -380,4 +428,55 @@ test.describe('headline wave', () => {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
     await expect(page.locator('.hero__title')).not.toHaveAttribute('data-wave', /.*/);
   });
+});
+
+test.describe('easter eggs on a phone with reduced motion', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/de/');
+  });
+
+  test('the headline wave runs on a tap', async ({ page }) => {
+    await playOn(page);
+    await expect(root(page)).toHaveAttribute('data-play-motion', '');
+    await page.waitForFunction(() => typeof window.__playThemeShape === 'function');
+    await page.locator('.hero__title').tap();
+    await expect(counterText(page)).toHaveText('2/6 Easter Eggs entdeckt');
+  });
+
+  test('the colour scheme change grows as an ink blot', async ({ page }) => {
+    await playOn(page);
+    await page.waitForFunction(() => typeof window.__playThemeShape === 'function');
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      Object.assign(window, { seen });
+      new MutationObserver(() => {
+        const value = document.documentElement.dataset['themeTransition'];
+        if (value) seen.push(value);
+      }).observe(document.documentElement, { attributeFilter: ['data-theme-transition'] });
+    });
+    await openSettings(page);
+    await settingsPanel(page).getByRole('radio', { name: 'Pride' }).click();
+    await expect(root(page)).toHaveAttribute('data-pride', '');
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toContain(
+      'reveal',
+    );
+  });
+
+  test('outside the egg hunt motion stays reduced', async ({ page }) => {
+    await expect(root(page)).not.toHaveAttribute('data-play-motion', /.*/);
+    await playOn(page);
+    await expect(root(page)).toHaveAttribute('data-play-motion', '');
+    await page.evaluate(() => window.lea?.stop());
+    await expect(root(page)).not.toHaveAttribute('data-play-motion', /.*/);
+  });
+});
+
+test('on a computer the easter eggs keep reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/de/');
+  await playOn(page);
+  await expect(root(page)).toHaveAttribute('data-play', '');
+  await expect(root(page)).not.toHaveAttribute('data-play-motion', /.*/);
 });

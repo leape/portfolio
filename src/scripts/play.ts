@@ -12,6 +12,7 @@
 import { motionLevel } from '@leape/design-system/motion';
 import { COMMAND_EVENT, findEgg, onPlayChange, readPlayState, type PlayCommand } from '../lib/play';
 import { installConsole } from '../lib/play/console';
+import { forcesMotion, playMotionLevel } from '../lib/play/motion';
 import { LOGO_CLICKS, counterText, nextClickSeries, type PlayState } from '../lib/play/state';
 
 const de = document.documentElement.lang === 'de';
@@ -26,7 +27,7 @@ let bubbleTimer = 0;
 
 /** Squash and stretch, stronger with every click of the series. */
 function squish(count: number) {
-  if (!logo || motionLevel() !== 'full') return;
+  if (!logo || playMotionLevel() !== 'full') return;
   const s = Math.min(0.1 + 0.07 * (count - 1), 0.42);
   logo.animate(
     {
@@ -194,11 +195,19 @@ const syncEffects = (on: boolean) => {
   }
 };
 
+// Tells the CSS of the easter eggs to move despite reduced motion (touch devices only).
+const syncMotion = () => {
+  document.documentElement.toggleAttribute('data-play-motion', forcesMotion());
+};
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', syncMotion);
+
 const initial = readPlayState();
+syncMotion();
 renderCounter(initial);
 syncEffects(initial.on);
 let wasOn = initial.on;
 onPlayChange(({ state }) => {
+  syncMotion();
   renderCounter(state);
   if (!state.on) shrinkLogo();
   if (state.on !== wasOn) syncEffects(state.on);

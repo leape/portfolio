@@ -8,8 +8,11 @@
  * (key "play"), no cookies.
  */
 
-/** Every easter egg, in the order they are listed. The counter's total is this length. */
-export const EGGS = ['console', 'logo', 'ink', 'bigger', 'detach', 'wave'] as const;
+/**
+ * Every easter egg, from easy to hard: LeAI gives the tips in this order. The console comes
+ * last, it cannot be reached on a phone. The counter's total is this length.
+ */
+export const EGGS = ['pride', 'wave', 'logo', 'bigger', 'detach', 'console'] as const;
 export type EggId = (typeof EGGS)[number];
 
 export type PlayState = {

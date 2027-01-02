@@ -4,7 +4,6 @@
  * `play:change` event on window, so every part stays in sync without a shared module
  * instance.
  */
-import { transitionTheme } from '../theme-transition';
 import {
   STORAGE_KEY,
   discover,
@@ -116,10 +115,16 @@ export function resetEggs() {
   commit(resetFound(before), before);
 }
 
-/** Chooses or leaves the pride colour scheme (ThemeSwitch, only offered while the mode is on). */
+/**
+ * Chooses or leaves the pride colour scheme (ThemeSwitch, only offered while the mode is on).
+ * Choosing it is the easter egg "pride".
+ */
 export function setPride(pride: boolean) {
   const before = readPlayState();
-  if (before.pride !== pride) commit(withPride(before, pride), before);
+  if (before.pride === pride) return;
+  const chosen = withPride(before, pride);
+  const { state, isNew } = pride ? discover(chosen, 'pride') : { state: chosen, isNew: false };
+  commit(state, before, isNew ? 'pride' : undefined);
 }
 
 export function onPlayChange(listener: (change: PlayChange) => void): () => void {
@@ -128,26 +133,8 @@ export function onPlayChange(listener: (change: PlayChange) => void): () => void
   return () => window.removeEventListener(CHANGE_EVENT, handler);
 }
 
-/**
- * Theme change hook for play mode. ThemeSwitch calls `changeTheme(apply)`; while play mode
- * is on its hook runs (src/lib/play/ink.ts), otherwise the standard animated change. Kept
- * on window so the island bundle and the page script share it.
- */
-type ThemeChange = (apply: () => void) => void;
 declare global {
   interface Window {
-    __playThemeChange?: ThemeChange;
     __playLastChange?: { detail: PlayChange; time: number };
   }
-}
-
-export function changeTheme(apply: () => void) {
-  const hook = window.__playThemeChange;
-  if (hook) hook(apply);
-  else transitionTheme(apply);
-}
-
-export function setThemeChangeHook(hook: ThemeChange | undefined) {
-  if (hook) window.__playThemeChange = hook;
-  else delete window.__playThemeChange;
 }

@@ -13,13 +13,14 @@
  *   like bring the styling back.
  * - "eggs": "Gibt es Easter Eggs?", also without play mode (no easter egg itself). Without
  *   play mode it points to the egg in the settings; in play mode it gives the count and a
- *   tip for an egg not found yet. "tip" ("Noch ein Tipp", right after it) gives the next.
+ *   tip for an egg not found yet. "tip" ("Noch ein Tipp", right after it) gives the next,
+ *   "clue" ("Geht’s genauer?") a more concrete one for the same egg.
  */
 import { normalise, type Lang } from '../leai/match';
 import { EGGS, type EggId, type PlayState } from './state';
 
 export type CommandId =
-  'bigger' | 'smaller' | 'keep' | 'detach' | 'attach' | 'eggs' | 'tip' | 'reset';
+  'bigger' | 'smaller' | 'keep' | 'detach' | 'attach' | 'eggs' | 'tip' | 'clue' | 'reset';
 
 /** Replies that agree the logo is too big (start of the reply). */
 const YES =
@@ -39,6 +40,19 @@ const EGGS_QUESTION =
 const ATTACH =
   / (rueckgaengig|undo|reattach|attach|reset|zuruecksetzen|zurueck|wiederherstellen|restore|wieder normal|back to normal|verbinden|anhaengen|styling|style)/;
 
+/** Right after a tip: asking for a more concrete one. */
+const CLUE =
+  / (genauer|konkreter|deutlicher|hilfe|help|loesung|solution|specific|clearer|keine ahnung|no idea)/;
+
+/** Right after the tip for it: looser wordings that solve the egg. */
+const LOOSE: Partial<Record<EggId, { pattern: RegExp; command: CommandId }>> = {
+  bigger: { pattern: /(groesser|bigger|larger)/, command: 'bigger' },
+  detach: {
+    pattern: / (trenn|abtrenn|abloes|loes(e|en)? |separate|disconnect|unlink)/,
+    command: 'detach',
+  },
+};
+
 /** Steps of the growing logo; the third is the last. */
 export const LOGO_STEPS = 3;
 
@@ -46,19 +60,25 @@ export const LOGO_STEPS = 3;
  * Recognises a command in a typed question (case, umlauts and punctuation ignored).
  * `logoGrown`: the logo is bigger right now, so a reply to "too big?" counts as "smaller".
  * `detached`: the chat is detached, so "undo" and the like count as "attach".
+ * `afterEggs`: LeAI just answered about the easter eggs; `tipped` is the egg of that tip.
  */
 export function matchCommand(
   text: string,
   logoGrown = false,
   detached = false,
   afterEggs = false,
+  tipped?: EggId,
 ): CommandId | undefined {
   const words = ` ${normalise(text)} `;
   if (detached && ATTACH.test(words)) return 'attach';
   if (RESET.test(words) || (afterEggs && / (nochmal|again|von vorn)/.test(words))) return 'reset';
+  if (afterEggs && CLUE.test(words)) return 'clue';
+  const loose = afterEggs && tipped ? LOOSE[tipped] : undefined;
+  if (loose?.pattern.test(words)) return loose.command;
   if (afterEggs && / (tipp|tip|hint|hinweis|noch einer|another|more)/.test(words)) return 'tip';
   if (EGGS_QUESTION.test(words)) return 'eggs';
-  if (/ logo /.test(words) && /(groesser|bigger|larger)/.test(words)) return 'bigger';
+  if (/ logo /.test(words) && /(groesser|bigger|larger|zu klein|too small)/.test(words))
+    return 'bigger';
   const shrink = / (kleiner|smaller|verkleiner|normal|zurueck|back|reset)/.test(words);
   if (/ logo /.test(words) && shrink) return 'smaller';
   // Without "logo" only as the reply to "too big, isn't it?", while the logo is grown.
@@ -100,7 +120,14 @@ type Copy = {
   eggsTip: string;
   /** Once every open egg had its tip, by round: the tips start over with a wink. */
   eggsRound: string[];
+  /** Tips say where to look, never what to do there. */
   tips: Record<EggId, string>;
+  /** More concrete second tips, for the eggs that need knowledge. Still no
+   *  instruction; only "detach" names its keyword (Lea, 02.01.2027). */
+  clues: Partial<Record<EggId, string>>;
+  /** "clue" for an egg without one: "{tip}" is replaced. */
+  noClue: string;
+  replyClue: string;
   suggestEggs: string;
   replyTip: string;
   reset: string;
@@ -136,19 +163,28 @@ const COPY: Record<Lang, Copy> = {
     eggsAll: 'Du hast alle {total} gefunden. Respekt!',
     eggsTip: 'Noch einer: {tip}',
     eggsRound: [
-      'Das waren alle Tipps, die ich habe. Also noch mal von vorn: {tip}',
+      'Das waren alle Tipps zu den Eiern, die dir noch fehlen. Also noch mal von vorn: {tip}',
       'Du hörst mir gar nicht zu, oder? Gut, ich sag’s noch mal: {tip}',
       'Ich wiederhole mich langsam. Aber bitte: {tip}',
       'Ganz ehrlich, an dieser Stelle hilft nur noch selbst suchen. {tip}',
     ],
     tips: {
-      console: 'Öffne mal die Entwicklertools deines Browsers.',
-      logo: 'Das Logo ist kitzlig. Probier’s mit ein paar schnellen Klicks.',
-      ink: 'Wechsel mal das Farbschema in den Optionen.',
-      bigger: 'Was wünschen sich Kund*innen immer? Sag’s mir.',
-      detach: 'In Figma kann man Instanzen von ihrer Komponente lösen. Ich auch.',
-      wave: 'Fahr mal mit der Maus über die große Überschrift, oder tipp drauf.',
+      pride: 'Die Optionen sind bunter geworden, seit die Eiersuche läuft.',
+      wave: 'Die große Überschrift reagiert jetzt auf Berührung.',
+      logo: 'Das Logo ist kitzlig. Einmal antippen reicht aber nicht.',
+      bigger: 'Kennst du den Running Gag über Kund*innen und Logos? Schreib mir den Satz.',
+      detach:
+        'Ich bin auch nur eine Instanz. In Figma wüsstest du, wie du mich von meiner Komponente trennst. Schreib’s mir.',
+      console: 'Für Neugierige am Rechner: Hinter den Kulissen dieser Seite wartet eine Nachricht.',
     },
+    clues: {
+      bigger: 'Kund*innen finden es immer zu klein. Bitte mich, das zu ändern.',
+      detach: 'Detachen sehen Design-System-Teams gar nicht gern. Bei mir darfst du ausnahmsweise.',
+      console:
+        'Dein Browser hat Werkzeuge für Entwickler*innen. In einem der Tabs spreche ich dich an, und du kannst mir antworten.',
+    },
+    noClue: 'Genauer geht’s nicht, sonst wäre es keine Suche mehr. {tip}',
+    replyClue: 'Geht’s genauer?',
     suggestEggs: 'Gibt es Easter Eggs?',
     replyTip: 'Noch ein Tipp',
     reset: 'Alles wieder versteckt. Viel Spaß beim Suchen!',
@@ -180,19 +216,29 @@ const COPY: Record<Lang, Copy> = {
     eggsAll: "You've found all {total}. Respect!",
     eggsTip: 'Another one: {tip}',
     eggsRound: [
-      "That's all the tips I have. So, from the top: {tip}",
+      "Those were all the tips for the eggs you're still missing. So, from the top: {tip}",
       "You're not listening, are you? Fine, once more: {tip}",
       "I'm starting to repeat myself. But here you go: {tip}",
       'Honestly, at this point only searching yourself will help. {tip}',
     ],
     tips: {
-      console: "Open your browser's developer tools.",
-      logo: 'The logo is ticklish. Try a few quick clicks.',
-      ink: 'Switch the colour scheme in the settings.',
-      bigger: 'What do clients always ask for? Tell me.',
-      detach: 'In Figma you can detach an instance from its component. So can I.',
-      wave: 'Move your mouse over the big headline, or tap it.',
+      pride: 'The settings have become more colourful since the egg hunt started.',
+      wave: 'The big headline now reacts to touch.',
+      logo: "The logo is ticklish. A single tap won't do, though.",
+      bigger: 'Do you know the running joke about clients and logos? Write me the line.',
+      detach:
+        "I'm only an instance, too. In Figma you'd know how to separate me from my component. Write it to me.",
+      console:
+        'For the curious on a computer: a message is waiting behind the scenes of this page.',
     },
+    clues: {
+      bigger: 'Clients always find it too small. Ask me to change that.',
+      detach: 'Design system teams hate it when you detach. With me you may, just this once.',
+      console:
+        'Your browser has tools for developers. In one of the tabs I talk to you, and you can reply.',
+    },
+    noClue: "I can't be more specific, or it wouldn't be a hunt any more. {tip}",
+    replyClue: 'Can you be more specific?',
     suggestEggs: 'Are there any easter eggs?',
     replyTip: 'Another tip',
     reset: 'Everything is hidden again. Happy hunting!',
@@ -226,6 +272,11 @@ export function commandSuggestions(draft: string, lang: Lang): string[] {
   return out;
 }
 
+/** Answers about the easter eggs; "another tip" and "more specific" refer to them. */
+export function isEggsAnswer(id: string | undefined): boolean {
+  return id === 'play-eggs' || id === 'play-tip' || id === 'play-clue';
+}
+
 /**
  * Chips that answer LeAI while a command is running: "too big, isn't it?" at the last logo
  * step, undo while the chat is detached.
@@ -236,21 +287,23 @@ export function replyChips(
     lastAnswer,
     detached,
     moreTips = false,
+    hasClue = false,
     allFound = false,
   }: {
     logoStep: number;
     lastAnswer?: string | undefined;
     detached: boolean;
     moreTips?: boolean;
+    hasClue?: boolean;
     allFound?: boolean;
   },
   lang: Lang,
 ): string[] {
   const copy = COPY[lang];
   if (detached) return [copy.replyUndo];
-  if (lastAnswer === 'play-eggs' || lastAnswer === 'play-tip') {
+  if (isEggsAnswer(lastAnswer)) {
     if (allFound) return [copy.replyReset];
-    if (moreTips) return [copy.replyTip];
+    return [...(hasClue ? [copy.replyClue] : []), ...(moreTips ? [copy.replyTip] : [])];
   }
   if (lastAnswer === 'play-bigger' && logoStep >= LOGO_STEPS) return [copy.replyYes, copy.replyNo];
   return [];
@@ -261,38 +314,69 @@ export function missingEggs(state: PlayState): EggId[] {
   return EGGS.filter((id) => !state.found.includes(id));
 }
 
+/** Which tips LeAI gave in this round, and how many rounds started over. */
+export type TipMemory = { told: readonly EggId[]; round: number };
+export const NO_TIPS: TipMemory = { told: [], round: 0 };
+
+type EggsReply = { text: string; moreTips: boolean; hasClue: boolean; memory: TipMemory };
+
 /**
- * Answer to "Gibt es Easter Eggs?" (`tip` false) or "Noch ein Tipp" (`tip` true). `index`
- * picks the tip among the eggs not found yet, cycling. `moreTips`: another tip would
- * name a different egg.
+ * Answer to "Gibt es Easter Eggs?" (`tip` false) or "Noch ein Tipp" (`tip` true). Gives the
+ * first tip not told yet among the eggs not found yet; only when each of them had its tip
+ * do the tips start over. Remembers ids, not a position: eggs found in between and answers
+ * without a tip (play mode off) must not skip one. `moreTips`: another tip would name a
+ * different egg. `hasClue`: a more concrete tip exists. `memory` is the one to pass next time.
  */
 export function eggsAnswer(
   state: PlayState,
-  index: number,
+  memory: TipMemory,
   lang: Lang,
   tip = false,
-): { text: string; moreTips: boolean } {
+): EggsReply {
   const copy = COPY[lang];
-  if (!state.on) return { text: copy.eggsOff, moreTips: false };
+  if (!state.on) return { text: copy.eggsOff, moreTips: false, hasClue: false, memory };
   const missing = missingEggs(state);
   const fill = (template: string, egg?: EggId) =>
     template
       .replace('{found}', String(state.found.length))
       .replace('{total}', String(EGGS.length))
       .replace('{tip}', egg ? copy.tips[egg] : '');
-  if (missing.length === 0) return { text: fill(copy.eggsAll), moreTips: false };
-  const egg = missing[index % missing.length];
-  // A new round of tips starts with a wink, a different one each round.
-  const round = index / missing.length;
-  const template =
-    tip && index > 0 && Number.isInteger(round)
-      ? (copy.eggsRound[(round - 1) % copy.eggsRound.length] ?? copy.eggsTip)
-      : tip
-        ? copy.eggsTip
-        : state.found.length === 0
-          ? copy.eggsNone
-          : copy.eggsSome;
-  return { text: fill(template, egg), moreTips: missing.length > 1 };
+  const untold = missing.find((id) => !memory.told.includes(id));
+  const egg = untold ?? missing[0];
+  if (!egg) return { text: fill(copy.eggsAll), moreTips: false, hasClue: false, memory };
+  const intro = state.found.length === 0 ? copy.eggsNone : copy.eggsSome;
+  let template = intro;
+  let { told, round } = memory;
+  if (!untold) {
+    // A new round of tips starts with a wink, a different one each round.
+    if (tip) {
+      template = copy.eggsRound[round % copy.eggsRound.length] ?? copy.eggsTip;
+      round += 1;
+    }
+    told = [];
+  } else if (tip && told.length > 0) {
+    template = copy.eggsTip;
+  }
+  return {
+    text: fill(template, egg),
+    moreTips: missing.length > 1,
+    hasClue: copy.clues[egg] !== undefined,
+    memory: { told: [...told, egg], round },
+  };
+}
+
+/** Answer to "Geht’s genauer?": a more concrete tip for the egg of the last tip. */
+export function clueAnswer(state: PlayState, memory: TipMemory, lang: Lang): EggsReply {
+  const copy = COPY[lang];
+  const egg = memory.told.at(-1);
+  // No tip given yet, or its egg was found in the meantime: the next tip helps more.
+  if (!state.on || !egg || state.found.includes(egg)) return eggsAnswer(state, memory, lang, true);
+  return {
+    text: copy.clues[egg] ?? copy.noClue.replace('{tip}', copy.tips[egg]),
+    moreTips: missingEggs(state).length > 1,
+    hasClue: false,
+    memory,
+  };
 }
 
 /** Next logo step after `current` (0 = normal size), at most LOGO_STEPS. */

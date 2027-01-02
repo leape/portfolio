@@ -7,7 +7,7 @@
  * Play mode can replace the circle with another shape (src/lib/play/blob.ts) through
  * `window.__playThemeShape`, kept on window so the island bundle and the page script share it.
  */
-import { motionLevel } from '@leape/design-system/motion';
+import { playMotionLevel } from './play/motion';
 
 /** Clip-path keyframes from the origin to a shape covering the viewport. */
 export type ThemeShape = (
@@ -68,7 +68,7 @@ export function prepareThemeTransition() {
 
 export function transitionTheme(apply: () => void) {
   listen();
-  const level = motionLevel();
+  const level = playMotionLevel();
   if (level === 'off' || typeof document.startViewTransition !== 'function') {
     apply();
     return;

@@ -13,12 +13,17 @@ import {
   resetFound,
   isPride,
   setPride,
+  type EggId,
+  type PlayState,
 } from '../../src/lib/play/state';
 import { blobFrames, blobProgress } from '../../src/lib/play/blob';
 import { closestCommand, distance } from '../../src/lib/play/console';
 import { REST, SHRINK, THIN, ringWeight, scaleAt, weightAt } from '../../src/lib/play/wave';
 import {
   LOGO_STEPS,
+  NO_TIPS,
+  clueAnswer,
+  commandCopy,
   commandSuggestions,
   eggsAnswer,
   matchCommand,
@@ -36,8 +41,8 @@ describe('play mode state', () => {
   });
 
   it('keeps known eggs once and drops unknown ones', () => {
-    const state = parseState('{"on":true,"found":["logo","nope","logo","ink"]}');
-    expect(state).toEqual({ on: true, unlocked: true, pride: false, found: ['logo', 'ink'] });
+    const state = parseState('{"on":true,"found":["logo","nope","logo","pride"]}');
+    expect(state).toEqual({ on: true, unlocked: true, pride: false, found: ['logo', 'pride'] });
   });
 
   it('can be on without a find, and the first time on unlocks the counter', () => {
@@ -82,7 +87,7 @@ describe('play mode state', () => {
   });
 
   it('fills the counter template', () => {
-    const { state } = discover(EMPTY_STATE, 'ink');
+    const { state } = discover(EMPTY_STATE, 'pride');
     expect(counterText('{found}/{total} found', state)).toBe(`1/${EGGS.length} found`);
   });
 
@@ -251,34 +256,106 @@ describe('easter egg FAQ', () => {
     expect(matchCommand('Erzähl mir von deinem Hintergrund')).toBeUndefined();
   });
 
+  /** Asks once for the eggs, then for `count` more tips; returns all answers. */
+  const askTips = (state: PlayState, count: number, memory = NO_TIPS) => {
+    const texts: string[] = [];
+    for (let i = 0; i <= count; i++) {
+      const reply = eggsAnswer(state, memory, 'de', i > 0);
+      texts.push(reply.text);
+      memory = reply.memory;
+    }
+    return { texts, memory };
+  };
+  const tips = commandCopy('de').tips;
+
   it('points to the egg without play mode', () => {
-    expect(eggsAnswer(EMPTY_STATE, 0, 'de').text).toContain('Optionen');
+    expect(eggsAnswer(EMPTY_STATE, NO_TIPS, 'de').text).toContain('Optionen');
   });
 
-  it('gives the count and a tip for an egg not found yet, cycling with "another tip"', () => {
-    const state = on(['console', 'logo']);
-    const first = eggsAnswer(state, 0, 'de');
+  it('gives the count and a tip for an egg not found yet', () => {
+    const first = eggsAnswer(on(['pride', 'logo']), NO_TIPS, 'de');
     expect(first.text).toContain(`2 von ${EGGS.length}`);
-    expect(first.text).toContain('Farbschema');
+    expect(first.text).toContain(tips.wave);
     expect(first.moreTips).toBe(true);
-    expect(eggsAnswer(state, 1, 'de', true).text).toContain('Kund*innen');
-    expect(eggsAnswer(state, 4, 'de', true).text).toContain('Farbschema');
     expect(matchCommand('Noch ein Tipp', false, false, true)).toBe('tip');
+    expect(matchCommand('Tipps', false, false, true)).toBe('tip');
     expect(matchCommand('Noch ein Tipp')).toBeUndefined();
   });
 
-  it('winks once every open egg had its tip, then starts over', () => {
-    const state = on(['console', 'logo']);
-    const first = eggsAnswer(state, 0, 'de').text;
-    const round = eggsAnswer(state, 4, 'de', true).text;
-    expect(round).toContain('alle Tipps');
-    expect(round).toContain('Farbschema');
-    expect(eggsAnswer(state, 8, 'de', true).text).toContain('gar nicht zu');
-    expect(first).not.toContain('alle Tipps');
+  it('gives every tip once before it says that those were all', () => {
+    const { texts } = askTips(on([]), EGGS.length * 2);
+    EGGS.forEach((id, i) => {
+      expect(texts[i]).toContain(tips[id]);
+      expect(texts[i]).not.toContain('alle Tipps');
+    });
+    expect(texts[EGGS.length]).toContain('alle Tipps');
+    expect(texts[EGGS.length]).toContain(tips.pride);
+    expect(texts[EGGS.length * 2]).toContain('gar nicht zu');
+  });
+
+  it('does not count the hint to the settings as a tip', () => {
+    const off = eggsAnswer(EMPTY_STATE, NO_TIPS, 'de');
+    const next = eggsAnswer(on(['logo']), off.memory, 'de', true);
+    expect(next.text).toContain(tips.pride);
+    expect(next.text).not.toContain('Noch einer');
+  });
+
+  it('skips no tip when an egg is found in between', () => {
+    const { memory } = askTips(on([]), 1);
+    const next = eggsAnswer(on(['pride']), memory, 'de', true);
+    expect(next.text).toContain(tips.logo);
+  });
+
+  it('never gives the solution of a chat command away', () => {
+    for (const lang of ['de', 'en'] as const) {
+      const { tips: all, clues } = commandCopy(lang);
+      // The second tip for "detach" names the word on purpose.
+      for (const text of [...Object.values(all), clues.bigger ?? '', clues.console ?? '']) {
+        expect(['bigger', 'detach']).not.toContain(matchCommand(text));
+      }
+    }
+  });
+
+  it('gives a more concrete tip for the same egg on request', () => {
+    const state = on(['pride', 'wave', 'logo']);
+    const tip = eggsAnswer(state, NO_TIPS, 'de');
+    expect(tip.text).toContain(tips.bigger);
+    expect(tip.hasClue).toBe(true);
+    const clue = clueAnswer(state, tip.memory, 'de');
+    expect(clue.text).toBe(commandCopy('de').clues.bigger);
+    expect(clue.hasClue).toBe(false);
+    // The next tip goes on with the next egg.
+    expect(eggsAnswer(state, clue.memory, 'de', true).text).toContain(tips.detach);
+    // Without a second tip LeAI repeats the first.
+    const easy = eggsAnswer(on([]), NO_TIPS, 'de');
+    expect(easy.hasClue).toBe(false);
+    expect(clueAnswer(on([]), easy.memory, 'de').text).toContain(tips.pride);
+  });
+
+  it('offers the request as a chip, understood in both languages only after a tip', () => {
+    for (const lang of ['de', 'en'] as const) {
+      const chips = replyChips(
+        { logoStep: 0, lastAnswer: 'play-tip', detached: false, moreTips: true, hasClue: true },
+        lang,
+      );
+      expect(chips.map((text) => matchCommand(text, false, false, true))).toEqual(['clue', 'tip']);
+      expect(matchCommand(chips[0] ?? '')).toBeUndefined();
+    }
+  });
+
+  it('accepts looser wordings right after the tip for that egg', () => {
+    const after = (text: string, egg: EggId) => matchCommand(text, false, false, true, egg);
+    expect(after('Mach’s größer', 'bigger')).toBe('bigger');
+    expect(after('Trenn dich von deiner Komponente', 'detach')).toBe('detach');
+    expect(after('Lös dich!', 'detach')).toBe('detach');
+    expect(after('Lösung?', 'detach')).toBe('clue');
+    expect(after('Mach’s größer', 'detach')).toBeUndefined();
+    expect(matchCommand('Trenn dich von deiner Komponente')).toBeUndefined();
+    expect(matchCommand('Das Logo ist zu klein')).toBe('bigger');
   });
 
   it('congratulates once everything is found', () => {
-    const all = eggsAnswer(on([...EGGS]), 0, 'en');
+    const all = eggsAnswer(on([...EGGS]), NO_TIPS, 'en');
     expect(all.text).toContain(`all ${EGGS.length}`);
     expect(all.moreTips).toBe(false);
   });
@@ -301,7 +378,9 @@ describe('console commands', () => {
 
 describe('starting the egg hunt over', () => {
   it('clears the finds and pride, keeps the mode and the counter', () => {
-    const state = parseState(JSON.stringify({ on: true, pride: true, found: ['console', 'ink'] }));
+    const state = parseState(
+      JSON.stringify({ on: true, pride: true, found: ['console', 'pride'] }),
+    );
     expect(resetFound(state)).toEqual({ on: true, unlocked: true, pride: false, found: [] });
   });
 

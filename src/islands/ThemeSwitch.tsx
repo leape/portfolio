@@ -3,9 +3,9 @@ import { SegmentedControl } from '@leape/design-system/ui/segmented-control';
 import { Icon } from '@leape/design-system/ui/icon';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@leape/design-system/ui/tooltip';
 import { Monitor, Moon, Rainbow, Sun } from '@leape/design-system/icons';
-import { changeTheme, onPlayChange, readPlayState, setPride } from '../lib/play';
+import { onPlayChange, readPlayState, setPride } from '../lib/play';
 import { isPride } from '../lib/play/state';
-import { prepareThemeTransition } from '../lib/theme-transition';
+import { prepareThemeTransition, transitionTheme } from '../lib/theme-transition';
 
 type Theme = 'system' | 'light' | 'dark';
 /** Segments: the colour schemes, plus pride while play mode is on. */
@@ -116,11 +116,11 @@ export default function ThemeSwitch({ label, labels }: Props) {
         const next = value as Choice;
         // Animated change (src/lib/theme-transition.ts); play mode swaps the shape.
         if (next === 'pride') {
-          changeTheme(() => setPride(true));
+          transitionTheme(() => setPride(true));
           return;
         }
         setTheme(next);
-        changeTheme(() => {
+        transitionTheme(() => {
           setPride(false);
           applyTheme(next);
         });

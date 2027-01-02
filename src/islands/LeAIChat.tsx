@@ -17,7 +17,10 @@ import {
   LOGO_STEPS,
   commandCopy,
   commandSuggestions,
+  clueAnswer,
   eggsAnswer,
+  isEggsAnswer,
+  NO_TIPS,
   matchCommand,
   replyChips,
   nextLogoStep,
@@ -254,9 +257,10 @@ export default function LeAIChat({
   const timer = useRef<number | undefined>(undefined);
   /** Easter egg "detach instance": the chat without its styling, until undone or closed. */
   const [detached, setDetached] = useState(false);
-  /** Easter egg FAQ: which tip comes next, and whether another one exists. */
-  const tipIndex = useRef(0);
+  /** Easter egg FAQ: which tips were given, and whether another one exists. */
+  const tipMemory = useRef(NO_TIPS);
   const [moreTips, setMoreTips] = useState(false);
+  const [hasClue, setHasClue] = useState(false);
   const nextKey = useRef(0);
   const noteId = useId();
   const level = useMotionLevel();
@@ -445,9 +449,9 @@ export default function LeAIChat({
   function askCommand(text: string): boolean {
     const step = Number(document.documentElement.dataset['logoStep'] ?? 0);
     const latest = messages[messages.length - 1];
-    const afterEggs =
-      latest?.from === 'leai' && ['play-eggs', 'play-tip'].includes(latest.answer.id);
-    const id = matchCommand(text, step > 0, detached, afterEggs);
+    const afterEggs = latest?.from === 'leai' && isEggsAnswer(latest.answer.id);
+    const tipped = tipMemory.current.told.at(-1);
+    const id = matchCommand(text, step > 0, detached, afterEggs, tipped);
     if (!id) return false;
     const copy = commandCopy(lang);
     const say = (answerText: string, after?: () => void) =>
@@ -473,15 +477,20 @@ export default function LeAIChat({
         return true;
       }
       resetEggs();
+      tipMemory.current = NO_TIPS;
       setMoreTips(true);
       say(copy.reset);
       return true;
     }
     // The FAQ answers with and without play mode.
-    if (id === 'eggs' || id === 'tip') {
-      tipIndex.current = id === 'eggs' ? 0 : tipIndex.current + 1;
-      const reply = eggsAnswer(readPlayState(), tipIndex.current, lang, id === 'tip');
+    if (id === 'eggs' || id === 'tip' || id === 'clue') {
+      const reply =
+        id === 'clue'
+          ? clueAnswer(readPlayState(), tipMemory.current, lang)
+          : eggsAnswer(readPlayState(), tipMemory.current, lang, id === 'tip');
+      tipMemory.current = reply.memory;
       setMoreTips(reply.moreTips);
+      setHasClue(reply.hasClue);
       say(reply.text);
       return true;
     }
@@ -665,6 +674,7 @@ export default function LeAIChat({
               : undefined,
           detached,
           moreTips,
+          hasClue,
           allFound: hydrated && readPlayState().found.length === EGGS.length,
         },
         lang,
