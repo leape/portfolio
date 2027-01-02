@@ -152,7 +152,7 @@ body {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
   font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-base);
+  font-size: var(--ds-text-body-md);
   line-height: var(--ds-leading-normal);
 }
 
@@ -264,8 +264,9 @@ video {
   margin-top: var(--ds-space-10);
 }
 .legal h3 {
-  font-size: var(--ds-text-base);
+  font-size: var(--ds-text-heading-xs);
   font-weight: var(--ds-weight-semibold);
+  letter-spacing: normal;
   margin: var(--ds-space-6) 0 var(--ds-space-2);
 }
 .legal ul {
@@ -463,9 +464,9 @@ body.has-rail {
 
 /* Labels are visible from 48rem; on the bottom bar the icons carry the name. */
 .rail__label {
-  font-size: 0.6875rem;
+  font-size: var(--ds-text-label-sm);
   font-weight: var(--ds-weight-medium);
-  line-height: 1.1;
+  line-height: var(--ds-leading-tight);
   text-align: center;
 }
 
@@ -540,7 +541,7 @@ body.has-rail {
 
 .settings__heading {
   margin: 0 0 var(--ds-space-2);
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-label-sm);
   font-weight: var(--ds-weight-medium);
   color: hsl(var(--muted-foreground));
 }
@@ -565,7 +566,7 @@ body.has-rail {
   display: block;
   padding: var(--ds-space-1) var(--ds-space-2);
   border-radius: var(--ds-radius-sm);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   font-weight: var(--ds-weight-medium);
   text-align: center;
   text-decoration: none;
@@ -620,7 +621,7 @@ body.has-rail {
 .site-footer {
   border-top: var(--ds-border-width) solid hsl(var(--border));
   padding-bottom: var(--ds-safe-bottom);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   color: hsl(var(--muted-foreground));
 }
 
@@ -664,7 +665,7 @@ body.has-rail {
   border-radius: var(--ds-radius-md);
   background: hsl(var(--popover));
   color: hsl(var(--popover-foreground));
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   font-weight: var(--ds-weight-medium);
   white-space: nowrap;
   pointer-events: none;
@@ -755,7 +756,7 @@ body.has-rail {
 
 .hero__eyebrow {
   margin-bottom: var(--ds-space-3);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   font-weight: var(--ds-weight-medium);
   color: hsl(var(--muted-foreground));
 }
@@ -811,7 +812,7 @@ body.has-rail {
 
 .prompt__note {
   margin: var(--ds-space-4) 0 0;
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   color: hsl(var(--muted-foreground));
 }
 
@@ -825,7 +826,7 @@ body.has-rail {
   align-items: center;
   min-height: var(--ds-control-sm);
   padding-inline-end: var(--ds-space-1);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   font-weight: var(--ds-weight-medium);
   color: hsl(var(--muted-foreground));
   white-space: nowrap;
@@ -933,7 +934,7 @@ body.has-rail {
 
 .project-card__more {
   margin: auto 0 0;
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   font-weight: var(--ds-weight-medium);
 }
 
@@ -978,7 +979,7 @@ body.has-rail {
 }
 
 .project-card__metric-label {
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   color: hsl(var(--muted-foreground));
 }
 
@@ -1384,12 +1385,12 @@ body.has-rail {
 }
 
 .metric__label {
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
 }
 
 .metric__source,
 .metric__flag {
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   color: hsl(var(--muted-foreground));
 }
 
@@ -1409,11 +1410,6 @@ body.has-rail {
   }
 }
 
-.skill-summary__title {
-  font-size: var(--ds-text-base);
-  margin-bottom: var(--ds-space-2);
-}
-
 .skill-summary__skills {
   display: flex;
   flex-wrap: wrap;
@@ -1428,7 +1424,7 @@ body.has-rail {
   padding: var(--ds-space-1) var(--ds-space-3);
   border: var(--ds-border-width) solid hsl(var(--border));
   border-radius: var(--ds-radius-full);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   text-decoration: none;
   /* Chip text stays on one line. */
   white-space: nowrap;
@@ -1439,10 +1435,6 @@ body.has-rail {
 }
 
 /* About, contact, link lists */
-
-.about__text {
-  font-size: var(--ds-text-lg);
-}
 
 /* 7vw keeps the address on one line on phones from 320 px. */
 .contact__email {
@@ -1540,7 +1532,7 @@ body.has-rail {
 .chat__note {
   max-width: none;
   margin: 0;
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   color: hsl(var(--site-hint));
   text-align: center;
 }
@@ -1635,7 +1627,7 @@ body.has-rail {
 }
 
 .chat__send-hint {
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   color: hsl(var(--muted-foreground));
 }
 
@@ -1715,7 +1707,7 @@ body.has-rail {
 /* Touch devices in landscape: the chips replace the field, this line says how to type. */
 .chat__rotate {
   margin: 0;
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   color: hsl(var(--muted-foreground));
 }
 /* Touch devices: the chat is a full screen instead of a dialog over the page (LeAIChat.tsx
@@ -1795,7 +1787,7 @@ body.has-rail {
 }
 
 .cv__role {
-  font-size: var(--ds-text-lg);
+  font-size: var(--ds-text-body-lg);
   color: hsl(var(--muted-foreground));
   margin-bottom: var(--ds-space-2);
 }
@@ -1835,7 +1827,7 @@ body.has-rail {
   padding: var(--ds-space-1) var(--ds-space-3);
   border: var(--ds-border-width) solid hsl(var(--border));
   border-radius: var(--ds-radius-full);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
@@ -1903,8 +1895,9 @@ a.cv__contact-item:not([href]) {
   display: grid;
   gap: var(--ds-space-1);
 }
+/* Lighter than the project title above it, which has the same size. */
 .cv__chapter-title {
-  font-size: var(--ds-text-base);
+  font-size: var(--ds-text-heading-xs);
   font-weight: var(--ds-weight-medium);
   margin: 0;
 }
@@ -1933,14 +1926,12 @@ a.cv__contact-item:not([href]) {
 }
 
 .cv__period {
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   color: hsl(var(--muted-foreground));
   font-variant-numeric: tabular-nums;
 }
 
 .cv__title {
-  font-size: var(--ds-text-base);
-  font-weight: var(--ds-weight-semibold);
   margin: 0;
 }
 
@@ -1954,7 +1945,7 @@ a.cv__contact-item:not([href]) {
 }
 
 .cv__subtitle {
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   font-weight: var(--ds-weight-medium);
   color: hsl(var(--muted-foreground));
   margin: var(--ds-space-5) 0 var(--ds-space-2);
@@ -2348,8 +2339,7 @@ a.cv__contact-item:not([href]) {
 
 .case__summary-text {
   margin: 0;
-  font-size: var(--ds-text-xl);
-  line-height: var(--ds-leading-normal);
+  font-size: var(--ds-text-body-lg);
 }
 
 .case__summary-text strong {
@@ -2432,13 +2422,13 @@ a.cv__contact-item:not([href]) {
   max-width: none;
   margin: 0;
   text-align: right;
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   color: hsl(var(--muted-foreground));
 }
 
 /* Small note under a metric label, e.g. that a figure is a projection. */
 .metric__caption {
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   color: hsl(var(--muted-foreground));
 }
 
@@ -2563,7 +2553,6 @@ a.cv__contact-item:not([href]) {
 }
 
 .case__change-title {
-  font-size: var(--ds-text-lg);
   margin-bottom: var(--ds-space-3);
 }
 
@@ -2587,7 +2576,7 @@ a.cv__contact-item:not([href]) {
 }
 .case__visual-caption {
   margin-top: var(--ds-space-3);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   color: hsl(var(--muted-foreground));
 }
 .case__visual--image .case__visual-image,
@@ -2811,7 +2800,7 @@ a.cv__contact-item:not([href]) {
   gap: var(--ds-space-2) var(--ds-space-3);
 }
 .knowledge__label {
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   font-weight: var(--ds-weight-medium);
 }
 .knowledge__view {
@@ -2832,7 +2821,7 @@ a.cv__contact-item:not([href]) {
 .knowledge__eyebrow {
   margin-block-start: var(--ds-space-2) !important;
   color: hsl(var(--muted-foreground));
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   font-weight: var(--ds-weight-medium);
 }
 .knowledge__guidelines {
@@ -2846,16 +2835,11 @@ a.cv__contact-item:not([href]) {
   display: grid;
   gap: var(--ds-space-2);
 }
-.knowledge__headline {
-  font-family: var(--site-font-display);
-  font-size: var(--ds-text-lg);
-  font-weight: var(--ds-weight-semibold);
-}
 .knowledge__rule {
   display: flex;
   align-items: flex-start;
   gap: var(--ds-space-2);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
 }
 /* Icon centred on the first line of a multi-line Do/Don't text. */
 .knowledge__rule svg {
@@ -2874,13 +2858,13 @@ a.cv__contact-item:not([href]) {
 .knowledge__more {
   color: hsl(var(--muted-foreground));
   font-family: var(--site-font-display);
-  font-size: var(--ds-text-lg);
+  font-size: var(--ds-text-heading-sm);
   line-height: 1;
 }
 .knowledge__note {
   margin: 0;
   color: hsl(var(--muted-foreground));
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
 }
 /* The AI view one step smaller than the playgrounds' code (Input Lea 22.12.2026). */
 .knowledge .code-panel__pre {
@@ -2914,8 +2898,8 @@ a.cv__contact-item:not([href]) {
   border-radius: var(--ds-radius-full);
   background: hsl(var(--site-accent-soft));
   color: hsl(var(--foreground));
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-semibold);
+  font-size: var(--ds-text-label-sm);
+  font-weight: var(--ds-weight-medium);
   line-height: 1.4;
 }
 .knowledge-example__badge svg {
@@ -2941,7 +2925,7 @@ a.cv__contact-item:not([href]) {
   color-scheme: inherit;
 }
 .knowledge-example__text {
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
 }
 .knowledge-mock {
   display: grid;
@@ -3013,7 +2997,7 @@ a.cv__contact-item:not([href]) {
 .slideshow__caption {
   /* The only caption of the gallery; changes with the slide. */
   margin-top: var(--ds-space-3);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   color: hsl(var(--muted-foreground));
 }
 /* Stage with arrows at the image edges: they appear on hover or focus (Input Lea 20.12.2026). */
@@ -3213,7 +3197,7 @@ a.cv__contact-item:not([href]) {
   border-radius: var(--ds-radius-lg);
   background: hsl(var(--muted));
   color: hsl(var(--foreground));
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   line-height: 1.45;
 }
 
@@ -3232,15 +3216,9 @@ a.cv__contact-item:not([href]) {
   gap: var(--ds-space-1) var(--ds-space-4);
 }
 
-.review-run__agent {
-  font-family: var(--site-font-display);
-  font-size: var(--ds-text-base);
-  font-weight: var(--ds-weight-semibold);
-}
-
 .review-run__target {
   color: hsl(var(--muted-foreground));
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
 }
 
 .review-run__body {
@@ -3296,7 +3274,7 @@ a.cv__contact-item:not([href]) {
 
 .review-run__detail {
   color: hsl(var(--muted-foreground));
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
 }
 
 .review-run__flag {
@@ -3361,7 +3339,7 @@ a.cv__contact-item:not([href]) {
   padding: var(--ds-space-2) var(--ds-space-3);
   border-radius: var(--ds-radius-md);
   background: hsl(var(--background));
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
 }
 
 .review-run__finding-head {
@@ -3421,8 +3399,8 @@ a.cv__contact-item:not([href]) {
   border-radius: var(--ds-radius-md);
   background: hsl(var(--site-accent));
   color: hsl(var(--site-accent-foreground));
-  font-size: var(--ds-text-xs);
-  font-weight: var(--ds-weight-semibold);
+  font-size: var(--ds-text-label-sm);
+  font-weight: var(--ds-weight-medium);
 }
 
 /* Wide enough: same 3:2 frame as the image slides, log and result side by side. Narrower,
@@ -3457,7 +3435,7 @@ a.cv__contact-item:not([href]) {
   border-radius: var(--ds-radius-lg);
   background: hsl(var(--muted));
   color: hsl(var(--foreground));
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   line-height: 1.45;
 }
 
@@ -3490,9 +3468,9 @@ a.cv__contact-item:not([href]) {
   display: inline-flex;
   gap: var(--ds-space-2);
   align-items: center;
-  font-family: var(--site-font-display);
-  font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-semibold);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-label-md);
+  font-weight: var(--ds-weight-medium);
 }
 
 .release-notes__label svg {
@@ -3576,8 +3554,8 @@ a.cv__contact-item:not([href]) {
 }
 
 .release-notes__title {
-  font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-semibold);
+  font-size: var(--ds-text-label-md);
+  font-weight: var(--ds-weight-medium);
 }
 
 .release-notes__link {
@@ -3809,7 +3787,7 @@ a.cv__contact-item:not([href]) {
   padding: 0.125rem var(--ds-space-2);
   border: var(--ds-border-width) solid hsl(var(--border));
   border-radius: var(--ds-radius-full);
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-label-sm);
   font-weight: var(--ds-weight-medium);
 }
 
@@ -3823,10 +3801,6 @@ a.cv__contact-item:not([href]) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     align-items: start;
   }
-}
-
-.case__impact-text {
-  font-size: var(--ds-text-lg);
 }
 
 .case__contribution {
@@ -4034,7 +4008,7 @@ a.cv__contact-item:not([href]) {
   margin: 0;
   overflow: hidden;
   color: hsl(var(--muted-foreground));
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4075,7 +4049,7 @@ a.cv__contact-item:not([href]) {
   padding: var(--ds-space-1) var(--ds-space-3) var(--ds-space-1) var(--ds-space-1);
   border: var(--ds-border-width) solid hsl(var(--border));
   border-radius: var(--ds-radius-full);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   text-decoration: none;
 }
 
@@ -4095,17 +4069,13 @@ a.cv__contact-item:not([href]) {
   height: 1.5rem;
   border-radius: var(--ds-radius-full);
   background: hsl(var(--muted));
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   font-variant-numeric: tabular-nums;
 }
 
 .case__chapter[aria-current='page'] .case__chapter-number {
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
-}
-
-.case__learned {
-  font-size: var(--ds-text-lg);
 }
 
 /* Home: LeAI as the entry point of a tool (Input Lea 20.12.2026). The prompt fills the
@@ -4198,7 +4168,7 @@ a.cv__contact-item:not([href]) {
 
 .hero--tool .prompt__note {
   margin: var(--ds-space-4) auto 0;
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   color: hsl(var(--site-hint));
   text-align: center;
 }
@@ -4380,7 +4350,7 @@ a.cv__contact-item:not([href]) {
   padding: var(--ds-space-2) var(--ds-space-3);
   border-radius: var(--ds-radius-md);
   color: hsl(var(--muted-foreground));
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   font-weight: var(--ds-weight-medium);
   text-decoration: none;
 }
@@ -4485,7 +4455,7 @@ a.cv__contact-item:not([href]) {
 }
 
 .block__intro {
-  font-size: var(--ds-text-lg);
+  font-size: var(--ds-text-body-lg);
   color: hsl(var(--muted-foreground));
 }
 
@@ -4599,8 +4569,10 @@ a.cv__contact-item:not([href]) {
 }
 
 .skills__field-title {
-  font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-semibold);
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-label-md);
+  letter-spacing: normal;
+  font-weight: var(--ds-weight-medium);
   color: hsl(var(--muted-foreground));
   margin-bottom: var(--ds-space-2);
 }
@@ -4618,7 +4590,7 @@ button.skill-chip {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   cursor: pointer;
 }
 
@@ -4653,7 +4625,7 @@ button.skill-chip[aria-pressed='true'] {
 
 .skills__detail-text {
   margin-top: var(--ds-space-3) !important;
-  font-size: var(--ds-text-lg);
+  font-size: var(--ds-text-body-lg);
 }
 
 .skills__detail-link {
@@ -4702,16 +4674,14 @@ button.skill-chip[aria-pressed='true'] {
 }
 
 .milestones__period {
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-label-md);
   color: hsl(var(--site-accent));
-  font-weight: var(--ds-weight-semibold);
+  font-weight: var(--ds-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 
 .milestones__title {
   margin-top: var(--ds-space-1) !important;
-  font-size: var(--ds-text-lg);
-  font-weight: var(--ds-weight-semibold);
 }
 
 .milestones__org {
@@ -4767,7 +4737,6 @@ button.skill-chip[aria-pressed='true'] {
   align-items: center;
   gap: var(--ds-space-2) var(--ds-space-3);
   margin: 0;
-  font-size: var(--ds-text-lg);
 }
 
 /* Badge of the design system in the font and weight of the title next to it (Input Lea
@@ -4828,7 +4797,7 @@ button.skill-chip[aria-pressed='true'] {
 
 .case__toggletip-source {
   margin: 0;
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
   color: hsl(var(--muted-foreground));
 }
 
@@ -4902,7 +4871,7 @@ button.skill-chip[aria-pressed='true'] {
   gap: var(--ds-space-3);
   padding-block: 0.3rem;
   color: hsl(var(--muted-foreground));
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
   text-align: right;
   text-decoration: none;
 }
@@ -4983,7 +4952,7 @@ button.skill-chip[aria-pressed='true'] {
 
 .case-toc__link--sub {
   padding-block: 0.2rem;
-  font-size: var(--ds-text-xs);
+  font-size: var(--ds-text-caption);
 }
 
 .case-toc__link--sub .case-toc__dot {
@@ -5122,14 +5091,6 @@ button.skill-chip[aria-pressed='true'] {
 
 .case__teaser--small {
   padding: var(--ds-space-4) var(--ds-space-12) var(--ds-space-4) var(--ds-space-5, 1.25rem);
-}
-
-.case__teaser--small .case__teaser-title {
-  font-family: inherit;
-  font-size: var(--ds-text-base);
-  line-height: var(--ds-leading-tight);
-  font-weight: var(--ds-weight-semibold);
-  letter-spacing: normal;
 }
 
 .case__teaser--small .case__teaser-arrow {
@@ -5927,7 +5888,7 @@ picture.case__visual-picture--dark {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
   font-family: var(--ds-font-sans);
-  font-size: var(--ds-text-sm);
+  font-size: var(--ds-text-body-sm);
 }
 .chat__detached-label {
   font-weight: var(--ds-weight-semibold);

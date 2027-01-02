@@ -306,7 +306,7 @@ export default function KnowledgePlayground({ components, labels, rulesNote, exa
             <ul className="knowledge__guidelines">
               {guidelines.map((g, index) => (
                 <li key={g.headline} className="knowledge__guideline">
-                  <p className="knowledge__headline">{g.headline}</p>
+                  <p className="knowledge__headline ds-text-heading-sm">{g.headline}</p>
                   <p>{g.text}</p>
                   {/* The first guideline with its Do/Don't example, the others as text. */}
                   {index === 0 && pair && <ExamplePair pair={pair} guideline={g} labels={labels} />}

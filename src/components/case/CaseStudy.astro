@@ -277,7 +277,7 @@ const sharedSource =
             const name = cut > 0 ? what.slice(0, cut) : '';
             const rest = cut > 0 ? what.slice(cut + 2) : what;
             return (
-              <h3 class="case__change-head">
+              <h3 class="case__change-head ds-text-heading-sm">
                 {name ? (
                   <Badge className="site-tone" size="md" number={index + 1}>
                     {name}
@@ -447,7 +447,7 @@ const sharedSource =
       {next && next.slug !== p.slug && !p.related.includes(next.slug) && (
         <li>
           <a class="case__teaser case__teaser--small" href={projectHref(locale, next.slug)}>
-            <span class="case__teaser-title">{next.facts.project[locale]}</span>
+            <span class="case__teaser-title ds-text-heading-xs">{next.facts.project[locale]}</span>
             <span class="case__teaser-arrow" aria-hidden="true">
               <Icon as={ArrowRight} size="sm" />
             </span>
@@ -456,7 +456,7 @@ const sharedSource =
       )}
       <li>
         <a class="case__teaser case__teaser--small" href={`${localizedPath(locale, '/')}#work`}>
-          <span class="case__teaser-title">{t(locale, 'case.allWork')}</span>
+          <span class="case__teaser-title ds-text-heading-xs">{t(locale, 'case.allWork')}</span>
           <span class="case__teaser-arrow" aria-hidden="true">
             <Icon as={ArrowRight} size="sm" />
           </span>
@@ -464,7 +464,7 @@ const sharedSource =
       </li>
       <li>
         <a class="case__teaser case__teaser--small" href={localizedPath(locale, '/cv/')}>
-          <span class="case__teaser-title">{t(locale, 'case.cv')}</span>
+          <span class="case__teaser-title ds-text-heading-xs">{t(locale, 'case.cv')}</span>
           <span class="case__teaser-arrow" aria-hidden="true">
             <Icon as={ArrowRight} size="sm" />
           </span>
