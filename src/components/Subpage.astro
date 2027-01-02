@@ -107,12 +107,13 @@ const siteName = t(locale, 'site.name');
       for (const el of background()) el.inert = inert;
     };
 
-    // Escape goes back, like the browser's back button.
+    // Escape goes back, like the browser's back button. An open dialog or popover closes first.
+    // :is() keeps the selector valid in browsers without :popover-open.
     document.addEventListener('keydown', (event) => {
       if (
         event.key === 'Escape' &&
         !screen.hidden &&
-        !document.querySelector('.ds-dialog[data-state="open"]')
+        !document.querySelector('.ds-dialog[data-state="open"], :is(:popover-open)')
       ) {
         event.preventDefault();
         goBack();

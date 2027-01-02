@@ -4927,19 +4927,17 @@ button.skill-chip[aria-pressed='true'] {
   outline-offset: var(--ds-focus-ring-offset);
 }
 
-/* Surface of the design system's Popover (.ds-popover). Opens above the info button; below if
-   there is no room (positioned by the script). */
+/* Surface of the design system's Popover (.ds-popover). No display here: it would show the
+   closed popover. */
 .case__toggletip {
   --ds-popover-radius: var(--ds-radius-md);
 
-  position: fixed;
-  display: grid;
-  gap: var(--ds-space-3);
   width: min(18rem, calc(100vw - 2rem));
 }
 
-.case__toggletip[hidden] {
-  display: none;
+.case__toggletip-content {
+  display: grid;
+  gap: var(--ds-space-3);
 }
 
 .case__toggletip-figures {

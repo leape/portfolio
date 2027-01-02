@@ -329,7 +329,8 @@ const sharedSource =
   >
     <h2 id="takeaways-title">{t(locale, 'case.takeaways')}</h2>
     {/* Equal columns; figures hide behind an info toggletip at the end of the point they back
-        (Input Lea 20.12.2026). Without JS the figures stay visible below the text. */}
+        (Input Lea 20.12.2026). Popover of the design system without React: a click works
+        without JS, hover needs the script below. */}
     <ul class="case__takeaways" role="list">
       {p.takeaways.map((k, i) => {
         const figures = k.metrics
@@ -351,35 +352,44 @@ const sharedSource =
                 <button
                   type="button"
                   class="case__toggletip-button"
-                  aria-expanded="false"
-                  aria-controls={tipId}
+                  popovertarget={tipId}
+                  data-popover-hover
                   aria-label={t(locale, 'case.figures')}
-                  hidden
-                  data-toggletip
                 >
                   i
                 </button>
               )}
             </p>
             {figures.length > 0 && (
-              <div class="ds-popover case__toggletip" id={tipId} data-toggletip-panel>
-                <ul class="case__toggletip-figures" role="list">
-                  {figures.map((m) => (
-                    <li>
-                      <MetricValue metric={m} locale={locale} hideSource={sameSource(figures)} />
-                    </li>
-                  ))}
-                </ul>
-                {sameSource(figures) && figures[0] && (
-                  <p class="case__toggletip-source">
-                    {figures[0].source
-                      ? `${t(locale, 'metric.source')}: ${figures[0].source[locale]}, ${asOfText(figures[0].asOf)}`
-                      : `${t(locale, 'metric.asOf')}: ${asOfText(figures[0].asOf)}`}
-                    {figures.some((m) => !m.approved) && (
-                      <span class="metric__flag"> · {t(locale, 'metric.unapproved')}</span>
-                    )}
-                  </p>
-                )}
+              <div
+                class="ds-popover case__toggletip"
+                id={tipId}
+                popover
+                data-side="top"
+                role="dialog"
+                aria-label={t(locale, 'case.figures')}
+                tabindex="-1"
+                autofocus
+              >
+                <div class="case__toggletip-content">
+                  <ul class="case__toggletip-figures" role="list">
+                    {figures.map((m) => (
+                      <li>
+                        <MetricValue metric={m} locale={locale} hideSource={sameSource(figures)} />
+                      </li>
+                    ))}
+                  </ul>
+                  {sameSource(figures) && figures[0] && (
+                    <p class="case__toggletip-source">
+                      {figures[0].source
+                        ? `${t(locale, 'metric.source')}: ${figures[0].source[locale]}, ${asOfText(figures[0].asOf)}`
+                        : `${t(locale, 'metric.asOf')}: ${asOfText(figures[0].asOf)}`}
+                      {figures.some((m) => !m.approved) && (
+                        <span class="metric__flag"> · {t(locale, 'metric.unapproved')}</span>
+                      )}
+                    </p>
+                  )}
+                </div>
               </div>
             )}
           </li>
@@ -461,66 +471,10 @@ const sharedSource =
 </article>
 
 <script>
-  // Toggletip for figures: opens on hover (mouse) or click/tap, above the info button, or
-  // below it if there is no room at the top. Escape or a click outside closes it.
-  const GAP = 8;
-  const place = (button: HTMLElement, panel: HTMLElement) => {
-    const b = button.getBoundingClientRect();
-    const width = panel.offsetWidth;
-    const left = Math.min(Math.max(8, b.left + b.width / 2 - width / 2), innerWidth - width - 8);
-    const above = b.top - panel.offsetHeight - GAP;
-    panel.style.left = `${left}px`;
-    panel.style.top = `${above >= 8 ? above : b.bottom + GAP}px`;
-  };
-  const setup = (root: ParentNode) => {
-    for (const button of root.querySelectorAll<HTMLButtonElement>(
-      '[data-toggletip]:not([data-toggletip-ready])',
-    )) {
-      const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
-      if (!panel) continue;
-      button.dataset.toggletipReady = '';
-      button.hidden = false;
-      panel.hidden = true;
-      let pinned = false;
-      const show = () => {
-        panel.hidden = false;
-        button.setAttribute('aria-expanded', 'true');
-        place(button, panel);
-      };
-      const hide = () => {
-        pinned = false;
-        panel.hidden = true;
-        button.setAttribute('aria-expanded', 'false');
-      };
-      const hover = matchMedia('(hover: hover) and (pointer: fine)');
-      button.addEventListener('mouseenter', () => hover.matches && show());
-      button.addEventListener('mouseleave', () => hover.matches && !pinned && hide());
-      button.addEventListener('click', () => {
-        if (pinned) hide();
-        else {
-          pinned = true;
-          show();
-        }
-      });
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !panel.hidden) {
-          hide();
-          button.focus();
-        }
-      });
-      document.addEventListener('click', (event) => {
-        const target = event.target as Node;
-        if (!panel.hidden && !panel.contains(target) && !button.contains(target)) hide();
-      });
-      addEventListener('scroll', () => !panel.hidden && place(button, panel), true);
-      addEventListener('resize', () => !panel.hidden && place(button, panel));
-    }
-  };
-  setup(document);
-  new MutationObserver(() => setup(document)).observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
+  // Figures behind a takeaway also open on hover. Covers case studies opened later in the subpage.
+  import { hoverPopovers } from '@leape/design-system/dom/popover';
+
+  hoverPopovers();
 </script>
 
 <script>
